@@ -701,12 +701,22 @@
           <article class="term" id="t-benchmark" aria-labelledby="t-benchmark-t">
             <h4 id="t-benchmark-t">벤치마크와 블라인드 비교 <span lang="en">Benchmarks and blind comparison</span> <span class="state">기초</span></h4>
             <p class="short">정해진 시험 문제로 모델을 채점하는 것, 이름을 가리고 사람이 고르는 것입니다.</p>
-            <p>벤치마크는 수학, 코딩 같은 문제집 점수입니다. 비교하기 쉽지만 실제 쓰임과 다를 수 있습니다. 블라인드 비교는 두 모델의 답을 이름을 가린 채 보여 주고 더 나은 쪽을 고르게 해서, 이름값에 흔들리지 않게 합니다. 결국 내 질문으로 직접 비교해 보는 것이 가장 정확합니다.</p>
+            <p>벤치마크는 수학, 코딩 같은 문제집 점수입니다. 비교하기 쉽지만 실제 쓰임과 다를 수 있습니다. 블라인드 비교는 두 모델의 답을 이름을 가린 채 보여 주고 더 나은 쪽을 고르게 해서, 이름값에 흔들리지 않게 합니다. 결국 내 질문으로 직접 비교해 보는 것이 가장 정확하고, 모델 화면의 시험 세트가 그런 작은 문제집입니다.</p>
             
             
-            <p class="small">함께 보기: <a href="#t-tokens-per-second">초당 토큰과 첫 토큰 시간</a>, <a href="#t-hallucination">환각</a></p>
+            <p class="small">함께 보기: <a href="#t-tokens-per-second">초당 토큰과 첫 토큰 시간</a>, <a href="#t-hallucination">환각</a>, <a href="#t-grading">자동 채점</a></p>
             <p class="small">Wavrel에서 해 보기: <a href="/projects/#model-sizes">작은 모델과 큰 모델 비교하기</a></p>
             <p class="small">더 읽기: <a href="https://arena.ai/blog/arena/">Arena: pairwise human comparison</a></p>
+          </article>
+          <article class="term" id="t-grading" aria-labelledby="t-grading-t">
+            <h4 id="t-grading-t">자동 채점 <span lang="en">Automatic grading</span> <span class="state">심화</span></h4>
+            <p class="short">미리 정해 둔 규칙으로 답이 맞는지 기계가 가리는 것입니다.</p>
+            <p>들어가야 할 말, 숫자, JSON 모양, 부른 도구처럼 적어 둔 규칙으로 채점하면 몇 번을 돌려도 점수가 같고 왜 틀렸는지도 보입니다. 대신 표현이 다른 맞는 답을 놓치기도 합니다. 그래서 큰 벤치마크는 다른 모델에게 채점을 맡기기도 하는데, 유연하지만 채점하는 모델의 버릇이 점수에 섞입니다. 어느 쪽이든 틀렸다고 나온 답 몇 개는 직접 읽어 보는 것이 좋습니다.</p>
+            <p class="small">예: '숫자만 답하세요'라고 했는데 '약 1,200번입니다'라고 하면, 첫 숫자 1200을 읽어 맞음으로 칩니다.</p>
+            
+            <p class="small">함께 보기: <a href="#t-benchmark">벤치마크와 블라인드 비교</a>, <a href="#t-hallucination">환각</a>, <a href="#t-tool-calling">도구 호출</a></p>
+            <p class="small">Wavrel에서 해 보기: <a href="/demo/?lang=ko#models">앱의 모델 화면</a></p>
+            
           </article>
           <article class="term" id="t-fine-tuning" aria-labelledby="t-fine-tuning-t">
             <h4 id="t-fine-tuning-t">미세 조정과 LoRA <span lang="en">Fine-tuning and LoRA</span> <span class="state">심화</span></h4>

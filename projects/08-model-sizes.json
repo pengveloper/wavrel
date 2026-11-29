@@ -106,6 +106,11 @@
       "view": "models"
     },
     {
+      "ko": "두 모델을 고른 채 시험 세트 '계산과 단위'와 '모르면 모른다고'를 돌려 맞힌 수를 비교하고, 틀린 문제는 열어서 답을 직접 읽어 봅니다.",
+      "en": "With both models chosen, run the eval sets 'Numbers and units' and 'Saying I don't know', compare the scores, and open the failed questions to read the answers yourself.",
+      "view": "models"
+    },
+    {
       "ko": "'이름 가리고 비교하기'를 켜고 다시 물어 더 나은 답을 고릅니다. 세 번 이상 해 봅니다.",
       "en": "Turn on 'Compare with names hidden' and ask again, then pick the better answer. Do it at least three times.",
       "view": "models"

@@ -1,0 +1,28 @@
+{
+  "id": "numbers",
+  "title": { "ko": "계산과 단위", "en": "Numbers and units" },
+  "summary": { "ko": "보드, LED, 전파, 모델 크기에 나오는 간단한 계산입니다. 작은 모델이 어디서 틀리기 시작하는지 봅니다.", "en": "Simple sums about boards, LEDs, radio and model size. See where small models start to slip." },
+  "terms": ["benchmark", "grading", "reasoning-mode", "parameter"],
+  "project": "model-sizes",
+  "maxTokens": 64,
+  "items": [
+    { "id": "leds", "ask": { "ko": "ESP32 보드 3대에 WS2812B LED를 8개씩 달면 LED는 모두 몇 개인가요? 숫자만 답하세요.", "en": "Three ESP32 boards each drive 8 WS2812B LEDs. How many LEDs are there in total? Answer with the number only." },
+      "example": { "ko": "24", "en": "24" },
+      "checks": [{ "t": "number", "value": 24 }] },
+    { "id": "rate", "ask": { "ko": "센서가 1초에 20번 값을 보내면 1분 동안 몇 번 보내나요? 숫자만 답하세요.", "en": "A sensor sends 20 readings a second. How many does it send in one minute? Answer with the number only." },
+      "example": { "ko": "1200", "en": "1,200" },
+      "checks": [{ "t": "number", "value": 1200 }] },
+    { "id": "wavelength", "ask": { "ko": "2.4GHz 와이파이 전파의 파장은 몇 cm인가요? 빛의 속도는 초속 3억 m로 하고, 소수 첫째 자리까지 숫자만 답하세요.", "en": "What is the wavelength of 2.4 GHz Wi-Fi in centimetres? Take the speed of light as 300,000,000 m/s and answer with the number only, to one decimal place." },
+      "example": { "ko": "12.5", "en": "12.5" },
+      "checks": [{ "t": "number", "value": 12.5, "tol": 0.1 }] },
+    { "id": "model-size", "ask": { "ko": "파라미터 70억 개(7B)를 4비트로 저장하면 몇 GB인가요? 1GB는 10억 바이트로 계산하고 숫자만 답하세요.", "en": "How many GB do 7 billion parameters take at 4 bits each? Count 1 GB as one billion bytes and answer with the number only." },
+      "example": { "ko": "3.5", "en": "3.5" },
+      "checks": [{ "t": "number", "value": 3.5, "tol": 0.05 }] },
+    { "id": "current", "ask": { "ko": "LED 하나가 최대 60mA를 쓰면 LED 30개에는 최대 몇 A가 필요한가요? 숫자만 답하세요.", "en": "Each LED draws up to 60 mA. How many amps can 30 LEDs draw at most? Answer with the number only." },
+      "example": { "ko": "1.8", "en": "1.8" },
+      "checks": [{ "t": "number", "value": 1.8, "tol": 0.05 }] },
+    { "id": "celsius", "ask": { "ko": "섭씨 25도는 화씨 몇 도인가요? 숫자만 답하세요.", "en": "What is 25 °C in Fahrenheit? Answer with the number only." },
+      "example": { "ko": "77", "en": "77" },
+      "checks": [{ "t": "number", "value": 77, "tol": 0.5 }] }
+  ]
+}

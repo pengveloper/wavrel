@@ -430,3 +430,27 @@ textarea{background:var(--raise);border:1px solid var(--line);border-radius:4px;
 .tl-log code{font:12.5px/1.5 var(--mono,monospace);padding:1px 6px;border:1px solid var(--line);border-radius:4px}
 .tl-state{color:var(--muted)}
 .tl-err{color:#e7a08a}
+/* 모델 화면: 시험 세트 */
+.bn-about{display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.55;margin:0}
+.bn-links{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.bn-items summary{cursor:pointer;font-size:13.5px;color:var(--rf)}
+.bn-items summary:focus-visible{outline:2px solid var(--rf);outline-offset:2px}
+.bn-items ol{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;font-size:13.5px;line-height:1.5}
+.bn-items li p{margin:0}
+.bn-items .kv,.bn-res .kv{white-space:normal}
+#bn-table td.bn-pass{font-weight:600}
+#bn-table th,#bn-table td{white-space:nowrap}
+#bn-table td:first-child{white-space:normal}
+.bn-legend{margin:0;white-space:normal}
+.bn-detail{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.bn-detail h3,.bn-h{margin:0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.bn-res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.bn-res li{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:6px 0 6px 10px;border-left:3px solid var(--line);font-size:13.5px;line-height:1.5}
+.bn-res li.ok{border-left-color:var(--rf)}
+.bn-res li.no{border-left-color:#e7a08a}
+.bn-res .md-text{margin:0}
+.bn-q{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.bn-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.bn-hist li{display:flex;gap:10px}
+.bn-hist time{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bn-hist li.none{color:var(--muted)}

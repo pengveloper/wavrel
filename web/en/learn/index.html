@@ -701,12 +701,22 @@
           <article class="term" id="t-benchmark" aria-labelledby="t-benchmark-t">
             <h4 id="t-benchmark-t">Benchmarks and blind comparison <span class="state">Basics</span></h4>
             <p class="short">Grading models on a fixed test, or having people choose with names hidden.</p>
-            <p>A benchmark is a score on a problem set such as maths or coding: easy to compare, but it may not match real use. Blind comparison shows two answers with model names hidden and asks which is better, so reputation does not sway the vote. Comparing on your own questions is the most telling.</p>
+            <p>A benchmark is a score on a problem set such as maths or coding: easy to compare, but it may not match real use. Blind comparison shows two answers with model names hidden and asks which is better, so reputation does not sway the vote. Comparing on your own questions is the most telling, and the eval sets in the Models view are small problem sets of that kind.</p>
             
             
-            <p class="small">See also: <a href="#t-tokens-per-second">Tokens per second and time to first token</a>, <a href="#t-hallucination">Hallucination</a></p>
+            <p class="small">See also: <a href="#t-tokens-per-second">Tokens per second and time to first token</a>, <a href="#t-hallucination">Hallucination</a>, <a href="#t-grading">Automatic grading</a></p>
             <p class="small">Try it in Wavrel: <a href="/en/projects/#model-sizes">Compare a small and a larger model</a></p>
             <p class="small">Read more: <a href="https://arena.ai/blog/arena/">Arena: pairwise human comparison</a></p>
+          </article>
+          <article class="term" id="t-grading" aria-labelledby="t-grading-t">
+            <h4 id="t-grading-t">Automatic grading <span class="state">Deeper</span></h4>
+            <p class="short">Deciding by rules written in advance whether an answer is right.</p>
+            <p>Grading by written rules, such as words that must appear, a number, the shape of JSON or the tool called, gives the same score every run and shows why an answer failed. It can also miss a correct answer worded differently. Large benchmarks sometimes have another model do the grading, which is more flexible but mixes the grader's own habits into the score. Either way, read a few of the failed answers yourself.</p>
+            <p class="small">Example: Asked for the number only, a model says 'about 1,200 times'; the rule reads the first number, 1200, and passes it.</p>
+            
+            <p class="small">See also: <a href="#t-benchmark">Benchmarks and blind comparison</a>, <a href="#t-hallucination">Hallucination</a>, <a href="#t-tool-calling">Tool calling</a></p>
+            <p class="small">Try it in Wavrel: <a href="/demo/?lang=en#models">the Models view in the app</a></p>
+            
           </article>
           <article class="term" id="t-fine-tuning" aria-labelledby="t-fine-tuning-t">
             <h4 id="t-fine-tuning-t">Fine-tuning and LoRA <span class="state">Deeper</span></h4>
