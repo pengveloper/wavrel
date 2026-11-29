@@ -244,10 +244,14 @@ try {
   await win.evaluate(() => document.querySelector('#dq-panel').scrollIntoView()); await sleep(400); await shot(win, '06-models-docs.png');
   // 5-2e. 말로 기기 다루기: 모델의 set_led 요청은 사람이 실행을 눌러야 LED를 바꾸고, 범위를 벗어난 값은 막힌다
   await win.evaluate(() => { const m = document.querySelector('#tl-model'); m.value = 'tiny-test:1b'; m.dispatchEvent(new Event('change')); document.querySelector('#tl-q').value = 'LED를 파랗게 10초 켜 줘'; });
+  const ledNow = () => win.evaluate(() => Lab.S.led.color ? Lab.S.led.color.join(',') : '');
+  const ledBefore = await ledNow(); // 앞 단계의 규칙이 남긴 색이 있을 수 있으니, 그 값에서 바뀌지 않았는지만 봅니다
+  assert.notEqual(ledBefore, '47,123,255');
   await ui.click('#tl-go');
   await ui.until(() => !!document.querySelector('#tl-log button[data-ok]'), null, 10_000);
   assert.deepEqual(seenTools.at(-1), ['set_led', 'read_room'], 'only the two fixed tools are offered');
-  assert.equal(await win.evaluate(() => Lab.S.led.color ? Lab.S.led.color.join(',') : ''), '', 'nothing happens before approval');
+  await sleep(300);
+  assert.equal(await ledNow(), ledBefore, 'nothing happens before approval');
   await ui.click('#tl-log button[data-ok]');
   await ui.until(() => Lab.S.led.color && Lab.S.led.color.join(',') === '47,123,255', null, 10_000);
   await ui.until(() => /LED 요청을 처리했습니다/.test(document.querySelector('#tl-log').textContent), null, 10_000);
