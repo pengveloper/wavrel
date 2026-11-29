@@ -13,8 +13,8 @@ android {
         applicationId = "com.wavrel.relay"
         minSdk = 28 // the Rokid SDK needs Android 9 or later
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.8.0"
+        versionCode = 8
+        versionName = "0.9.0"
     }
 
     // Release builds are signed only in the release workflow, which loads the key from
