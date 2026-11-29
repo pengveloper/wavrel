@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-11-29)
 
 - **Four AI projects.** Small model or large one, the same model at 4, 8 and 16 bits, asking your own documents, and setting the LED by asking. Each says why it matters, what it combines with and how far it can grow.
 - **Ask your documents (RAG).** The Models view splits text (Wavrel's own projects and glossary, a .txt or .md file, or pasted text) into passages, indexes them with an embedding model, and answers from the three closest passages with their numbers. The window reaches the model server only through the main process, which checks the size of every request and reply.
