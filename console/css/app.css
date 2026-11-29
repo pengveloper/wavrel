@@ -356,3 +356,59 @@ textarea{background:var(--raise);border:1px solid var(--line);border-radius:4px;
 .pjc-form>.btn{align-self:flex-start}
 .pjc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .pjc-list li{display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* 배움: 모델 도감과 용어 사전. 맞음은 RF 파랑, 나눠 실음(타협)은 금색, 어려움은 흐리게. */
+.lr-panel{max-width:1320px}
+.lr-panel .ph{flex-wrap:wrap;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:6px 14px;font-size:13.5px;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--raise,#111a28);color:var(--text)}
+.seg button:focus-visible{outline:2px solid var(--rf);outline-offset:-2px}
+.lr-intro{max-width:62em}
+.lr-pc{display:flex;flex-wrap:wrap;align-items:end;gap:10px 16px;margin:10px 0 6px}
+.lr-pc label{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.lr-pc label.inl{display:flex;align-items:center;gap:6px;min-height:32px}
+.lr-pc select,.lr-pc input[type=search]{min-width:96px}
+.lr-formula{margin:4px 0 12px;max-width:70em}
+.lr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.lr-card{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:6px;line-height:1.5}
+.lr-card.hit,.lr-tcard.hit{border-color:var(--rf);box-shadow:0 0 0 1px var(--rf) inset}
+.lr-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lr-head h3{margin:0;font-size:15.5px;font-weight:600}
+.lr-meta{display:flex;flex-wrap:wrap;gap:6px}
+.lr-meta span{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.lr-meta .lic-open{color:var(--rf)}
+.lr-meta .lic-limited{color:#e7a08a}
+.lr-kinds{display:flex;flex-wrap:wrap;gap:5px}
+.lr-kinds span{font-size:12px;padding:0 7px;border-radius:3px;background:var(--raise,#111a28);color:var(--text)}
+.lr-fit{display:grid;gap:2px;padding:6px 10px;border-left:3px solid var(--line);font-size:13px;background:rgba(255,255,255,.02)}
+.lr-fit span{color:var(--muted)}
+.lr-fit.fit-gpu{border-left-color:var(--rf)}.lr-fit.fit-gpu b{color:var(--rf)}
+.lr-fit.fit-split{border-left-color:var(--gold)}.lr-fit.fit-split b{color:var(--gold)}
+.lr-fit.fit-no b{color:var(--muted)}
+.lr-card>.btn{align-self:flex-start}
+.lr-more{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.lr-more h4,.lr-tcard h4{margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.lr-cmd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lr-cmd code{font:12.5px/1.5 var(--mono,monospace);padding:2px 6px;border:1px solid var(--line);border-radius:4px}
+.lr-src{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.lr-terms{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.lr-term{all:unset;cursor:pointer;font-size:12.5px;padding:1px 9px;border:1px solid var(--line);border-radius:999px;color:var(--rf)}
+.lr-term:hover{border-color:var(--rf)}
+.lr-term:focus-visible{outline:2px solid var(--rf);outline-offset:2px}
+.lr-tlist{display:flex;flex-direction:column;gap:18px;max-width:62em}
+.lr-cat{margin:6px 0 4px;font-size:14px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:6px}
+.lr-tcard{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid transparent;border-bottom-color:var(--line);line-height:1.55}
+.lr-tcard h3{margin:0;font-size:15px;font-weight:600}
+.lr-tcard h3 .chip{font-weight:400}
+.lr-short{font-weight:500}
+/* 프로젝트: 더 깊이 */
+.pj-deep{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px;max-width:72em}
+.pj-deep h3{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.pj-deep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 24px}
+.pj-link{all:unset;cursor:pointer;color:var(--rf);text-decoration:underline;text-underline-offset:2px}
+.pj-link:focus-visible{outline:2px solid var(--rf);outline-offset:2px}
+.pj-grow{margin:0;padding-left:22px;display:grid;gap:4px;list-style:decimal}
+.pj-grow li::marker{color:var(--gold);font-weight:600}
+.lr-note{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.lr-en{color:var(--muted);font-size:13px;font-weight:400}

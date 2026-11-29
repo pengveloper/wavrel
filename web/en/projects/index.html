@@ -32,6 +32,7 @@
       <a class="opt" href="/demo/?lang=en">Demo</a>
       <a class="opt" href="/en/#get">Get it</a>
       <a class="opt" href="/en/projects/" aria-current="page">Projects</a>
+      <a class="opt" href="/en/learn/">Learn</a>
       <a class="lang" href="/projects/" hreflang="ko" lang="ko">한국어</a>
     </nav>
   </div>
@@ -54,12 +55,19 @@
           <p><a href="/demo/?lang=en#projects">Try it in the demo first</a></p>
         </header>
         <div class="cols3">
-          <section><h3>What you learn</h3><ul class="dots"><li>How Wi-Fi channel information (CSI) measures motion</li><li>A test session that counts hits and false alarms</li></ul>
+          <section><h3>/en/learn/</h3><ul class="dots"><li>How Wi-Fi channel information (CSI) measures motion</li><li>A test session that counts hits and false alarms</li></ul>
             <h3>Parts</h3><ul class="dots"><li>ESP32-S3 dev board (DevKitC-1, N16R8)</li><li>2.4 GHz Wi-Fi router (the one at home)</li><li>USB data cable</li></ul>
             <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://espectre.dev/tools/flash/">ESPectre</a></li></ul></section>
           <section><h3>Steps</h3><ol class="steps"><li>Start the hub and set its password.</li><li>Flash ESPectre to the ESP32-S3 and enter the hub's address, port, user and password.</li><li>Put the board 2 to 4 m away from the router.</li><li>Start a session in the Motion view and press L each time you walk past, at least three times.</li><li>Check the hit rate and false alarms in the Records view.</li></ol></section>
           <section><h3>It works when</h3><ul class="dots ok"><li>Most walk-pasts show up as detections</li><li>Few false alarms while nobody moves</li></ul>
             <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on the rule: motion on any node → an alert</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">Sensing people's movement with Wi-Fi alone, no camera. It needs only the router you have and one cheap board, and no video is kept, which is easier on privacy. Research is trying to read breathing, falls and posture from the same signal, so it could underpin smart homes and care technology.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>A notice when something moves in an empty home</li><li>Lights or heating on only when someone is there</li><li>Checking on a relative who lives alone, without video</li><li>Showing that a meeting room or bathroom is in use</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#glasses-alert">Get motion alerts on your glasses</a>: Get movement as a notice on your phone and glasses.</li><li><a href="#led-status">Show status on an LED strip</a>: An LED changes colour on movement, so you know without a screen.</li><li><a href="#door-camera">Watch and ask the front-door camera</a>: Take a camera picture only when movement is detected and ask a model who came.</li><li>Add a PIR sensor and alert only when both agree, to cut false alarms.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>Movement or no movement with one board (this project)</li><li>Several boards to tell which side the movement came from</li><li>Tuning sensitivity and placement with detection rate and false alarms from test sessions</li><li>Collecting raw CSI and training a small AI model to tell walking, sitting and falling apart</li><li>Reading tiny movements such as breathing or sleep (still research, and accuracy varies widely between homes)</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-csi">Wi-Fi CSI</a>, <a href="/en/learn/#t-rssi">Signal strength (RSSI)</a>, <a href="/en/learn/#t-false-alarm">Detection rate and false alarms</a>, <a href="/en/learn/#t-firmware">Firmware and flashing</a>, <a href="/en/learn/#t-mqtt">MQTT</a>, <a href="/en/learn/#t-tinyml">TinyML (AI on the board)</a></p>
         </div>
       </article>
       <article class="proj" id="ble-rooms" aria-labelledby="ble-rooms-t">
@@ -71,12 +79,19 @@
           <p><a href="/demo/?lang=en#projects">Try it in the demo first</a></p>
         </header>
         <div class="cols3">
-          <section><h3>What you learn</h3><ul class="dots"><li>How signal strength (RSSI) relates to distance</li><li>Estimating a position from three points (trilateration)</li></ul>
+          <section><h3>/en/learn/</h3><ul class="dots"><li>How signal strength (RSSI) relates to distance</li><li>Estimating a position from three points (trilateration)</li></ul>
             <h3>Parts</h3><ul class="dots"><li>ESP32-S3 dev board (DevKitC-1, N16R8)</li><li>ESP32-C3 Super Mini</li><li>A phone with Bluetooth on, or a BLE tag</li><li>USB data cable</li></ul>
             <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://espresense.com/firmware">ESPresense</a></li></ul></section>
           <section><h3>Steps</h3><ol class="steps"><li>Flash ESPresense to three boards (two S3 and the C3) and give each a different room name, such as office, living and entry.</li><li>In the Location view, enter the room size and drag the boards to where they really are.</li><li>Walk between rooms with the phone and watch the dot follow.</li><li>Turn on an 'enters a room' rule in Automation.</li></ol></section>
           <section><h3>It works when</h3><ul class="dots ok"><li>The room name changes within 10 seconds of moving</li><li>It does not flip between rooms while you stand still</li></ul>
             <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on the rule: someone enters office → LED #5aa9ff for 8 s</li><li>Turn on the rule: someone enters office → a notice</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">Who is in which room is a core smart-home question. GPS does poorly indoors, so Bluetooth signal strength gives a room-level position. Each phone or tag has its own signal, so unlike Wi-Fi sensing it can also tell who it is.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Lights on in the room you walk into</li><li>Finding keys or a bag by attaching a BLE tag</li><li>Seeing which family members are home</li><li>Following a pet's path with a collar tag</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#led-status">Show status on an LED strip</a>: A different LED colour for each room shows where someone is.</li><li><a href="#wifi-motion">See movement through Wi-Fi</a>: Wi-Fi says something moved and Bluetooth says who, so together they tell you who moved.</li><li><a href="#glasses-alert">Get motion alerts on your glasses</a>: Show a notice on your glasses when a certain tag passes the front door.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>Room-level position (this project)</li><li>More boards and better placement for zones within a room</li><li>Registering each person's device to tell people apart</li><li>Daily movement patterns over time (get the consent of everyone in the home first)</li><li>Centimetre-level position by adding UWB modules</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-ble">BLE (Bluetooth Low Energy)</a>, <a href="/en/learn/#t-rssi">Signal strength (RSSI)</a>, <a href="/en/learn/#t-trilateration">Trilateration</a>, <a href="/en/learn/#t-firmware">Firmware and flashing</a>, <a href="/en/learn/#t-mqtt">MQTT</a></p>
         </div>
       </article>
       <article class="proj" id="glasses-alert" aria-labelledby="glasses-alert-t">
@@ -88,12 +103,19 @@
           <p><a href="/demo/?lang=en#projects">Try it in the demo first</a></p>
         </header>
         <div class="cols3">
-          <section><h3>What you learn</h3><ul class="dots"><li>The hub's alert topic (lab/out/notify)</li><li>How the phone hands alerts to the glasses</li></ul>
+          <section><h3>/en/learn/</h3><ul class="dots"><li>The hub's alert topic (lab/out/notify)</li><li>How the phone hands alerts to the glasses</li></ul>
             <h3>Parts</h3><ul class="dots"><li>ESP32-S3 dev board (DevKitC-1, N16R8)</li><li>2.4 GHz Wi-Fi router (the one at home)</li><li>Android phone (Android 9 or later)</li><li>Rokid glasses</li></ul>
             <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://espectre.dev/tools/flash/">ESPectre</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
           <section><h3>Steps</h3><ol class="steps"><li>Install Wavrel Relay on the phone and enter the Host address and password from the hub panel.</li><li>Connect the glasses in Relay and send a test alert to see it on the lens.</li><li>Turn on the 'notify on motion' rule in Automation.</li><li>Preview how it looks on the lens in the glasses screen.</li></ol></section>
           <section><h3>It works when</h3><ul class="dots ok"><li>An alert reaches the lens a few seconds after motion</li><li>Simulator alerts carry the 'simulated' label</li></ul>
             <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on the rule: motion on any node → an alert</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">A notice on the lens in front of you, not on a phone screen, reaches you even when your hands are busy. The path from sensor to hub to phone to glasses is the basic way IoT meets wearables, and once learned it carries over to other devices.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Front-door movement while cooking or working</li><li>Equipment warnings in a workshop</li><li>Turning sounds such as a doorbell into a visual notice</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#ask-the-room">Ask about the room from your glasses</a>: After a notice, ask aloud how the room is right now.</li><li><a href="#door-camera">Watch and ask the front-door camera</a>: Add one sentence about what the camera sees to the notice.</li><li><a href="#ble-rooms">Tell which room you are in with Bluetooth</a>: Notify only when a certain tag arrives.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>A one-line movement notice (this project)</li><li>Splitting notices into info and alerts, with quiet hours</li><li>A model combining several sensors into one summary sentence</li><li>Two-way: answer aloud on the glasses to control devices (tool calling)</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-topic">Topic</a>, <a href="/en/learn/#t-broker">Hub (broker)</a>, <a href="/en/learn/#t-mqtt">MQTT</a>, <a href="/en/learn/#t-edge">Edge processing</a>, <a href="/en/learn/#t-tool-calling">Tool calling</a></p>
         </div>
       </article>
       <article class="proj" id="ask-the-room" aria-labelledby="ask-the-room-t">
@@ -105,12 +127,19 @@
           
         </header>
         <div class="cols3">
-          <section><h3>What you learn</h3><ul class="dots"><li>Comparing local models for speed and quality</li><li>Instructions that keep answers short enough for a lens</li></ul>
+          <section><h3>/en/learn/</h3><ul class="dots"><li>Comparing local models for speed and quality</li><li>Instructions that keep answers short enough for a lens</li></ul>
             <h3>Parts</h3><ul class="dots"><li>A PC with Ollama installed (faster with a GPU)</li><li>Android phone (Android 9 or later)</li><li>Rokid glasses</li></ul>
             <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
           <section><h3>Steps</h3><ol class="steps"><li>Install Ollama and pull one small model (around 4B, say).</li><li>In the Models view, ask two or three models the same question and compare.</li><li>Turn on 'Answer questions from phone and glasses' and pick the model.</li><li>Ask with 'Ask the PC out loud' in Relay.</li></ol></section>
           <section><h3>It works when</h3><ul class="dots ok"><li>The answer reaches the lens within 10 seconds</li><li>The answer fits in two lines</li></ul>
             <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on 'Answer questions from phone and glasses'</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">Instead of asking a cloud AI, an open model on your own PC reads the home sensors and answers. Data stays at home, and by swapping models and comparing speed and answers yourself, you learn to pick a model that suits your hardware.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Status questions like 'Is anyone in the living room?'</li><li>A summary of the day</li><li>Questions about how to use a device (with RAG)</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#door-camera">Watch and ask the front-door camera</a>: Send a picture too, to answer 'Who is at the door?' (multimodal).</li><li><a href="#ask-from-anywhere">Ask the home PC from anywhere</a>: Ask the same questions from outside the home.</li><li>Use 'Does it fit my PC' in the model atlas to start with a model that fits your graphics memory.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>Short answers for the lens (this project)</li><li>Fixing the answer format with a refined system prompt</li><li>Answering from your own manuals and records with embeddings and RAG</li><li>An agent that also handles 'turn the light off' with tool calling</li><li>Running speech recognition on the PC too, so transcription stays at home</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-llm">Large language model (LLM)</a>, <a href="/en/learn/#t-prompt">Prompt and system prompt</a>, <a href="/en/learn/#t-tokens-per-second">Tokens per second and time to first token</a>, <a href="/en/learn/#t-vram">Graphics memory (VRAM)</a>, <a href="/en/learn/#t-quantization">Quantization</a>, <a href="/en/learn/#t-rag">RAG (retrieval-augmented generation)</a>, <a href="/en/learn/#t-tool-calling">Tool calling</a></p>
         </div>
       </article>
       <article class="proj" id="door-camera" aria-labelledby="door-camera-t">
@@ -122,12 +151,19 @@
           
         </header>
         <div class="cols3">
-          <section><h3>What you learn</h3><ul class="dots"><li>Flashing the ESP32-CAM and its pin template</li><li>Watching video inside your own network only</li><li>Asking an open picture-reading model about a photo</li></ul>
+          <section><h3>/en/learn/</h3><ul class="dots"><li>Flashing the ESP32-CAM and its pin template</li><li>Watching video inside your own network only</li><li>Asking an open picture-reading model about a photo</li></ul>
             <h3>Parts</h3><ul class="dots"><li>ESP32-CAM with its USB adapter</li><li>2.4 GHz Wi-Fi router (the one at home)</li><li>USB data cable</li><li>A PC with Ollama installed (faster with a GPU)</li></ul>
             <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://tasmota.github.io/install/">Tasmota (tasmota32-webcam)</a></li></ul></section>
           <section><h3>Steps</h3><ol class="steps"><li>Flash tasmota32-webcam to the ESP32-CAM on its adapter.</li><li>If there is no picture, apply the AI-Thinker ESP32-CAM template.</li><li>Enter the stream address (http://camera address:81/stream) in the Camera view.</li><li>In the Models view, under 'Ask the camera', pick a picture-reading model (gemma3:4b, say) and ask 'Is anyone at the door?'</li></ol></section>
           <section><h3>It works when</h3><ul class="dots ok"><li>The Camera view shows the picture</li><li>It does not open from outside your Wi-Fi</li><li>The model describes what the picture shows in a sentence or two</li></ul>
             <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on the rule: motion on any node → an alert</li><li>Turn on 'Send a camera picture with questions from the glasses too'</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">The ESP32-CAM is a cheap camera board that keeps home video inside the home instead of a cloud. Add an open model that reads pictures, and you hear not just that something moved but what is there.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Checking the front door and deliveries</li><li>Seeing what a pet is up to</li><li>Recording a plant's condition in pictures</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#wifi-motion">See movement through Wi-Fi</a>: Take a picture and ask the model only on movement, so nothing streams all the time.</li><li><a href="#glasses-alert">Get motion alerts on your glasses</a>: Put a line such as 'A parcel is at the door' on the lens.</li><li>A tiny AI on the board (TinyML) can screen for people first, so fewer pictures go to the model.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>Watching video inside the home (this project)</li><li>Asking a model about the picture</li><li>Keeping only pictures taken at moments of movement</li><li>Detecting people with TinyML on the board, then asking the PC model for detail</li><li>Several cameras, and searching records by meaning, such as 'red jacket', with embeddings</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-mjpeg">Camera stream (MJPEG)</a>, <a href="/en/learn/#t-multimodal">Multimodal</a>, <a href="/en/learn/#t-firmware">Firmware and flashing</a>, <a href="/en/learn/#t-edge">Edge processing</a>, <a href="/en/learn/#t-tinyml">TinyML (AI on the board)</a>, <a href="/en/learn/#t-embedding">Embedding</a></p>
         </div>
       </article>
       <article class="proj" id="ask-from-anywhere" aria-labelledby="ask-from-anywhere-t">
@@ -139,12 +175,19 @@
           
         </header>
         <div class="cols3">
-          <section><h3>What you learn</h3><ul class="dots"><li>Reaching a home PC from outside through its own outgoing connection</li><li>Why the agent key and the PC token are separate</li></ul>
+          <section><h3>/en/learn/</h3><ul class="dots"><li>Reaching a home PC from outside through its own outgoing connection</li><li>Why the agent key and the PC token are separate</li></ul>
             <h3>Parts</h3><ul class="dots"><li>A PC with Ollama installed (faster with a GPU)</li><li>Wavrel relay server (agent.wavrel.com or your own)</li><li>Rokid glasses</li></ul>
             <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://github.com/pengveloper/wavrel/blob/main/docs/ROKID_AGENT.ko.md">docs/ROKID_AGENT.ko.md</a></li></ul></section>
           <section><h3>Steps</h3><ol class="steps"><li>Turn on answering as in project 4.</li><li>Enter the relay server address and the PC token under 'Ask from anywhere' in the Models view.</li><li>Create a custom agent on the Lingzhu platform with the URL and the AK.</li><li>Switch to that agent on the glasses and ask.</li></ol></section>
           <section><h3>It works when</h3><ul class="dots ok"><li>The lens gets an answer away from home</li><li>With the PC off, the lens says the PC is not connected</li></ul>
             <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on 'Answer questions from phone and glasses'</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">To use the home PC from outside, rather than opening a port on the router, the PC first opens an outbound link to a relay server. It is the basic safe pattern for remote access, and many remote-control services work the same way.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Asking about home on the way to work</li><li>Checking the front door while travelling</li><li>Using the home PC's larger model from a phone</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#door-camera">Watch and ask the front-door camera</a>: Ask 'What is at the front door?' from outside.</li><li><a href="#ask-the-room">Ask about the room from your glasses</a>: Use the same questions you ask at home, from anywhere.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>Sending one question to the home PC (this project)</li><li>Separate tokens and permissions for each person</li><li>Pushing notices out as well</li><li>A cloud model answering when the home PC is off (mixing local and cloud)</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-relay">Relay (outbound connection)</a>, <a href="/en/learn/#t-local-vs-cloud">Local and cloud</a>, <a href="/en/learn/#t-broker">Hub (broker)</a>, <a href="/en/learn/#t-edge">Edge processing</a></p>
         </div>
       </article>
       <article class="proj" id="led-status" aria-labelledby="led-status-t">
@@ -156,12 +199,19 @@
           <p><a href="/demo/?lang=en#projects">Try it in the demo first</a></p>
         </header>
         <div class="cols3">
-          <section><h3>What you learn</h3><ul class="dots"><li>How an automation rule sends a command to a device</li><li>WLED's MQTT commands</li></ul>
+          <section><h3>/en/learn/</h3><ul class="dots"><li>How an automation rule sends a command to a device</li><li>WLED's MQTT commands</li></ul>
             <h3>Parts</h3><ul class="dots"><li>ESP32-S3 dev board (DevKitC-1, N16R8)</li><li>WS2812B LED strip (5 V)</li><li>USB data cable</li></ul>
             <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://install.wled.me/">WLED</a></li></ul></section>
           <section><h3>Steps</h3><ol class="steps"><li>Flash WLED and set MQTT to the hub's address and password with the topic wled/lab.</li><li>Wire the strip's data line to a GPIO on the board (5 V power separately).</li><li>Turn on 'LED on motion' in Automation and pick a colour.</li></ol></section>
           <section><h3>It works when</h3><ul class="dots ok"><li>The LED changes colour on motion</li><li>It returns to its colour after 8 seconds</li></ul>
             <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on the rule: motion on any node → LED #ecb955 for 8 s</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">Not everything needs a screen. A quiet signal that shows state with one colour is understood at a glance and easy to live with. It is also the simplest example of an automation rule sending a command to a device.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>State colours, such as blue for front-door movement and yellow after a long quiet</li><li>An in-a-meeting light</li><li>An air quality or temperature light, with an extra sensor</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#wifi-motion">See movement through Wi-Fi</a>: The colour changes on movement.</li><li><a href="#ble-rooms">Tell which room you are in with Bluetooth</a>: A colour per room shows who is where.</li><li><a href="#ask-the-room">Ask about the room from your glasses</a>: Let a model change the LED colour itself through tool calling.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>Changing colour with one rule (this project)</li><li>A colour, brightness and blink pattern for each state</li><li>Separate LEDs in each room</li><li>An agent where a model picks the colour from the situation</li><li>Lights that react to sound with a microphone (INMP441)</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-addressable-led">Addressable LEDs (WS2812B)</a>, <a href="/en/learn/#t-gpio">GPIO pins</a>, <a href="/en/learn/#t-mqtt">MQTT</a>, <a href="/en/learn/#t-topic">Topic</a>, <a href="/en/learn/#t-tool-calling">Tool calling</a></p>
         </div>
       </article>
   </div>

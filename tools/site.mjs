@@ -15,6 +15,9 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 copy('console', 'demo');
 copy('web', '.');
+// /js/fit.js: the same memory estimate the app uses, for wavrel.com/learn
+fs.mkdirSync(path.join(out, 'js'), { recursive: true });
+fs.copyFileSync(path.join(root, 'console', 'js', 'fit.js'), path.join(out, 'js', 'fit.js'));
 if (fs.existsSync(path.join(root, 'console', 'fonts'))) {
   copy('console/fonts', 'fonts');
   fs.mkdirSync(path.join(out, 'css'), { recursive: true });

@@ -23,6 +23,66 @@
       "Estimating a position from three points (trilateration)"
     ]
   },
+  "about": {
+    "why": {
+      "ko": "'누가 어느 방에 있나'는 스마트홈의 핵심 질문입니다. GPS는 실내에서 잘 안 되니, 블루투스 신호 세기로 방 단위 위치를 알아냅니다. 휴대폰이나 태그마다 신호가 달라서 '누구인지'까지 구분할 수 있다는 점이 와이파이 감지와 다릅니다.",
+      "en": "Who is in which room is a core smart-home question. GPS does poorly indoors, so Bluetooth signal strength gives a room-level position. Each phone or tag has its own signal, so unlike Wi-Fi sensing it can also tell who it is."
+    },
+    "uses": {
+      "ko": [
+        "방에 들어가면 그 방 조명 켜기",
+        "열쇠나 가방에 BLE 태그를 달아 어디 두었는지 찾기",
+        "가족 중 누가 집에 있는지 보기",
+        "반려동물 목걸이 태그로 움직인 길 보기"
+      ],
+      "en": [
+        "Lights on in the room you walk into",
+        "Finding keys or a bag by attaching a BLE tag",
+        "Seeing which family members are home",
+        "Following a pet's path with a collar tag"
+      ]
+    },
+    "combine": [
+      {
+        "with": "led-status",
+        "ko": "방마다 다른 LED 색으로 지금 있는 방을 보여 줍니다.",
+        "en": "A different LED colour for each room shows where someone is."
+      },
+      {
+        "with": "wifi-motion",
+        "ko": "와이파이는 '움직임이 있다', 블루투스는 '누구인지'를 알려 주니 합치면 누가 움직였는지 압니다.",
+        "en": "Wi-Fi says something moved and Bluetooth says who, so together they tell you who moved."
+      },
+      {
+        "with": "glasses-alert",
+        "ko": "특정 태그가 현관을 지나면 안경에 알림을 띄웁니다.",
+        "en": "Show a notice on your glasses when a certain tag passes the front door."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "방 단위 위치 (이 프로젝트)",
+        "보드를 늘리고 자리를 다듬어 방 안의 구역까지",
+        "사람마다 기기를 등록해 누구인지 구분",
+        "시간대별 동선으로 생활 패턴 보기 (함께 사는 사람의 동의가 먼저입니다)",
+        "UWB 모듈을 더해 센티미터 단위 위치"
+      ],
+      "en": [
+        "Room-level position (this project)",
+        "More boards and better placement for zones within a room",
+        "Registering each person's device to tell people apart",
+        "Daily movement patterns over time (get the consent of everyone in the home first)",
+        "Centimetre-level position by adding UWB modules"
+      ]
+    },
+    "terms": [
+      "ble",
+      "rssi",
+      "trilateration",
+      "firmware",
+      "mqtt"
+    ]
+  },
   "parts": [
     "esp32-s3",
     "esp32-c3",

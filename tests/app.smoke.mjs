@@ -263,6 +263,36 @@ try {
   assert.equal(JSON.parse(await app.evaluate(({ clipboard }) => clipboard.readText())).id, rec.id, 'Copy record puts the evidence JSON on the clipboard');
   await sleep(800); await shot(win, '07-projects.png');
   step('projects view: picking a project sets up its rules, undo puts them back, ticked steps and parts are kept, and a hardware check is recorded and copied');
+
+  // 배움: 도감 판정이 내 PC 값을 따라 바뀌고, 설치 명령을 복사하고, 프로젝트의 '익히는 개념'에서 용어로 간다
+  await ui.click('#tab-learn');
+  await ui.until(() => document.querySelectorAll('#lr-grid .lr-card').length >= 15, null, 5_000);
+  assert.ok((await win.evaluate(() => document.querySelector('#lm-gpt-oss-20b .lr-fit').className)).includes('fit-split'), 'gpt-oss-20b is split on 8 GB');
+  await win.evaluate(() => { const s = document.querySelector('#lr-vram'); s.value = '24'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await ui.until(() => document.querySelector('#lm-gpt-oss-20b .lr-fit').classList.contains('fit-gpu'), null, 5_000);
+  assert.equal(await win.evaluate(() => Lab.cfg.lab.pc.vram), 24, 'the PC values are kept');
+  await win.evaluate(() => { const s = document.querySelector('#lr-vram'); s.value = '8'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  await ui.click('#lm-gemma-4-e4b [data-more]');
+  await ui.until(() => !!document.querySelector('#lm-gemma-4-e4b [data-copy]'), null, 5_000);
+  await ui.click('#lm-gemma-4-e4b [data-copy]');
+  await ui.until(() => document.querySelector('#lm-gemma-4-e4b [data-copy]').textContent !== '복사', null, 5_000);
+  assert.equal(await app.evaluate(({ clipboard }) => clipboard.readText()), 'ollama run gemma4:e4b');
+  await sleep(300); await shot(win, '08-learn.png');
+  await ui.click('#lr-tab-terms');
+  await win.evaluate(() => { const q = document.querySelector('#lr-q'); q.value = '양자화'; q.dispatchEvent(new Event('input')); });
+  await ui.until(() => !!document.querySelector('#lt-quantization') && document.querySelectorAll('.lr-tcard').length < 6, null, 5_000);
+  await win.evaluate(() => Projects.open('wifi-motion'));
+  await ui.until(() => !!document.querySelector('#pj-deep button[data-term="csi"]'), null, 5_000);
+  const rulesBefore = await win.evaluate(() => JSON.stringify(Lab.cfg.rules));
+  await win.evaluate(() => document.querySelector('#pj-deep').scrollIntoView()); await sleep(900); await shot(win, '08b-project-deep.png');
+  await ui.click('#pj-deep button[data-term="csi"]');
+  await ui.until(() => location.hash === '#learn' && !document.querySelector('#lr-terms').hidden && !!document.querySelector('#lt-csi.hit'), null, 5_000);
+  await sleep(900); await shot(win, '08c-term.png');
+  await win.evaluate(() => Projects.open('wifi-motion'));
+  await ui.click('#pj-deep button[data-open="led-status"]');
+  await ui.until(() => /LED/.test(document.querySelector('#pj-detail h2').textContent), null, 5_000);
+  assert.equal(await win.evaluate(() => JSON.stringify(Lab.cfg.rules)), rulesBefore, 'opening a project from a combination does not change rules');
+  step('learn view: the atlas estimate follows the PC values, the install command is copied, and project concepts open the glossary');
   clearInterval(timer); board.end(true);
 
   // 6. 화면 기록 (데모)
@@ -308,6 +338,8 @@ async function english() {
     await ui.click('#su-demo'); await sleep(4000);
     for (const v of ['space', 'motion', 'presence', 'camera', 'rules', 'models', 'nodes', 'evidence']) { await ui.click('#tab-' + v); await sleep(900); korean.push(...(await leftover()).map(t => v + ': ' + t)); if (v === 'space' || v === 'rules') await shot(win, `07-en-${v}.png`); }
     await ui.click('#tab-projects'); await sleep(700); await win.evaluate(() => document.querySelector('#pj-list button[data-id="wifi-motion"]').click()); await sleep(500); korean.push(...(await leftover()).map(t => 'projects: ' + t));
+    await ui.click('#tab-learn'); await sleep(500); await win.evaluate(() => document.querySelector('#lm-gemma-4-e4b [data-more]').click()); await sleep(300); korean.push(...(await leftover()).map(t => 'learn: ' + t));
+    await ui.click('#lr-tab-terms'); await sleep(300); korean.push(...(await leftover()).map(t => 'glossary: ' + t)); await shot(win, '08-en-glossary.png');
     await win.evaluate(() => Welcome.open()); await sleep(400); korean.push(...(await leftover()).map(t => 'welcome: ' + t)); await shot(win, '07-en-welcome.png'); await ui.click('#wl-later');
     await win.evaluate(() => Glass.open()); await sleep(500); korean.push(...(await leftover()).map(t => 'glass: ' + t)); await win.evaluate(() => Glass.close());
     await ui.click('#openConn'); await sleep(500); korean.push(...(await leftover()).map(t => 'broker panel: ' + t)); await ui.click('#dk-close');

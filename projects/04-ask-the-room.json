@@ -24,6 +24,65 @@
       "Instructions that keep answers short enough for a lens"
     ]
   },
+  "about": {
+    "why": {
+      "ko": "클라우드 AI에 묻는 대신, 내 PC의 공개 모델이 집 센서 상태를 읽고 답합니다. 데이터가 집 밖으로 나가지 않고, 모델을 바꿔 가며 속도와 답을 직접 비교하면서 내 장비에 맞는 모델을 고르는 감각을 익힙니다.",
+      "en": "Instead of asking a cloud AI, an open model on your own PC reads the home sensors and answers. Data stays at home, and by swapping models and comparing speed and answers yourself, you learn to pick a model that suits your hardware."
+    },
+    "uses": {
+      "ko": [
+        "'거실에 누가 있어?' 같은 상태 질문",
+        "하루 동안 있었던 일 요약",
+        "기기 사용법 묻기 (RAG와 함께)"
+      ],
+      "en": [
+        "Status questions like 'Is anyone in the living room?'",
+        "A summary of the day",
+        "Questions about how to use a device (with RAG)"
+      ]
+    },
+    "combine": [
+      {
+        "with": "door-camera",
+        "ko": "사진을 함께 보내 '현관에 누가 있어?'에 답하게 합니다 (멀티모달).",
+        "en": "Send a picture too, to answer 'Who is at the door?' (multimodal)."
+      },
+      {
+        "with": "ask-from-anywhere",
+        "ko": "집 밖에서도 같은 질문을 합니다.",
+        "en": "Ask the same questions from outside the home."
+      },
+      {
+        "ko": "모델 도감의 '내 PC에 맞나'로 그래픽 메모리에 맞는 모델부터 고릅니다.",
+        "en": "Use 'Does it fit my PC' in the model atlas to start with a model that fits your graphics memory."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "렌즈용 짧은 답 (이 프로젝트)",
+        "시스템 프롬프트를 다듬어 답 형식 고정",
+        "임베딩과 RAG로 내 설명서와 기록에서 찾아 답하기",
+        "도구 호출로 '불 꺼 줘'까지 하는 에이전트",
+        "음성 인식 모델도 PC에서 돌려 받아쓰기까지 집 안에서"
+      ],
+      "en": [
+        "Short answers for the lens (this project)",
+        "Fixing the answer format with a refined system prompt",
+        "Answering from your own manuals and records with embeddings and RAG",
+        "An agent that also handles 'turn the light off' with tool calling",
+        "Running speech recognition on the PC too, so transcription stays at home"
+      ]
+    },
+    "terms": [
+      "llm",
+      "prompt",
+      "tokens-per-second",
+      "vram",
+      "quantization",
+      "rag",
+      "tool-calling"
+    ]
+  },
   "parts": [
     "ollama",
     "phone",
