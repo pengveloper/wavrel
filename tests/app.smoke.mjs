@@ -244,16 +244,17 @@ try {
   await win.evaluate(() => document.querySelector('#dq-panel').scrollIntoView()); await sleep(400); await shot(win, '06-models-docs.png');
   // 5-2e. 말로 기기 다루기: 모델의 set_led 요청은 사람이 실행을 눌러야 LED를 바꾸고, 범위를 벗어난 값은 막힌다
   await win.evaluate(() => { const m = document.querySelector('#tl-model'); m.value = 'tiny-test:1b'; m.dispatchEvent(new Event('change')); document.querySelector('#tl-q').value = 'LED를 파랗게 10초 켜 줘'; });
-  const ledNow = () => win.evaluate(() => Lab.S.led.color ? Lab.S.led.color.join(',') : '');
-  const ledBefore = await ledNow(); // 앞 단계의 규칙이 남긴 색이 있을 수 있으니, 그 값에서 바뀌지 않았는지만 봅니다
-  assert.notEqual(ledBefore, '47,123,255');
+  // 앞 단계 규칙이 켠 LED는 시간이 지나면 저절로 꺼지므로 지금 색 대신, 모델이 요청한 파란색(규칙은 쓰지 않는 색) 명령이 나갔는지 셉니다.
+  const blueSent = () => win.evaluate(() => Lab.S.log.filter(m => m.topic === Lab.cfg.led.topic && m.payload.includes('[47,123,255]')).length);
+  const blueBefore = await blueSent();
   await ui.click('#tl-go');
   await ui.until(() => !!document.querySelector('#tl-log button[data-ok]'), null, 10_000);
   assert.deepEqual(seenTools.at(-1), ['set_led', 'read_room'], 'only the two fixed tools are offered');
   await sleep(300);
-  assert.equal(await ledNow(), ledBefore, 'nothing happens before approval');
+  assert.equal(await blueSent(), blueBefore, 'nothing happens before approval: no blue LED command was sent');
   await ui.click('#tl-log button[data-ok]');
   await ui.until(() => Lab.S.led.color && Lab.S.led.color.join(',') === '47,123,255', null, 10_000);
+  assert.equal(await blueSent(), blueBefore + 1, 'after approval exactly one blue LED command was sent');
   await ui.until(() => /LED 요청을 처리했습니다/.test(document.querySelector('#tl-log').textContent), null, 10_000);
   await win.evaluate(() => { document.querySelector('#tl-q').value = '보라색으로 100초'; });
   await ui.click('#tl-go');
@@ -262,8 +263,7 @@ try {
   await win.evaluate(() => document.querySelector('#tl-panel').scrollIntoView()); await sleep(400); await shot(win, '06-models-tools.png');
   step('models view: blind comparison hides names until a vote, documents are answered from the closest passages, and tool calls run only after approval and within limits');
   // 5-2f. 시험 세트: 고른 모델마다 세트의 문제를 차례로 묻고 규칙으로 채점한다. 도구 세트는 도구를 실행하지 않고 부른 것만 본다
-  const ledCommands = () => win.evaluate(() => Lab.S.log.filter(m => m.topic === Lab.cfg.led.topic).length);
-  const ledBefore2 = await ledCommands();
+  const blueBefore2 = await blueSent();
   await win.evaluate(() => { const s = document.querySelector('#bn-set'); s.value = 'tools'; s.dispatchEvent(new Event('change')); document.querySelector('#bn-panel').scrollIntoView(); });
   assert.equal(await win.evaluate(() => document.querySelectorAll('#bn-items li').length), 6, 'the questions and their rules can be read before running');
   assert.match(await win.evaluate(() => document.querySelector('#bn-items li').textContent), /set_led\(color: red, seconds: 5\) 부르기/);
@@ -282,7 +282,7 @@ try {
   await ui.click('#bn-copy');
   await ui.until(() => /마크다운 표로 복사/.test(document.querySelector('#bn-note').textContent), null, 5_000);
   assert.match(await app.evaluate(({ clipboard }) => clipboard.readText()), /^### Wavrel 시험 세트: 도구 고르기[\s\S]*\| (tiny-test:1b|eyes-test:4b) \| 2\/6 \|/);
-  assert.equal(await ledCommands(), ledBefore2, 'the tool set never ran a tool: no LED command was sent');
+  assert.equal(await blueSent(), blueBefore2, 'the tool set never ran a tool: the blue LED the stand-in model asked for was never sent');
   await sleep(400); await shot(win, '06-models-bench.png');
   step('eval sets: each chosen model answers every question, answers are graded by the set rules with reasons, a person can change a grade, and results are kept and copied');
   // 5-3. 밖에서 묻기: 로키드 플랫폼 자리에서 중계 서버로 질문을 보내면, 서버가 이 PC에 전하고 고른 모델의 답이 SSE로 돌아온다
