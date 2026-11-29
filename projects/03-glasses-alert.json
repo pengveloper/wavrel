@@ -24,6 +24,62 @@
       "How the phone hands alerts to the glasses"
     ]
   },
+  "about": {
+    "why": {
+      "ko": "알림을 휴대폰 화면이 아니라 눈앞 렌즈로 받으면, 손이 바쁠 때도 바로 압니다. 센서에서 허브, 휴대폰, 안경으로 이어지는 흐름은 사물인터넷과 웨어러블을 잇는 기본 구조라서, 한 번 익히면 다른 기기에도 그대로 씁니다.",
+      "en": "A notice on the lens in front of you, not on a phone screen, reaches you even when your hands are busy. The path from sensor to hub to phone to glasses is the basic way IoT meets wearables, and once learned it carries over to other devices."
+    },
+    "uses": {
+      "ko": [
+        "요리나 작업 중 현관 움직임 알림",
+        "작업장에서 설비 이상 알림",
+        "초인종 같은 소리를 눈으로 보는 알림으로 바꾸기"
+      ],
+      "en": [
+        "Front-door movement while cooking or working",
+        "Equipment warnings in a workshop",
+        "Turning sounds such as a doorbell into a visual notice"
+      ]
+    },
+    "combine": [
+      {
+        "with": "ask-the-room",
+        "ko": "알림을 받은 뒤 바로 말로 '지금 방 상태는?' 하고 묻습니다.",
+        "en": "After a notice, ask aloud how the room is right now."
+      },
+      {
+        "with": "door-camera",
+        "ko": "알림에 카메라가 본 것을 한 문장으로 덧붙입니다.",
+        "en": "Add one sentence about what the camera sees to the notice."
+      },
+      {
+        "with": "ble-rooms",
+        "ko": "특정 태그가 들어왔을 때만 알리게 합니다.",
+        "en": "Notify only when a certain tag arrives."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "움직임 알림 한 줄 (이 프로젝트)",
+        "알림을 정보와 경고로 나누고 조용한 시간 정하기",
+        "모델이 여러 센서를 묶어 한 문장으로 요약해 알리기",
+        "안경에서 말로 답하면 장치를 움직이는 양방향 (도구 호출)"
+      ],
+      "en": [
+        "A one-line movement notice (this project)",
+        "Splitting notices into info and alerts, with quiet hours",
+        "A model combining several sensors into one summary sentence",
+        "Two-way: answer aloud on the glasses to control devices (tool calling)"
+      ]
+    },
+    "terms": [
+      "topic",
+      "broker",
+      "mqtt",
+      "edge",
+      "tool-calling"
+    ]
+  },
   "parts": [
     "esp32-s3",
     "router",

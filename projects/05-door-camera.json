@@ -25,6 +25,64 @@
       "Asking an open picture-reading model about a photo"
     ]
   },
+  "about": {
+    "why": {
+      "ko": "ESP32-CAM은 값싼 카메라 보드로, 집 영상을 클라우드에 올리지 않고 집 안에서만 보게 해 줍니다. 여기에 사진을 읽는 공개 모델을 붙이면 '움직임이 있다'를 넘어 '무엇이 보인다'까지 말로 들을 수 있습니다.",
+      "en": "The ESP32-CAM is a cheap camera board that keeps home video inside the home instead of a cloud. Add an open model that reads pictures, and you hear not just that something moved but what is there."
+    },
+    "uses": {
+      "ko": [
+        "현관과 택배 확인",
+        "반려동물이 무엇을 하는지 보기",
+        "식물 상태를 사진으로 기록"
+      ],
+      "en": [
+        "Checking the front door and deliveries",
+        "Seeing what a pet is up to",
+        "Recording a plant's condition in pictures"
+      ]
+    },
+    "combine": [
+      {
+        "with": "wifi-motion",
+        "ko": "움직임이 있을 때만 사진을 찍어 모델에 물으면 계속 보내지 않아 가볍습니다.",
+        "en": "Take a picture and ask the model only on movement, so nothing streams all the time."
+      },
+      {
+        "with": "glasses-alert",
+        "ko": "렌즈에 '택배 상자가 보입니다' 같은 한 줄을 띄웁니다.",
+        "en": "Put a line such as 'A parcel is at the door' on the lens."
+      },
+      {
+        "ko": "보드 안의 작은 AI(TinyML)가 사람인지 먼저 가리면 모델에 보낼 사진이 줄어듭니다.",
+        "en": "A tiny AI on the board (TinyML) can screen for people first, so fewer pictures go to the model."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "집 안에서 영상 보기 (이 프로젝트)",
+        "모델에게 사진에 대해 묻기",
+        "움직임 순간의 사진만 기록으로 남기기",
+        "보드 위 TinyML로 사람을 감지한 뒤 PC 모델로 자세히 묻기",
+        "카메라를 여러 대 묶고, 임베딩으로 '빨간 옷'처럼 뜻으로 기록 찾기"
+      ],
+      "en": [
+        "Watching video inside the home (this project)",
+        "Asking a model about the picture",
+        "Keeping only pictures taken at moments of movement",
+        "Detecting people with TinyML on the board, then asking the PC model for detail",
+        "Several cameras, and searching records by meaning, such as 'red jacket', with embeddings"
+      ]
+    },
+    "terms": [
+      "mjpeg",
+      "multimodal",
+      "firmware",
+      "edge",
+      "tinyml",
+      "embedding"
+    ]
+  },
   "parts": [
     "esp32-cam",
     "router",

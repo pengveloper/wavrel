@@ -1,0 +1,492 @@
+{
+  "checked": "2026-11-29",
+  "makers": {
+    "nvidia": "NVIDIA",
+    "meta": "Meta",
+    "xai": "xAI",
+    "google": "Google",
+    "openai": "OpenAI",
+    "alibaba": "Alibaba (Qwen)",
+    "mistral": "Mistral AI"
+  },
+  "models": [
+    {
+      "id": "nemotron-3-nano-4b",
+      "name": "Nemotron 3 Nano 4B",
+      "maker": "nvidia",
+      "released": "2026-03",
+      "params": { "total": 3.97 },
+      "arch": "hybrid",
+      "kinds": ["text", "tools", "thinking"],
+      "license": { "name": "NVIDIA Nemotron Open Model License", "class": "conditions", "url": "https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/" },
+      "ollama": { "tag": "nemotron-3-nano:4b", "size": 2.8 },
+      "summary": {
+        "ko": "NVIDIA가 기기 안에서 돌리도록 만든 가장 작은 Nemotron 3입니다. 9B 모델을 가지치기하고 증류해서 만들었고, 추론 모드를 켜고 끌 수 있습니다.",
+        "en": "The smallest Nemotron 3, built to run on the device itself. It was pruned and distilled from a 9B model, and its reasoning mode can be switched on and off."
+      },
+      "goodFor": {
+        "ko": ["8GB 그래픽 메모리 노트북에서 빠른 대화", "안경 렌즈에 맞는 짧은 답", "도구 호출 연습"],
+        "en": ["Quick chat on a laptop with 8 GB of graphics memory", "Short answers that fit a glasses lens", "Practising tool calling"]
+      },
+      "note": {
+        "ko": "일부 층이 Mamba2(상태 공간 모델)이고 나머지가 트랜스포머인 하이브리드 구조입니다. 모든 층이 어텐션인 모델보다 대화가 길어져도 캐시가 덜 늘어나는 쪽입니다.",
+        "en": "A hybrid: some layers are Mamba2 (a state space model) and the rest are Transformer layers. Its cache grows less with long chats than a model made only of attention layers."
+      },
+      "terms": ["parameter", "distillation", "hybrid", "reasoning-mode", "tool-calling"],
+      "projects": ["ask-the-room"],
+      "sources": ["https://huggingface.co/blog/nvidia/nemotron-3-nano-4b", "https://ollama.com/library/nemotron-3-nano"]
+    },
+    {
+      "id": "nemotron-3-nano-30b",
+      "name": "Nemotron 3 Nano 30B-A3B",
+      "maker": "nvidia",
+      "released": "2025-12",
+      "params": { "total": 30, "active": 3.5 },
+      "arch": "moe",
+      "kinds": ["text", "tools", "thinking"],
+      "license": { "name": "NVIDIA Nemotron Open Model License", "class": "conditions", "url": "https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/" },
+      "ollama": { "tag": "nemotron-3-nano:30b" },
+      "summary": {
+        "ko": "전체 30B 중 한 번에 약 3.5B만 쓰는 MoE 모델입니다. 추론과 일반 대답을 한 모델에서 바꿔 가며 쓰고, 에이전트용으로 만들었습니다.",
+        "en": "A mixture-of-experts model that uses about 3.5B of its 30B parameters at a time. One model switches between reasoning and plain answers, and it is made for agents."
+      },
+      "goodFor": {
+        "ko": ["도구를 부르는 에이전트", "긴 문서 요약 (메모리가 넉넉할 때)"],
+        "en": ["Agents that call tools", "Summarising long documents (with enough memory)"]
+      },
+      "note": {
+        "ko": "계산은 3.5B급이라 빠르지만, 메모리에는 30B 전체를 올려야 합니다. MoE는 '빠름'과 '가벼움'이 다르다는 것을 보여 주는 좋은 예입니다.",
+        "en": "It computes like a 3.5B model, so it is fast, but all 30B must sit in memory. A good example of fast and light being two different things with MoE."
+      },
+      "terms": ["moe", "vram", "offload", "agent"],
+      "projects": [],
+      "sources": ["https://nvidianews.nvidia.com/news/nvidia-debuts-nemotron-3-family-of-open-models", "https://ollama.com/library/nemotron-3-nano"]
+    },
+    {
+      "id": "nemotron-3-super",
+      "name": "Nemotron 3 Super 120B-A12B",
+      "maker": "nvidia",
+      "released": "2026-03",
+      "params": { "total": 120, "active": 12 },
+      "arch": "moe",
+      "kinds": ["text", "tools", "thinking"],
+      "license": { "name": "NVIDIA Nemotron Open Model License", "class": "conditions", "url": "https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/" },
+      "ollama": { "tag": "nemotron-3-super" },
+      "summary": {
+        "ko": "여러 단계 계획이 필요한 에이전트를 위한 Nemotron 3의 중간 크기입니다. 다음 토큰 여러 개를 한 번에 예측하는 층(MTP)을 넣어 글을 빨리 만듭니다.",
+        "en": "The middle size of Nemotron 3, for agents that plan over many steps. It adds layers that predict several next tokens at once (MTP) to write faster."
+      },
+      "goodFor": {
+        "ko": ["큰 GPU나 클라우드에서 돌리는 에이전트", "작은 모델과 같은 질문으로 비교하기"],
+        "en": ["Agents on a large GPU or in the cloud", "Comparing with small models on the same question"]
+      },
+      "note": {
+        "ko": "노트북으로는 어렵습니다. 4비트로도 70GB가 넘어서, 필요할 때만 클라우드 GPU에서 빌려 쓰는 쪽이 현실적입니다.",
+        "en": "Too big for a laptop. Even at 4 bits it needs over 70 GB, so renting a cloud GPU when you need it is the realistic way."
+      },
+      "terms": ["moe", "local-vs-cloud", "agent", "tokens-per-second"],
+      "projects": [],
+      "sources": ["https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4"]
+    },
+    {
+      "id": "nemotron-speech-en",
+      "name": "Nemotron Speech Streaming EN 0.6B",
+      "maker": "nvidia",
+      "released": "2026-01",
+      "params": { "total": 0.6 },
+      "arch": "dense",
+      "kinds": ["speech"],
+      "license": { "name": "NVIDIA Open Model License", "class": "conditions" },
+      "how": { "ko": "Ollama가 아니라 NVIDIA NeMo(파이썬)로 돌립니다.", "en": "Runs with NVIDIA NeMo (Python), not Ollama." },
+      "summary": {
+        "ko": "소리를 글자로 바꾸는 영어 받아쓰기 모델입니다. 말이 끝나기 전에도 글자를 흘려 보내는 스트리밍 방식이라 실시간 자막에 맞습니다.",
+        "en": "An English model that turns speech into text. It streams words out before you finish speaking, which suits live captions."
+      },
+      "goodFor": {
+        "ko": ["안경 실시간 자막 (영어)", "음성 명령 받아쓰기"],
+        "en": ["Live captions on glasses (English)", "Transcribing voice commands"]
+      },
+      "note": {
+        "ko": "글을 지어내는 모델이 아니라 듣고 받아쓰는 전용 모델입니다. 40개 언어·지역을 받아쓰는 다국어판(Nemotron 3.5 ASR)도 있습니다.",
+        "en": "It does not write text of its own; it only listens and transcribes. A multilingual version for 40 language-locales (Nemotron 3.5 ASR) also exists."
+      },
+      "terms": ["asr", "multimodal", "local-vs-cloud"],
+      "projects": [],
+      "sources": ["https://huggingface.co/nvidia/nemotron-speech-streaming-en-0.6b", "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b"]
+    },
+    {
+      "id": "llama-4-scout",
+      "name": "Llama 4 Scout 17B-16E",
+      "maker": "meta",
+      "released": "2025-04",
+      "params": { "total": 109, "active": 17 },
+      "arch": "moe",
+      "kinds": ["text", "image", "tools"],
+      "license": { "name": "Llama 4 Community License", "class": "conditions", "url": "https://www.llama.com/llama4/license/" },
+      "how": { "ko": "Hugging Face에서 라이선스에 동의하고 내려받습니다. 4비트판도 60GB가 넘습니다.", "en": "Accept the license on Hugging Face and download. Even the 4-bit build is over 60 GB." },
+      "summary": {
+        "ko": "메타의 마지막 Llama입니다. 전문가 16개 중 일부만 쓰는 MoE이고, 1천만 토큰이라는 아주 긴 문맥을 내세웠습니다.",
+        "en": "Meta's last Llama. A mixture of 16 experts that uses only some at a time, known for a very long 10-million-token context."
+      },
+      "goodFor": {
+        "ko": ["아주 긴 문서와 코드 묶음 읽기", "사진과 글을 같이 넣기"],
+        "en": ["Reading very long documents and codebases", "Questions that mix pictures and text"]
+      },
+      "note": {
+        "ko": "라이선스에 월간 이용자 7억 명 같은 조건이 붙어 있어서, 큰 서비스에 쓰려면 조건을 따로 읽어야 합니다. 공개 모델마다 라이선스가 다르다는 예입니다.",
+        "en": "The license has conditions such as a threshold of 700 million monthly users, so read it before using the model in a large service. An example of how licenses differ between open models."
+      },
+      "terms": ["moe", "context-window", "license", "multimodal"],
+      "projects": [],
+      "sources": ["https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E"]
+    },
+    {
+      "id": "muse-glimmer-30b",
+      "name": "Muse Glimmer 30B",
+      "maker": "meta",
+      "released": "2026-08",
+      "params": { "total": 30 },
+      "arch": "dense",
+      "context": 131072,
+      "kinds": ["text", "image", "tools", "thinking"],
+      "license": { "name": "Apache 2.0", "class": "open", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+      "ollama": { "tag": "muse-glimmer:30b", "size": 18 },
+      "summary": {
+        "ko": "Llama 4 이후 1년여 만에 나온 메타의 공개 모델입니다. 소비자용 GPU 한 장에서 계속 돌리는 로컬 에이전트를 목표로 만들었고, 메타 처음으로 Apache 2.0입니다.",
+        "en": "Meta's first open model in over a year after Llama 4. It aims at local agents that run around the clock on one consumer GPU, and it is Meta's first Apache 2.0 release."
+      },
+      "goodFor": {
+        "ko": ["도구를 쓰는 로컬 에이전트", "사진을 보고 답하기", "다른 모델의 답 채점하기"],
+        "en": ["Local agents that use tools", "Answering about pictures", "Grading other models' answers"]
+      },
+      "note": {
+        "ko": "모든 파라미터를 쓰는 dense 30B라서 4비트로도 18GB 안팎이 필요합니다. 그래픽 메모리 8GB 노트북이면 일반 메모리로 나눠 실어야 해서 느립니다.",
+        "en": "A dense 30B that uses every parameter, so even at 4 bits it needs about 18 GB. On a laptop with 8 GB of graphics memory it has to be split into system memory and runs slowly."
+      },
+      "terms": ["dense", "quantization", "offload", "agent", "open-weights"],
+      "projects": ["door-camera"],
+      "sources": ["https://ollama.com/library/muse-glimmer:30b", "https://www.phoronix.com/news/Meta-Muse-Glimmer"]
+    },
+    {
+      "id": "muse-spark-open",
+      "name": "Muse Spark Open 816B-A42B",
+      "maker": "meta",
+      "released": "2026-10",
+      "params": { "total": 816, "active": 42 },
+      "arch": "moe",
+      "kinds": ["text", "image", "video", "audio", "tools", "thinking"],
+      "license": { "name": "Muse Model License", "class": "conditions" },
+      "how": { "ko": "Hugging Face에서 승인을 받고 내려받습니다. 가장 작은 공식 형식도 약 530GB입니다.", "en": "Request access on Hugging Face and download. The smallest official format is about 530 GB." },
+      "summary": {
+        "ko": "메타가 '지금까지 가장 강한 미국 공개 모델'이라고 내놓은 816B MoE입니다. 코딩 에이전트와 긴 작업을 겨냥했고 문맥은 100만 토큰입니다.",
+        "en": "An 816B mixture-of-experts model that Meta called the most capable US open-weight model so far. It targets coding agents and long tasks, with a one-million-token context."
+      },
+      "goodFor": {
+        "ko": ["공개 모델의 최상위가 어느 정도인지 보기", "API로 빌려 써서 작은 모델과 비교하기"],
+        "en": ["Seeing what the top of open models looks like", "Using it through an API to compare with small models"]
+      },
+      "note": {
+        "ko": "가중치는 공개됐지만 오픈 소스 라이선스는 아닙니다. 모델을 서비스로 파는 큰 사업자에게는 매출 기준 조건이 붙습니다. 같은 회사라도 모델마다 라이선스가 다릅니다(Glimmer는 Apache 2.0).",
+        "en": "The weights are public but the license is not an open-source one: large businesses that sell the model as a service face a revenue condition. Licenses differ even within one company (Glimmer is Apache 2.0)."
+      },
+      "terms": ["open-weights", "open-source", "license", "moe", "local-vs-cloud"],
+      "projects": [],
+      "sources": ["https://thenewstack.io/meta-muse-spark-open/"]
+    },
+    {
+      "id": "grok-1",
+      "name": "Grok-1",
+      "maker": "xai",
+      "released": "2024-03",
+      "params": { "total": 314 },
+      "arch": "moe",
+      "kinds": ["text"],
+      "license": { "name": "Apache 2.0", "class": "open", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+      "how": { "ko": "Hugging Face에서 가중치를 받을 수 있지만, 여러 장의 데이터센터 GPU가 필요합니다.", "en": "The weights are on Hugging Face, but you need several data-centre GPUs." },
+      "summary": {
+        "ko": "xAI가 처음 공개한 Grok입니다. 토큰마다 가중치의 약 25%만 쓰는 MoE이고, 대화용으로 다듬기 전의 기본(base) 모델입니다.",
+        "en": "The first Grok that xAI released. A mixture-of-experts model that uses about 25% of its weights per token, released as a base model before chat tuning."
+      },
+      "goodFor": {
+        "ko": ["기본 모델과 지시 모델의 차이 공부", "큰 MoE 구조 살펴보기"],
+        "en": ["Learning how base and instruction-tuned models differ", "Looking at a large MoE design"]
+      },
+      "note": {
+        "ko": "가중치와 구조만 공개됐고 학습 코드는 없습니다. 대화용 미세 조정을 거치지 않아서 바로 챗봇처럼 쓰기는 어렵습니다.",
+        "en": "Only the weights and the architecture were released, without training code. It skipped chat fine-tuning, so it does not behave like a chatbot out of the box."
+      },
+      "terms": ["base-instruct", "moe", "open-weights", "fine-tuning"],
+      "projects": [],
+      "sources": ["https://huggingface.co/xai-org/grok-1"]
+    },
+    {
+      "id": "grok-2",
+      "name": "Grok 2 (2.5)",
+      "maker": "xai",
+      "released": "2025-08",
+      "params": { "total": 270 },
+      "arch": "moe",
+      "context": 131072,
+      "kinds": ["text"],
+      "license": { "name": "Grok 2 Community License", "class": "limited" },
+      "how": { "ko": "내려받으면 약 500GB이고, 40GB가 넘는 GPU 8장이 필요합니다.", "en": "About 500 GB to download, and it needs eight GPUs with more than 40 GB each." },
+      "summary": {
+        "ko": "xAI의 2024년 주력 모델을 공개한 것입니다. 머스크는 Grok 3도 공개하겠다고 했습니다.",
+        "en": "xAI's main model of 2024, released as open weights. Musk has said Grok 3 will follow."
+      },
+      "goodFor": {
+        "ko": ["'공개 가중치'와 '오픈 소스'의 차이 이해하기", "연구용 비교"],
+        "en": ["Understanding open weights versus open source", "Research comparisons"]
+      },
+      "note": {
+        "ko": "가중치는 받을 수 있지만 라이선스가 상업적 이용과 파생 모델을 제한합니다. 받을 수 있다고 마음대로 쓸 수 있는 것은 아니라는 좋은 예입니다.",
+        "en": "The weights are downloadable, but the license limits commercial use and derived models. A good example that downloadable does not mean free to use as you like."
+      },
+      "terms": ["open-weights", "open-source", "license", "moe"],
+      "projects": [],
+      "sources": ["https://huggingface.co/xai-org/grok-2"]
+    },
+    {
+      "id": "gemma-4-e4b",
+      "name": "Gemma 4 E4B",
+      "maker": "google",
+      "released": "2026-04",
+      "params": { "total": 8, "effective": 4.5 },
+      "arch": "dense",
+      "context": 131072,
+      "kinds": ["text", "image", "audio", "tools", "thinking"],
+      "license": { "name": "Apache 2.0", "class": "open", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+      "ollama": { "tag": "gemma4:e4b", "size": 9.6 },
+      "summary": {
+        "ko": "구글이 휴대폰과 노트북용으로 만든 Gemma 4의 작은 모델입니다. 글뿐 아니라 사진과 소리도 입력으로 받습니다.",
+        "en": "A small Gemma 4 model made for phones and laptops. Besides text, it takes pictures and sound as input."
+      },
+      "goodFor": {
+        "ko": ["8GB 노트북에서 카메라 사진에 대해 묻기", "음성 입력 실험", "도구 호출"],
+        "en": ["Asking about a camera picture on an 8 GB laptop", "Trying voice input", "Tool calling"]
+      },
+      "note": {
+        "ko": "'E'는 실효(effective) 파라미터라는 뜻입니다. 큰 임베딩 표는 찾아보기만 하므로 계산은 4.5B급이지만, 파일과 메모리에는 임베딩까지 8B가 올라갑니다.",
+        "en": "The E stands for effective parameters. Its large embedding tables are only looked up, so it computes like 4.5B, but the file and memory hold all 8B including embeddings."
+      },
+      "terms": ["multimodal", "parameter", "embedding", "quantization"],
+      "projects": ["door-camera", "ask-the-room"],
+      "sources": ["https://ai.google.dev/gemma/docs/core/model_card_4", "https://ollama.com/library/gemma4"]
+    },
+    {
+      "id": "gemma-4-26b-a4b",
+      "name": "Gemma 4 26B A4B",
+      "maker": "google",
+      "released": "2026-04",
+      "params": { "total": 25.2, "active": 3.8 },
+      "arch": "moe",
+      "context": 262144,
+      "kinds": ["text", "image", "tools", "thinking"],
+      "license": { "name": "Apache 2.0", "class": "open", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+      "ollama": { "tag": "gemma4:26b", "size": 18 },
+      "summary": {
+        "ko": "전문가 128개 중 8개(와 공유 전문가 1개)만 쓰는 Gemma 4의 MoE입니다. 4B 모델에 가까운 속도로 돌아갑니다.",
+        "en": "The Gemma 4 mixture of experts: 8 of 128 experts (plus one shared) work on each token. It runs almost as fast as a 4B model."
+      },
+      "goodFor": {
+        "ko": ["31B와 같은 질문으로 MoE와 dense 비교하기", "16GB 이상 GPU에서 빠른 답"],
+        "en": ["Comparing MoE and dense against the 31B on the same question", "Fast answers on a GPU with 16 GB or more"]
+      },
+      "note": {
+        "ko": "같은 집안의 31B dense와 짝지어 보면 MoE가 무엇을 아끼고 무엇을 못 아끼는지 보입니다. 속도는 가깝게 빠르지만 메모리는 25B 전체가 필요합니다.",
+        "en": "Paired with the 31B dense model of the same family, it shows what MoE saves and what it does not: speed comes close to a small model, but memory still holds all 25B."
+      },
+      "terms": ["moe", "dense", "tokens-per-second", "vram"],
+      "projects": [],
+      "sources": ["https://ai.google.dev/gemma/docs/core/model_card_4", "https://ollama.com/library/gemma4"]
+    },
+    {
+      "id": "gemma-4-31b",
+      "name": "Gemma 4 31B",
+      "maker": "google",
+      "released": "2026-04",
+      "params": { "total": 30.7 },
+      "arch": "dense",
+      "context": 262144,
+      "kinds": ["text", "image", "tools", "thinking"],
+      "license": { "name": "Apache 2.0", "class": "open", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+      "ollama": { "tag": "gemma4:31b", "size": 20 },
+      "summary": {
+        "ko": "Gemma 4에서 가장 큰 dense 모델입니다. 모든 파라미터가 매 토큰에 쓰여서 같은 집안 MoE보다 느리지만, 어려운 문제에서 조금 더 강합니다.",
+        "en": "The largest dense Gemma 4. Every parameter works on every token, so it is slower than the MoE sibling but a little stronger on hard problems."
+      },
+      "goodFor": {
+        "ko": ["어려운 추론과 코딩", "26B A4B와 속도·품질 비교"],
+        "en": ["Hard reasoning and coding", "Speed and quality comparison with the 26B A4B"]
+      },
+      "note": {
+        "ko": "벤치마크 점수는 26B A4B보다 조금 높지만, 한 단어를 만들 때 쓰는 계산이 여덟 배쯤 많습니다. 점수와 속도를 같이 봐야 하는 이유입니다.",
+        "en": "It scores a little higher than the 26B A4B on benchmarks, but uses roughly eight times the compute per word. A reason to look at scores and speed together."
+      },
+      "terms": ["dense", "benchmark", "tokens-per-second"],
+      "projects": [],
+      "sources": ["https://ai.google.dev/gemma/docs/core/model_card_4", "https://ollama.com/library/gemma4"]
+    },
+    {
+      "id": "embeddinggemma",
+      "name": "EmbeddingGemma 300M",
+      "maker": "google",
+      "released": "2025-09",
+      "params": { "total": 0.308 },
+      "arch": "dense",
+      "context": 2048,
+      "kinds": ["embed"],
+      "license": { "name": "Gemma Terms of Use", "class": "conditions" },
+      "ollama": { "tag": "embeddinggemma", "size": 0.6 },
+      "summary": {
+        "ko": "글을 만들지 않고, 글의 뜻을 숫자 목록(벡터)으로 바꾸는 임베딩 모델입니다. 100개 넘는 언어로 학습했고 아주 작습니다.",
+        "en": "An embedding model: instead of writing text, it turns the meaning of text into a list of numbers (a vector). Trained on over 100 languages and very small."
+      },
+      "goodFor": {
+        "ko": ["내 문서에서 비슷한 내용 찾기", "RAG의 '찾기' 단계", "글 분류와 묶기"],
+        "en": ["Finding similar passages in your documents", "The retrieval step of RAG", "Sorting and grouping text"]
+      },
+      "note": {
+        "ko": "대화 모델과 짝을 이뤄 씁니다. 임베딩이 관련 문단을 찾고, 대화 모델이 그 문단을 읽고 답합니다. 사진·소리까지 같은 공간에 넣는 후속판 EmbeddingGemma 2(740M, Apache 2.0)도 있습니다.",
+        "en": "It works alongside a chat model: the embedding finds the relevant passages and the chat model reads them and answers. A successor, EmbeddingGemma 2 (740M, Apache 2.0), also puts pictures and sound in the same space."
+      },
+      "terms": ["embedding", "rag", "context-window"],
+      "projects": [],
+      "sources": ["https://ai.google.dev/gemma/docs/embeddinggemma", "https://ollama.com/library/embeddinggemma"]
+    },
+    {
+      "id": "gpt-oss-20b",
+      "name": "gpt-oss-20b",
+      "maker": "openai",
+      "released": "2025-08",
+      "params": { "total": 21, "active": 3.6 },
+      "arch": "moe",
+      "context": 131072,
+      "kinds": ["text", "tools", "thinking"],
+      "license": { "name": "Apache 2.0", "class": "open", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+      "ollama": { "tag": "gpt-oss:20b", "size": 14 },
+      "summary": {
+        "ko": "OpenAI의 공개 가중치 모델 중 작은 쪽입니다. 처음부터 4비트(MXFP4)로 맞춰 내서 16GB 메모리 안에서 돌아가고, 추론 강도를 고를 수 있습니다.",
+        "en": "The smaller of OpenAI's open-weight models. It was released already in 4-bit MXFP4, so it runs within 16 GB of memory, and its reasoning effort is adjustable."
+      },
+      "goodFor": {
+        "ko": ["글로 하는 추론과 도구 호출", "16GB 이상 GPU에서 개인 비서"],
+        "en": ["Text reasoning and tool calling", "A private assistant on a GPU with 16 GB or more"]
+      },
+      "note": {
+        "ko": "보통 모델은 16비트로 나오고 나중에 양자화하지만, 이 모델은 MoE 가중치를 4비트(MXFP4)로 둔 채 후학습을 마쳤고 성능 평가도 그 상태로 했습니다.",
+        "en": "Most models ship in 16-bit and are quantized later; this one was post-trained with its MoE weights already in 4-bit MXFP4, and its evaluations were run that way."
+      },
+      "terms": ["quantization", "moe", "reasoning-mode", "tool-calling"],
+      "projects": ["ask-the-room"],
+      "sources": ["https://huggingface.co/openai/gpt-oss-20b", "https://ollama.com/library/gpt-oss"]
+    },
+    {
+      "id": "gpt-oss-120b",
+      "name": "gpt-oss-120b",
+      "maker": "openai",
+      "released": "2025-08",
+      "params": { "total": 117, "active": 5.1 },
+      "arch": "moe",
+      "context": 131072,
+      "kinds": ["text", "tools", "thinking"],
+      "license": { "name": "Apache 2.0", "class": "open", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+      "ollama": { "tag": "gpt-oss:120b", "size": 65 },
+      "summary": {
+        "ko": "OpenAI 공개 가중치 모델 중 큰 쪽입니다. 80GB GPU 한 장에 들어가도록 만들었습니다.",
+        "en": "The larger of OpenAI's open-weight models, made to fit on a single 80 GB GPU."
+      },
+      "goodFor": {
+        "ko": ["어려운 추론", "20b와 같은 질문으로 크기 차이 보기"],
+        "en": ["Hard reasoning", "Seeing what size changes against the 20b"]
+      },
+      "note": {
+        "ko": "전체는 20b의 다섯 배가 넘지만 한 번에 쓰는 파라미터는 5.1B로 크게 다르지 않습니다. 그래서 메모리만 충분하면 생각보다 빠릅니다.",
+        "en": "It is over five times the 20b in total, yet uses only 5.1B parameters at a time. With enough memory it is faster than its size suggests."
+      },
+      "terms": ["moe", "vram", "local-vs-cloud"],
+      "projects": [],
+      "sources": ["https://huggingface.co/openai/gpt-oss-120b", "https://ollama.com/library/gpt-oss"]
+    },
+    {
+      "id": "whisper-large-v3-turbo",
+      "name": "Whisper large-v3-turbo",
+      "maker": "openai",
+      "released": "2024-10",
+      "params": { "total": 0.809 },
+      "arch": "dense",
+      "kinds": ["speech"],
+      "license": { "name": "MIT", "class": "open", "url": "https://opensource.org/licenses/MIT" },
+      "how": { "ko": "whisper.cpp로 돌립니다. 파일은 약 1.5GB, 8비트로 줄이면 약 0.8GB입니다.", "en": "Runs with whisper.cpp. The file is about 1.5 GB, or about 0.8 GB at 8 bits." },
+      "summary": {
+        "ko": "여러 언어를 받아쓰는 음성 인식 모델입니다. large-v3의 디코더 층을 32개에서 4개로 줄여 빠르게 만들었습니다.",
+        "en": "A speech recognition model for many languages. It is large-v3 with the decoder cut from 32 layers to 4, which makes it fast."
+      },
+      "goodFor": {
+        "ko": ["한국어 받아쓰기", "회의나 영상 자막", "안경 자막 (다국어)"],
+        "en": ["Korean transcription", "Captions for meetings and videos", "Captions on glasses (many languages)"]
+      },
+      "note": {
+        "ko": "Nemotron Speech처럼 스트리밍 전용이 아니라 30초 단위로 끊어 받아씁니다. 실시간성은 조금 떨어지지만 언어가 훨씬 많습니다.",
+        "en": "Unlike Nemotron Speech it is not a streaming model; it transcribes in chunks of about 30 seconds. Less live, but far more languages."
+      },
+      "terms": ["asr", "distillation", "quantization"],
+      "projects": [],
+      "sources": ["https://huggingface.co/openai/whisper-large-v3-turbo", "https://github.com/ggml-org/whisper.cpp"]
+    },
+    {
+      "id": "qwen3.6-35b-a3b",
+      "name": "Qwen3.6-35B-A3B",
+      "maker": "alibaba",
+      "released": "2026-04",
+      "params": { "total": 35, "active": 3 },
+      "arch": "moe",
+      "context": 262144,
+      "kinds": ["text", "image", "video", "tools", "thinking"],
+      "license": { "name": "Apache 2.0", "class": "open", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+      "how": { "ko": "Hugging Face에서 받아 llama.cpp, LM Studio 같은 도구로 돌립니다.", "en": "Download from Hugging Face and run it with tools such as llama.cpp or LM Studio." },
+      "summary": {
+        "ko": "알리바바 Qwen 팀의 MoE 모델입니다. 전체 35B 중 3B만 쓰면서 코딩 에이전트 성능을 앞세웠고, 사진과 영상도 받습니다.",
+        "en": "A mixture-of-experts model from Alibaba's Qwen team. It uses 3B of 35B parameters and leads with agentic coding, and it also takes pictures and video."
+      },
+      "goodFor": {
+        "ko": ["코딩 에이전트", "생각하기 모드를 켜고 끄며 비교"],
+        "en": ["Coding agents", "Comparing with thinking mode on and off"]
+      },
+      "note": {
+        "ko": "Qwen은 가장 널리 쓰이는 공개 모델 계열 중 하나입니다. 크기가 다양하고 Apache 2.0이라 파생 모델도 많습니다.",
+        "en": "Qwen is one of the most widely used open model families. It comes in many sizes under Apache 2.0, so there are many derived models."
+      },
+      "terms": ["moe", "reasoning-mode", "fine-tuning", "open-weights"],
+      "projects": [],
+      "sources": ["https://huggingface.co/Qwen/Qwen3.6-35B-A3B"]
+    },
+    {
+      "id": "mistral-small-4",
+      "name": "Mistral Small 4",
+      "maker": "mistral",
+      "released": "2026-03",
+      "params": { "total": 119, "active": 6.5 },
+      "arch": "moe",
+      "context": 262144,
+      "kinds": ["text", "image", "tools", "thinking"],
+      "license": { "name": "Apache 2.0", "class": "open", "url": "https://www.apache.org/licenses/LICENSE-2.0" },
+      "how": { "ko": "Hugging Face에서 받거나, build.nvidia.com에서 무료로 먼저 써 볼 수 있습니다.", "en": "Download from Hugging Face, or try it for free at build.nvidia.com first." },
+      "summary": {
+        "ko": "지시를 따르는 모델, 추론 모델, 코딩 에이전트 모델을 하나로 합친 Mistral의 MoE입니다. 전문가 128개 중 4개를 씁니다.",
+        "en": "Mistral's mixture of experts that merges its instruction, reasoning and coding-agent models into one. It uses 4 of 128 experts."
+      },
+      "goodFor": {
+        "ko": ["한 모델로 대화·추론·코딩", "추론 모드를 켜고 끄며 비교"],
+        "en": ["Chat, reasoning and coding with one model", "Comparing with reasoning on and off"]
+      },
+      "note": {
+        "ko": "이름은 'Small'이지만 전체 119B입니다. 모델 이름만으로 크기를 짐작하면 안 되는 예입니다.",
+        "en": "Called Small, yet 119B in total. A reminder not to judge a model's size by its name."
+      },
+      "terms": ["moe", "reasoning-mode", "parameter"],
+      "projects": [],
+      "sources": ["https://mistral.ai/news/mistral-small-4/", "https://docs.mistral.ai/models/model-cards/mistral-small-4-0-26-03"]
+    }
+  ]
+}

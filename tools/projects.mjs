@@ -49,6 +49,23 @@ function checkSetup(file, s) {
   }
 }
 
+/** Term ids from learn/terms.json (the glossary). The evidence folder sits next to learn/, so tests that use a temporary copy pass evDir. */
+function readGlossary(evDir) {
+  const f = path.join(path.dirname(evDir), 'learn', 'terms.json'), g = fs.existsSync(f) ? f : path.join(root, 'learn', 'terms.json');
+  return Object.fromEntries(JSON.parse(fs.readFileSync(g, 'utf8')).terms.map(t => [t.id, { ko: t.ko, en: t.en }]));
+}
+
+/** Why it matters, what it is for, what to combine it with and how far it can grow. */
+function checkAbout(file, a, terms) {
+  if (!a || typeof a !== 'object') fail(file, 'about is required (why, uses, combine, grow, terms)');
+  for (const k of Object.keys(a)) if (!['why', 'uses', 'combine', 'grow', 'terms'].includes(k)) fail(file, `about has an unknown key ${k}`);
+  if (!pair(a.why, 450)) fail(file, 'about.why needs ko and en, up to 450 characters');
+  if (!lists(a.uses, 120)) fail(file, 'about.uses needs matching ko and en lists');
+  if (!Array.isArray(a.combine) || !a.combine.length || a.combine.length > 5 || a.combine.some(c => !pair(c, 200) || (c.with !== undefined && !ID.test(c.with)))) fail(file, 'about.combine needs 1 to 5 entries with ko and en');
+  if (!lists(a.grow, 200) || a.grow.ko.length < 3) fail(file, 'about.grow needs 3 or more matching ko and en steps');
+  if (!Array.isArray(a.terms) || !a.terms.length || a.terms.length > 8 || a.terms.some(t => !terms.has(t))) fail(file, 'about.terms must name 1 to 8 terms from learn/terms.json');
+}
+
 /** Reads and checks every project. Throws with the file name and the first problem found. */
 export const evidenceDir = path.join(root, 'evidence');
 const MACLIKE = /([0-9a-f]{2}[:-]){5}[0-9a-f]{2}|\b\d{1,3}(\.\d{1,3}){3}\b/i;
@@ -70,7 +87,7 @@ function checkEvidence(file, p, evDir) {
 export function load(from = dir, evDir = evidenceDir) {
   const parts = JSON.parse(fs.readFileSync(path.join(from, 'parts.json'), 'utf8'));
   for (const [id, p] of Object.entries(parts)) if (!ID.test(id) || !pair(p, 80)) fail('parts.json', `bad part ${id}`);
-  const projects = [];
+  const projects = [], glossary = readGlossary(evDir), terms = new Set(Object.keys(glossary));
   for (const file of fs.readdirSync(from).filter(f => f.endsWith('.json') && f !== 'parts.json').sort()) {
     const p = JSON.parse(fs.readFileSync(path.join(from, file), 'utf8'));
     if (!ID.test(p.id || '')) fail(file, 'id must be lowercase words joined by hyphens');
@@ -86,6 +103,7 @@ export function load(from = dir, evDir = evidenceDir) {
     if (!pair(p.summary, 400)) fail(file, 'summary needs ko and en, up to 400 characters');
     if (!lists(p.learn, 120)) fail(file, 'learn needs matching ko and en lists');
     if (!lists(p.success, 120)) fail(file, 'success needs matching ko and en lists');
+    checkAbout(file, p.about, terms);
     if (!Array.isArray(p.parts) || !p.parts.length || p.parts.some(id => !parts[id])) fail(file, 'parts must name entries in parts.json');
     if (!Array.isArray(p.firmware) || p.firmware.some(f => !text(f.name, 60) || !/^https:\/\/[^\s"'<>]+$/.test(f.url || ''))) fail(file, 'firmware entries need a name and an https URL');
     if (!Array.isArray(p.steps) || p.steps.length < 2 || p.steps.length > 10) fail(file, 'steps must have 2 to 10 entries');
@@ -98,7 +116,8 @@ export function load(from = dir, evDir = evidenceDir) {
     projects.push(p);
   }
   projects.sort((a, b) => a.order - b.order);
-  return { projects, parts };
+  for (const p of projects) for (const c of p.about.combine) if (c.with !== undefined && (c.with === p.id || !projects.some(q => q.id === c.with))) fail(`${p.order}`.padStart(2, '0') + '-' + p.id + '.json', `about.combine names an unknown project ${c.with}`);
+  return { projects, parts, glossary };
 }
 
 export function renderData({ projects, parts }) {
@@ -118,7 +137,8 @@ const COPY = {
     level: ['', '쉬움', '보통', '도전'], min: m => `약 ${m}분`, demo: '데모로 먼저 보기', learn: '배우는 것', parts: '부품', fw: '펌웨어와 도구', steps: '순서', success: '성공 기준',
     status: { OPERATOR_REQUIRED: '실기 검증 전', HARDWARE_VERIFIED: '실기 검증됨' },
     addH: '프로젝트 더하기', add: '프로젝트는 저장소의 projects 폴더에 JSON 파일 하나로 들어갑니다. 형식과 검사 방법은 안내 문서에 있고, 풀 리퀘스트로 보내 주시면 됩니다.', addLink: '프로젝트 추가 안내',
-    nav: ['데모', '받기', '프로젝트'], other: ['/en/projects/', 'English', 'en'], home: '/', homeLabel: 'Wavrel 처음 화면', skip: '본문으로 건너뛰기', navLabel: '사이트', footLabel: '바닥글', privacy: '개인정보 처리방침',
+    why: '왜 중요한가', uses: '이걸로 할 수 있는 것', combine: '함께 쓰면', grow: '더 발전시키면', terms: '익히는 개념', learn: '/learn/',
+    nav: ['데모', '받기', '프로젝트', '배우기'], other: ['/en/projects/', 'English', 'en'], home: '/', homeLabel: 'Wavrel 처음 화면', skip: '본문으로 건너뛰기', navLabel: '사이트', footLabel: '바닥글', privacy: '개인정보 처리방침',
     foot: 'Wavrel은 MIT 라이선스 오픈소스입니다.', demoUrl: '/demo/?lang=ko',
   },
   en: {
@@ -130,7 +150,8 @@ const COPY = {
     level: ['', 'Easy', 'Medium', 'Challenging'], min: m => `About ${m} min`, demo: 'Try it in the demo first', learn: 'What you learn', parts: 'Parts', fw: 'Firmware and tools', steps: 'Steps', success: 'It works when',
     status: { OPERATOR_REQUIRED: 'Not yet checked on hardware', HARDWARE_VERIFIED: 'Checked on hardware' },
     addH: 'Add a project', add: 'A project is one JSON file in the repository\'s projects folder. The guide explains the format and the check; send it as a pull request.', addLink: 'How to add a project',
-    nav: ['Demo', 'Get it', 'Projects'], other: ['/projects/', '한국어', 'ko'], home: '/en/', homeLabel: 'Wavrel home', skip: 'Skip to content', navLabel: 'Site', footLabel: 'Footer', privacy: 'Privacy policy',
+    why: 'Why it matters', uses: 'What you can do with it', combine: 'Combine it with', grow: 'Where it can go next', terms: 'Concepts you pick up', learn: '/en/learn/',
+    nav: ['Demo', 'Get it', 'Projects', 'Learn'], other: ['/projects/', '한국어', 'ko'], home: '/en/', homeLabel: 'Wavrel home', skip: 'Skip to content', navLabel: 'Site', footLabel: 'Footer', privacy: 'Privacy policy',
     foot: 'Wavrel is open source under the MIT license.', demoUrl: '/demo/?lang=en',
   },
 };
@@ -150,7 +171,7 @@ export function describeSetup(s, lang) {
 
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="3.2" fill="#ecb955"/><path d="M6 10.5a7.5 7.5 0 0 1 7.5 7.5M6 5.5A12.5 12.5 0 0 1 18.5 18" fill="none" stroke="#9cc6ff" stroke-width="2.2" stroke-linecap="round"/></svg>';
 
-export function renderPage({ projects, parts }, lang) {
+export function renderPage({ projects, parts, glossary }, lang) {
   const c = COPY[lang], self = lang === 'ko' ? 'https://wavrel.com/projects/' : 'https://wavrel.com/en/projects/';
   const li = a => a.map(t => `<li>${esc(t)}</li>`).join('');
   const cards = projects.map((p, i) => `
@@ -170,8 +191,15 @@ export function renderPage({ projects, parts }, lang) {
           <section><h3>${c.success}</h3><ul class="dots ok">${li(p.success[lang])}</ul>
             ${p.setup ? `<h3>${c.setup}</h3><ul class="dots">${li(describeSetup(p.setup, lang))}</ul>` : ''}</section>
         </div>
+        <div class="deep">
+          <h3>${c.why}</h3><p class="why">${esc(p.about.why[lang])}</p>
+          <h3>${c.uses}</h3><ul class="dots">${li(p.about.uses[lang])}</ul>
+          <h3>${c.combine}</h3><ul class="dots">${p.about.combine.map(x => { const q = x.with && projects.find(y => y.id === x.with); return `<li>${q ? `<a href="#${q.id}">${esc(q.title[lang])}</a>: ` : ''}${esc(x[lang])}</li>`; }).join('')}</ul>
+          <h3>${c.grow}</h3><ol class="grow">${li(p.about.grow[lang])}</ol>
+          <p class="small">${c.terms}: ${p.about.terms.map(id => `<a href="${c.learn}#t-${id}">${esc(((glossary || {})[id] || {})[lang] || id)}</a>`).join(', ')}</p>
+        </div>
       </article>`).join('');
-  const navHref = [c.demoUrl, `${c.home}#get`, lang === 'ko' ? '/projects/' : '/en/projects/'];
+  const navHref = [c.demoUrl, `${c.home}#get`, lang === 'ko' ? '/projects/' : '/en/projects/', c.learn];
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -206,6 +234,7 @@ export function renderPage({ projects, parts }, lang) {
       <a class="opt" href="${navHref[0]}">${c.nav[0]}</a>
       <a class="opt" href="${navHref[1]}">${c.nav[1]}</a>
       <a class="opt" href="${navHref[2]}" aria-current="page">${c.nav[2]}</a>
+      <a class="opt" href="${navHref[3]}">${c.nav[3]}</a>
       <a class="lang" href="${c.other[0]}" hreflang="${c.other[2]}" lang="${c.other[2]}">${c.other[1]}</a>
     </nav>
   </div>

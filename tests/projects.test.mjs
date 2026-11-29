@@ -91,3 +91,25 @@ test('T-PRJ-006 a project is marked checked on hardware only with a passing reco
   withEv(r => { r.note = 'tag aa:bb:cc:dd:ee:ff'; }, /must not hold addresses/);
   fs.rmSync(tmp, { recursive: true, force: true });
 });
+
+test('T-PRJ-007 every project says why it matters, what to combine it with and how it can grow, using glossary terms', () => {
+  const data = load();
+  for (const p of data.projects) {
+    assert.ok(p.about.why.ko && p.about.grow.ko.length >= 3 && p.about.combine.length >= 1);
+    for (const id of p.about.terms) assert.ok(data.glossary[id], `${p.id}: term ${id}`);
+  }
+  const page = renderPage(data, 'ko');
+  assert.match(page, /href="\/learn\/#t-csi"/, 'the project page links concepts to the glossary');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'wavrel-projects-'));
+  const src = path.join(root, 'projects');
+  for (const f of fs.readdirSync(src)) if (f.endsWith('.json')) fs.copyFileSync(path.join(src, f), path.join(tmp, f));
+  const file = path.join(tmp, '01-wifi-motion.json'), good = fs.readFileSync(file, 'utf8');
+  const bad = (change, re) => { const p = JSON.parse(good); change(p); fs.writeFileSync(file, JSON.stringify(p)); assert.throws(() => load(tmp), re); fs.writeFileSync(file, good); };
+  bad(p => { delete p.about; }, /about is required/);
+  bad(p => { p.about.terms.push('no-such-term'); }, /terms from learn\/terms.json/);
+  bad(p => { p.about.combine[0].with = 'no-such-project'; }, /unknown project no-such-project/);
+  bad(p => { p.about.combine[0].with = p.id; }, /unknown project/);
+  bad(p => { p.about.grow = { ko: ['a', 'b'], en: ['a', 'b'] }; }, /3 or more/);
+  bad(p => { p.about.why.en = 'x'.repeat(500); }, /about.why/);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});

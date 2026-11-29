@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Learn view and wavrel.com/learn.** A model atlas of 18 open models from NVIDIA, Meta, xAI, Google, OpenAI, Alibaba and Mistral: size (total and active parameters), what each can do, license (free, with conditions, or limited commercial use), how to run it, what makes it different, and sources with the date they were checked. Enter your graphics memory, system memory and precision to see whether each model fits, runs split with system memory, or is too big; the estimate shows its formula.
+- **Glossary.** 54 terms about models, running them, using them, boards and sensors, and the hub, each with a short and a longer explanation, an example, the term it is easily confused with, and a link to try it in Wavrel.
+- **Projects go deeper.** Each project now says why it matters, what you can do with it, what to combine it with, and how far it can grow, and its concepts open the glossary.
+
 ## 0.6.2 (2026-11-27)
 
 - **Getting started.** The first time the app opens (after the hub password is set), it offers three projects to start with, or a look around with simulated values. Picking one sets it up and opens its steps. The guide can be opened again from the Projects view.

@@ -24,6 +24,71 @@
       "A test session that counts hits and false alarms"
     ]
   },
+  "about": {
+    "why": {
+      "ko": "카메라 없이 와이파이만으로 사람의 움직임을 아는 기술입니다. 집에 있는 공유기와 값싼 보드 한 대로 되고, 영상이 남지 않아 사생활 부담이 적습니다. 연구에서는 같은 신호로 호흡, 넘어짐, 자세까지 읽으려 하고 있어서 스마트홈과 돌봄 기술의 바탕이 될 수 있습니다.",
+      "en": "Sensing people's movement with Wi-Fi alone, no camera. It needs only the router you have and one cheap board, and no video is kept, which is easier on privacy. Research is trying to read breathing, falls and posture from the same signal, so it could underpin smart homes and care technology."
+    },
+    "uses": {
+      "ko": [
+        "빈집에 움직임이 있으면 알림",
+        "사람이 있을 때만 조명이나 난방 켜기",
+        "혼자 사는 가족의 활동을 영상 없이 확인",
+        "회의실이나 화장실 사용 중 표시"
+      ],
+      "en": [
+        "A notice when something moves in an empty home",
+        "Lights or heating on only when someone is there",
+        "Checking on a relative who lives alone, without video",
+        "Showing that a meeting room or bathroom is in use"
+      ]
+    },
+    "combine": [
+      {
+        "with": "glasses-alert",
+        "ko": "움직임을 휴대폰과 안경 렌즈 알림으로 받습니다.",
+        "en": "Get movement as a notice on your phone and glasses."
+      },
+      {
+        "with": "led-status",
+        "ko": "움직임이 있으면 LED 색이 바뀌어 화면을 안 봐도 압니다.",
+        "en": "An LED changes colour on movement, so you know without a screen."
+      },
+      {
+        "with": "door-camera",
+        "ko": "움직임이 감지된 순간에만 카메라 사진을 찍어 모델에게 누가 왔는지 묻습니다.",
+        "en": "Take a camera picture only when movement is detected and ask a model who came."
+      },
+      {
+        "ko": "PIR 센서를 더해 두 센서가 함께 감지할 때만 알리면 헛경보가 줄어듭니다.",
+        "en": "Add a PIR sensor and alert only when both agree, to cut false alarms."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "보드 한 대로 움직임 있음·없음 보기 (이 프로젝트)",
+        "보드를 여러 대 두어 어느 쪽에서 움직였는지 구역 나누기",
+        "검증 세션의 감지율과 헛경보로 민감도와 자리 맞추기",
+        "CSI 원본을 모아 작은 AI 모델로 걷기·앉기·넘어짐 구분하기",
+        "호흡이나 수면 같은 아주 작은 움직임 읽기 (아직 연구 단계이고 환경에 따라 정확도가 크게 다릅니다)"
+      ],
+      "en": [
+        "Movement or no movement with one board (this project)",
+        "Several boards to tell which side the movement came from",
+        "Tuning sensitivity and placement with detection rate and false alarms from test sessions",
+        "Collecting raw CSI and training a small AI model to tell walking, sitting and falling apart",
+        "Reading tiny movements such as breathing or sleep (still research, and accuracy varies widely between homes)"
+      ]
+    },
+    "terms": [
+      "csi",
+      "rssi",
+      "false-alarm",
+      "firmware",
+      "mqtt",
+      "tinyml"
+    ]
+  },
   "parts": [
     "esp32-s3",
     "router",

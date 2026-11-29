@@ -367,3 +367,19 @@ test('T-CON-023 실기 확인 기록: 실제 보드 세션만 붙이고, 메모�
   assert.deepEqual(r.criteria.map(c => c.result), ['pass', 'skip']);
   assert.deepEqual(r.parts, ['esp32-s3']); assert.equal(r.note, 'MAC [MAC]');
 });
+
+test('T-CON-024 배움: 메모리 어림 식이 앱에서도 같고, 받은 모델 이름을 태그와 맞춘다', () => {
+  const env = boot();
+  vm.runInContext(read('fit.js'), env.ctx);
+  vm.runInContext(read('learn-data.js'), env.ctx);
+  vm.runInContext(read('learn.js'), env.ctx);
+  const { Fit, Learn, LEARN } = env.ctx;
+  assert.equal(Fit.estimate(4, 4).need, 3.3);
+  assert.equal(Fit.verdict(21.2, 8, 32), 'split');
+  assert.ok(LEARN.models.length >= 15 && LEARN.terms.length >= 40);
+  env.ctx.Models = { list: () => [{ name: 'gemma4:e4b' }, { name: 'embeddinggemma:latest' }] };
+  assert.equal(Learn.installed('gemma4:e4b'), true);
+  assert.equal(Learn.installed('embeddinggemma'), true, 'a tag without a size matches :latest');
+  assert.equal(Learn.installed('gemma4:31b'), false);
+  assert.equal(Learn.installed('nemotron-3-super'), false);
+});

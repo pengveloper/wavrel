@@ -32,6 +32,7 @@
       <a class="opt" href="/demo/?lang=ko">데모</a>
       <a class="opt" href="/#get">받기</a>
       <a class="opt" href="/projects/" aria-current="page">프로젝트</a>
+      <a class="opt" href="/learn/">배우기</a>
       <a class="lang" href="/en/projects/" hreflang="en" lang="en">English</a>
     </nav>
   </div>
@@ -54,12 +55,19 @@
           <p><a href="/demo/?lang=ko#projects">데모로 먼저 보기</a></p>
         </header>
         <div class="cols3">
-          <section><h3>배우는 것</h3><ul class="dots"><li>와이파이 채널 정보(CSI)로 움직임을 재는 방식</li><li>감지율과 헛경보를 세는 검증 세션</li></ul>
+          <section><h3>/learn/</h3><ul class="dots"><li>와이파이 채널 정보(CSI)로 움직임을 재는 방식</li><li>감지율과 헛경보를 세는 검증 세션</li></ul>
             <h3>부품</h3><ul class="dots"><li>ESP32-S3 개발 보드 (DevKitC-1, N16R8)</li><li>2.4GHz 와이파이 공유기 (집 공유기)</li><li>데이터용 USB 케이블</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://espectre.dev/tools/flash/">ESPectre</a></li></ul></section>
           <section><h3>순서</h3><ol class="steps"><li>허브를 켜고 비밀번호를 정합니다.</li><li>ESP32-S3에 ESPectre를 굽고, 허브 창의 주소·포트·사용자·비밀번호를 넣습니다.</li><li>보드를 공유기와 2~4m 떨어진 곳에 둡니다.</li><li>움직임 화면에서 세션을 시작하고, 지나갈 때마다 L 키를 누릅니다. 세 번 이상 지나갑니다.</li><li>기록 화면에서 감지율과 헛경보를 확인합니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>지나간 횟수의 대부분이 감지로 잡힌다</li><li>가만히 있을 때 헛경보가 거의 없다</li></ul>
             <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>규칙 켜기: 어느 노드든 움직임이 있으면 → 경고 알림</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">카메라 없이 와이파이만으로 사람의 움직임을 아는 기술입니다. 집에 있는 공유기와 값싼 보드 한 대로 되고, 영상이 남지 않아 사생활 부담이 적습니다. 연구에서는 같은 신호로 호흡, 넘어짐, 자세까지 읽으려 하고 있어서 스마트홈과 돌봄 기술의 바탕이 될 수 있습니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>빈집에 움직임이 있으면 알림</li><li>사람이 있을 때만 조명이나 난방 켜기</li><li>혼자 사는 가족의 활동을 영상 없이 확인</li><li>회의실이나 화장실 사용 중 표시</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#glasses-alert">움직임 알림을 안경으로 받기</a>: 움직임을 휴대폰과 안경 렌즈 알림으로 받습니다.</li><li><a href="#led-status">LED로 상태 보기</a>: 움직임이 있으면 LED 색이 바뀌어 화면을 안 봐도 압니다.</li><li><a href="#door-camera">현관 카메라 보고 묻기</a>: 움직임이 감지된 순간에만 카메라 사진을 찍어 모델에게 누가 왔는지 묻습니다.</li><li>PIR 센서를 더해 두 센서가 함께 감지할 때만 알리면 헛경보가 줄어듭니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>보드 한 대로 움직임 있음·없음 보기 (이 프로젝트)</li><li>보드를 여러 대 두어 어느 쪽에서 움직였는지 구역 나누기</li><li>검증 세션의 감지율과 헛경보로 민감도와 자리 맞추기</li><li>CSI 원본을 모아 작은 AI 모델로 걷기·앉기·넘어짐 구분하기</li><li>호흡이나 수면 같은 아주 작은 움직임 읽기 (아직 연구 단계이고 환경에 따라 정확도가 크게 다릅니다)</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-csi">와이파이 CSI</a>, <a href="/learn/#t-rssi">신호 세기(RSSI)</a>, <a href="/learn/#t-false-alarm">감지율과 헛경보</a>, <a href="/learn/#t-firmware">펌웨어와 굽기</a>, <a href="/learn/#t-mqtt">MQTT</a>, <a href="/learn/#t-tinyml">TinyML(보드 위 AI)</a></p>
         </div>
       </article>
       <article class="proj" id="ble-rooms" aria-labelledby="ble-rooms-t">
@@ -71,12 +79,19 @@
           <p><a href="/demo/?lang=ko#projects">데모로 먼저 보기</a></p>
         </header>
         <div class="cols3">
-          <section><h3>배우는 것</h3><ul class="dots"><li>신호 세기(RSSI)와 거리의 관계</li><li>세 지점으로 위치를 어림하는 삼변측량</li></ul>
+          <section><h3>/learn/</h3><ul class="dots"><li>신호 세기(RSSI)와 거리의 관계</li><li>세 지점으로 위치를 어림하는 삼변측량</li></ul>
             <h3>부품</h3><ul class="dots"><li>ESP32-S3 개발 보드 (DevKitC-1, N16R8)</li><li>ESP32-C3 Super Mini</li><li>블루투스를 켠 휴대폰이나 BLE 태그</li><li>데이터용 USB 케이블</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://espresense.com/firmware">ESPresense</a></li></ul></section>
           <section><h3>순서</h3><ol class="steps"><li>보드 세 대(S3 두 대와 C3)에 ESPresense를 굽고, 방 이름을 office, living, entry처럼 다르게 줍니다.</li><li>위치 화면에서 방 크기를 넣고, 배치 편집으로 보드를 실제 자리로 옮깁니다.</li><li>휴대폰을 들고 방을 옮겨 다니며 점이 따라오는지 봅니다.</li><li>자동화에서 '방에 들어오면' 규칙을 켭니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>방을 옮기면 10초 안에 방 이름이 바뀐다</li><li>같은 자리에 있을 때 방이 오락가락하지 않는다</li></ul>
             <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>규칙 켜기: office에 들어오면 → LED를 #5aa9ff로 8초</li><li>규칙 켜기: office에 들어오면 → 알림</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">'누가 어느 방에 있나'는 스마트홈의 핵심 질문입니다. GPS는 실내에서 잘 안 되니, 블루투스 신호 세기로 방 단위 위치를 알아냅니다. 휴대폰이나 태그마다 신호가 달라서 '누구인지'까지 구분할 수 있다는 점이 와이파이 감지와 다릅니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>방에 들어가면 그 방 조명 켜기</li><li>열쇠나 가방에 BLE 태그를 달아 어디 두었는지 찾기</li><li>가족 중 누가 집에 있는지 보기</li><li>반려동물 목걸이 태그로 움직인 길 보기</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#led-status">LED로 상태 보기</a>: 방마다 다른 LED 색으로 지금 있는 방을 보여 줍니다.</li><li><a href="#wifi-motion">와이파이로 움직임 보기</a>: 와이파이는 '움직임이 있다', 블루투스는 '누구인지'를 알려 주니 합치면 누가 움직였는지 압니다.</li><li><a href="#glasses-alert">움직임 알림을 안경으로 받기</a>: 특정 태그가 현관을 지나면 안경에 알림을 띄웁니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>방 단위 위치 (이 프로젝트)</li><li>보드를 늘리고 자리를 다듬어 방 안의 구역까지</li><li>사람마다 기기를 등록해 누구인지 구분</li><li>시간대별 동선으로 생활 패턴 보기 (함께 사는 사람의 동의가 먼저입니다)</li><li>UWB 모듈을 더해 센티미터 단위 위치</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-ble">BLE(저전력 블루투스)</a>, <a href="/learn/#t-rssi">신호 세기(RSSI)</a>, <a href="/learn/#t-trilateration">삼변측량</a>, <a href="/learn/#t-firmware">펌웨어와 굽기</a>, <a href="/learn/#t-mqtt">MQTT</a></p>
         </div>
       </article>
       <article class="proj" id="glasses-alert" aria-labelledby="glasses-alert-t">
@@ -88,12 +103,19 @@
           <p><a href="/demo/?lang=ko#projects">데모로 먼저 보기</a></p>
         </header>
         <div class="cols3">
-          <section><h3>배우는 것</h3><ul class="dots"><li>허브의 알림 토픽(lab/out/notify) 구조</li><li>휴대폰이 안경으로 알림을 넘기는 방식</li></ul>
+          <section><h3>/learn/</h3><ul class="dots"><li>허브의 알림 토픽(lab/out/notify) 구조</li><li>휴대폰이 안경으로 알림을 넘기는 방식</li></ul>
             <h3>부품</h3><ul class="dots"><li>ESP32-S3 개발 보드 (DevKitC-1, N16R8)</li><li>2.4GHz 와이파이 공유기 (집 공유기)</li><li>Android 휴대폰 (Android 9 이상)</li><li>로키드 안경</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://espectre.dev/tools/flash/">ESPectre</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
           <section><h3>순서</h3><ol class="steps"><li>휴대폰에 Wavrel Relay를 설치하고, 허브 창의 Host 주소와 비밀번호를 넣습니다.</li><li>Relay에서 안경을 연결하고 '시험 알림'으로 렌즈에 뜨는지 봅니다.</li><li>자동화에서 '움직임이 있으면 알림' 규칙을 켭니다.</li><li>안경 화면 미리보기로 렌즈에 어떻게 보일지 확인합니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>움직임 후 몇 초 안에 렌즈에 알림이 뜬다</li><li>시뮬레이터 알림에는 '시뮬레이션'이 붙는다</li></ul>
             <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>규칙 켜기: 어느 노드든 움직임이 있으면 → 경고 알림</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">알림을 휴대폰 화면이 아니라 눈앞 렌즈로 받으면, 손이 바쁠 때도 바로 압니다. 센서에서 허브, 휴대폰, 안경으로 이어지는 흐름은 사물인터넷과 웨어러블을 잇는 기본 구조라서, 한 번 익히면 다른 기기에도 그대로 씁니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>요리나 작업 중 현관 움직임 알림</li><li>작업장에서 설비 이상 알림</li><li>초인종 같은 소리를 눈으로 보는 알림으로 바꾸기</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#ask-the-room">안경으로 방 상태 묻기</a>: 알림을 받은 뒤 바로 말로 '지금 방 상태는?' 하고 묻습니다.</li><li><a href="#door-camera">현관 카메라 보고 묻기</a>: 알림에 카메라가 본 것을 한 문장으로 덧붙입니다.</li><li><a href="#ble-rooms">블루투스로 어느 방에 있는지 알기</a>: 특정 태그가 들어왔을 때만 알리게 합니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>움직임 알림 한 줄 (이 프로젝트)</li><li>알림을 정보와 경고로 나누고 조용한 시간 정하기</li><li>모델이 여러 센서를 묶어 한 문장으로 요약해 알리기</li><li>안경에서 말로 답하면 장치를 움직이는 양방향 (도구 호출)</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-topic">토픽</a>, <a href="/learn/#t-broker">허브(브로커)</a>, <a href="/learn/#t-mqtt">MQTT</a>, <a href="/learn/#t-edge">엣지 처리</a>, <a href="/learn/#t-tool-calling">도구 호출</a></p>
         </div>
       </article>
       <article class="proj" id="ask-the-room" aria-labelledby="ask-the-room-t">
@@ -105,12 +127,19 @@
           
         </header>
         <div class="cols3">
-          <section><h3>배우는 것</h3><ul class="dots"><li>로컬 모델의 속도와 품질 비교</li><li>짧은 렌즈용 답을 만드는 지시문</li></ul>
+          <section><h3>/learn/</h3><ul class="dots"><li>로컬 모델의 속도와 품질 비교</li><li>짧은 렌즈용 답을 만드는 지시문</li></ul>
             <h3>부품</h3><ul class="dots"><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li><li>Android 휴대폰 (Android 9 이상)</li><li>로키드 안경</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
           <section><h3>순서</h3><ol class="steps"><li>Ollama를 설치하고 작은 모델 하나를 받습니다(예: 4B 안팎).</li><li>모델 화면에서 같은 질문을 두세 모델에 던져 답과 속도를 비교합니다.</li><li>'휴대폰·안경 질문에 답하기'를 켜고 답할 모델을 고릅니다.</li><li>Relay의 '소리 내어 PC에 묻기'로 물어봅니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>10초 안에 렌즈에 답이 뜬다</li><li>답이 두 줄을 넘지 않는다</li></ul>
             <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>'휴대폰·안경 질문에 답하기' 켜기</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">클라우드 AI에 묻는 대신, 내 PC의 공개 모델이 집 센서 상태를 읽고 답합니다. 데이터가 집 밖으로 나가지 않고, 모델을 바꿔 가며 속도와 답을 직접 비교하면서 내 장비에 맞는 모델을 고르는 감각을 익힙니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>'거실에 누가 있어?' 같은 상태 질문</li><li>하루 동안 있었던 일 요약</li><li>기기 사용법 묻기 (RAG와 함께)</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#door-camera">현관 카메라 보고 묻기</a>: 사진을 함께 보내 '현관에 누가 있어?'에 답하게 합니다 (멀티모달).</li><li><a href="#ask-from-anywhere">밖에서 집 PC에 묻기</a>: 집 밖에서도 같은 질문을 합니다.</li><li>모델 도감의 '내 PC에 맞나'로 그래픽 메모리에 맞는 모델부터 고릅니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>렌즈용 짧은 답 (이 프로젝트)</li><li>시스템 프롬프트를 다듬어 답 형식 고정</li><li>임베딩과 RAG로 내 설명서와 기록에서 찾아 답하기</li><li>도구 호출로 '불 꺼 줘'까지 하는 에이전트</li><li>음성 인식 모델도 PC에서 돌려 받아쓰기까지 집 안에서</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-llm">대형 언어 모델(LLM)</a>, <a href="/learn/#t-prompt">프롬프트와 시스템 프롬프트</a>, <a href="/learn/#t-tokens-per-second">초당 토큰과 첫 토큰 시간</a>, <a href="/learn/#t-vram">그래픽 메모리(VRAM)</a>, <a href="/learn/#t-quantization">양자화</a>, <a href="/learn/#t-rag">RAG(검색 증강 생성)</a>, <a href="/learn/#t-tool-calling">도구 호출</a></p>
         </div>
       </article>
       <article class="proj" id="door-camera" aria-labelledby="door-camera-t">
@@ -122,12 +151,19 @@
           
         </header>
         <div class="cols3">
-          <section><h3>배우는 것</h3><ul class="dots"><li>ESP32-CAM 굽기와 핀 설정(템플릿)</li><li>로컬망 안에서만 영상 보기</li><li>사진을 읽는 공개 모델에게 사진에 대해 묻기</li></ul>
+          <section><h3>/learn/</h3><ul class="dots"><li>ESP32-CAM 굽기와 핀 설정(템플릿)</li><li>로컬망 안에서만 영상 보기</li><li>사진을 읽는 공개 모델에게 사진에 대해 묻기</li></ul>
             <h3>부품</h3><ul class="dots"><li>ESP32-CAM과 USB 어댑터</li><li>2.4GHz 와이파이 공유기 (집 공유기)</li><li>데이터용 USB 케이블</li><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://tasmota.github.io/install/">Tasmota (tasmota32-webcam)</a></li></ul></section>
           <section><h3>순서</h3><ol class="steps"><li>어댑터에 꽂은 ESP32-CAM에 tasmota32-webcam을 굽습니다.</li><li>영상이 안 나오면 AI-Thinker ESP32-CAM 템플릿을 적용합니다.</li><li>스트림 주소(http://카메라 주소:81/stream)를 카메라 화면에 넣습니다.</li><li>모델 화면의 '카메라에게 묻기'에서 사진을 읽는 모델(예: gemma3:4b)을 골라 '현관에 누가 있나요?'라고 묻습니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>카메라 화면에 영상이 나온다</li><li>같은 와이파이 밖에서는 열리지 않는다</li><li>모델이 사진에 보이는 것을 한두 문장으로 말한다</li></ul>
             <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>규칙 켜기: 어느 노드든 움직임이 있으면 → 경고 알림</li><li>'안경 질문에도 카메라 사진을 함께 보내기' 켜기</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">ESP32-CAM은 값싼 카메라 보드로, 집 영상을 클라우드에 올리지 않고 집 안에서만 보게 해 줍니다. 여기에 사진을 읽는 공개 모델을 붙이면 '움직임이 있다'를 넘어 '무엇이 보인다'까지 말로 들을 수 있습니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>현관과 택배 확인</li><li>반려동물이 무엇을 하는지 보기</li><li>식물 상태를 사진으로 기록</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#wifi-motion">와이파이로 움직임 보기</a>: 움직임이 있을 때만 사진을 찍어 모델에 물으면 계속 보내지 않아 가볍습니다.</li><li><a href="#glasses-alert">움직임 알림을 안경으로 받기</a>: 렌즈에 '택배 상자가 보입니다' 같은 한 줄을 띄웁니다.</li><li>보드 안의 작은 AI(TinyML)가 사람인지 먼저 가리면 모델에 보낼 사진이 줄어듭니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>집 안에서 영상 보기 (이 프로젝트)</li><li>모델에게 사진에 대해 묻기</li><li>움직임 순간의 사진만 기록으로 남기기</li><li>보드 위 TinyML로 사람을 감지한 뒤 PC 모델로 자세히 묻기</li><li>카메라를 여러 대 묶고, 임베딩으로 '빨간 옷'처럼 뜻으로 기록 찾기</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-mjpeg">카메라 스트림(MJPEG)</a>, <a href="/learn/#t-multimodal">멀티모달</a>, <a href="/learn/#t-firmware">펌웨어와 굽기</a>, <a href="/learn/#t-edge">엣지 처리</a>, <a href="/learn/#t-tinyml">TinyML(보드 위 AI)</a>, <a href="/learn/#t-embedding">임베딩</a></p>
         </div>
       </article>
       <article class="proj" id="ask-from-anywhere" aria-labelledby="ask-from-anywhere-t">
@@ -139,12 +175,19 @@
           
         </header>
         <div class="cols3">
-          <section><h3>배우는 것</h3><ul class="dots"><li>나가는 연결로 집 PC를 밖에서 부르는 구조</li><li>비밀값 두 개를 나눠 쓰는 이유</li></ul>
+          <section><h3>/learn/</h3><ul class="dots"><li>나가는 연결로 집 PC를 밖에서 부르는 구조</li><li>비밀값 두 개를 나눠 쓰는 이유</li></ul>
             <h3>부품</h3><ul class="dots"><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li><li>Wavrel 중계 서버 (agent.wavrel.com 또는 직접 띄운 서버)</li><li>로키드 안경</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://github.com/pengveloper/wavrel/blob/main/docs/ROKID_AGENT.ko.md">docs/ROKID_AGENT.ko.md</a></li></ul></section>
           <section><h3>순서</h3><ol class="steps"><li>4번 프로젝트처럼 모델이 답하게 켭니다.</li><li>모델 화면의 '밖에서 묻기'에 중계 서버 주소와 PC 토큰을 넣습니다.</li><li>링주 플랫폼에 사용자 지정 에이전트를 만들고 URL과 AK를 넣습니다.</li><li>안경에서 그 에이전트로 바꾸고 물어봅니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>집 밖에서도 렌즈에 답이 뜬다</li><li>PC를 끄면 렌즈가 'PC가 연결되어 있지 않다'고 알려 준다</li></ul>
             <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>'휴대폰·안경 질문에 답하기' 켜기</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">집 PC를 밖에서 쓰고 싶을 때 공유기 포트를 여는 대신, PC가 먼저 바깥 중계 서버로 나가는 연결을 만들어 둡니다. 원격 접속을 안전하게 하는 기본 방식이고, 많은 원격 제어 서비스가 같은 원리를 씁니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>출근길에 집 상태 묻기</li><li>여행 중 현관 확인</li><li>집 PC의 큰 모델을 휴대폰에서 쓰기</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#door-camera">현관 카메라 보고 묻기</a>: 밖에서 '현관에 뭐가 보여?' 하고 묻습니다.</li><li><a href="#ask-the-room">안경으로 방 상태 묻기</a>: 집 안에서 쓰던 질문을 그대로 밖에서도 씁니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>질문 하나를 집 PC로 보내기 (이 프로젝트)</li><li>사람마다 토큰과 권한 나누기</li><li>알림도 밖으로 밀어 보내기</li><li>집 PC가 꺼져 있으면 클라우드 모델이 대신 답하기 (로컬과 클라우드 섞기)</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-relay">중계(나가는 연결)</a>, <a href="/learn/#t-local-vs-cloud">로컬과 클라우드</a>, <a href="/learn/#t-broker">허브(브로커)</a>, <a href="/learn/#t-edge">엣지 처리</a></p>
         </div>
       </article>
       <article class="proj" id="led-status" aria-labelledby="led-status-t">
@@ -156,12 +199,19 @@
           <p><a href="/demo/?lang=ko#projects">데모로 먼저 보기</a></p>
         </header>
         <div class="cols3">
-          <section><h3>배우는 것</h3><ul class="dots"><li>자동화 규칙이 장치에 명령을 보내는 흐름</li><li>WLED의 MQTT 명령</li></ul>
+          <section><h3>/learn/</h3><ul class="dots"><li>자동화 규칙이 장치에 명령을 보내는 흐름</li><li>WLED의 MQTT 명령</li></ul>
             <h3>부품</h3><ul class="dots"><li>ESP32-S3 개발 보드 (DevKitC-1, N16R8)</li><li>WS2812B LED 띠 (5V)</li><li>데이터용 USB 케이블</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://install.wled.me/">WLED</a></li></ul></section>
           <section><h3>순서</h3><ol class="steps"><li>보드에 WLED를 굽고, MQTT에 허브 주소와 비밀번호, 토픽 wled/lab을 넣습니다.</li><li>LED 띠의 데이터선을 보드의 GPIO에 연결합니다(5V 전원은 따로).</li><li>자동화에서 '움직임이 있으면 LED' 규칙을 켜고 색을 고릅니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>움직임이 있으면 LED 색이 바뀐다</li><li>8초 뒤 원래 색으로 돌아온다</li></ul>
             <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>규칙 켜기: 어느 노드든 움직임이 있으면 → LED를 #ecb955로 8초</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">모든 정보를 화면으로 볼 필요는 없습니다. 색 하나로 상태를 알리는 조용한 표시는 눈길만 주면 알 수 있어서 오래 쓰기 좋습니다. 자동화 규칙이 장치에 명령을 보내는 가장 단순한 예이기도 합니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>현관 움직임은 파랑, 오래 조용하면 노랑 같은 상태 색</li><li>회의 중 표시등</li><li>센서를 더해 공기질이나 온도 상태등</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#wifi-motion">와이파이로 움직임 보기</a>: 움직임이 있으면 색이 바뀝니다.</li><li><a href="#ble-rooms">블루투스로 어느 방에 있는지 알기</a>: 방마다 다른 색으로 누가 어디 있는지 보여 줍니다.</li><li><a href="#ask-the-room">안경으로 방 상태 묻기</a>: 모델이 도구 호출로 LED 색을 직접 바꾸게 합니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>규칙 하나로 색 바꾸기 (이 프로젝트)</li><li>상태마다 색, 밝기, 깜빡임 정하기</li><li>방마다 LED를 따로 다루기</li><li>모델이 상황을 보고 색을 고르는 에이전트</li><li>마이크(INMP441)를 달아 소리에 반응하는 조명</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-addressable-led">주소 지정 LED(WS2812B)</a>, <a href="/learn/#t-gpio">GPIO 핀</a>, <a href="/learn/#t-mqtt">MQTT</a>, <a href="/learn/#t-topic">토픽</a>, <a href="/learn/#t-tool-calling">도구 호출</a></p>
         </div>
       </article>
   </div>

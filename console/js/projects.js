@@ -101,7 +101,22 @@ function drawDetail(){const box=$('#pj-detail');box.textContent='';const p=P.fin
   const right=el('section');grid.append(right);right.append(el('h3',null,L('성공 기준')));
   const ok=el('ul','pj-dots ok');for(const t of p.success[lg])ok.append(el('li',null,t));right.append(ok);
   right.append(el('p','muted',L('성공 기준은 직접 보고 판단합니다. 실기에서 확인한 결과는 아래 실기 확인에 남겨 두세요.')));
-  drawCheck(body,p);}
+  drawDeep(body,p);drawCheck(body,p);}
+
+/* 더 깊이: 왜 중요한지, 무엇을 할 수 있는지, 무엇과 함께 쓰면 되는지, 어디까지 키울 수 있는지, 익히는 개념(용어 사전으로 연결). */
+function drawDeep(body,p){const a=p.about;if(!a)return;const lg=lang(),box=el('section','pj-deep');box.id='pj-deep';body.append(box);
+  box.append(el('h3',null,L('왜 중요한가')),el('p',null,a.why[lg]));
+  const g=el('div','pj-deep-grid');box.append(g);
+  const c1=el('div');c1.append(el('h3',null,L('이걸로 할 수 있는 것')));const u=el('ul','pj-dots');for(const t of a.uses[lg])u.append(el('li',null,t));c1.append(u);
+  c1.append(el('h3',null,L('함께 쓰면')));const cu=el('ul','pj-dots');
+  for(const x of a.combine){const li=el('li');const q=x.with&&P.find(y=>y.id===x.with);
+    if(q){const b=el('button','pj-link',q.title[lg]);b.type='button';b.dataset.open=q.id;li.append(b,document.createTextNode(': '));}
+    li.append(document.createTextNode(x[lg]));cu.append(li);}
+  c1.append(cu);g.append(c1);
+  const c2=el('div');c2.append(el('h3',null,L('더 발전시키면')));const ol=el('ol','pj-grow');for(const t of a.grow[lg])ol.append(el('li',null,t));c2.append(ol);g.append(c2);
+  box.append(el('h3',null,L('익히는 개념')));const tl=el('p','lr-terms');
+  for(const id of a.terms){const t=(window.LEARN&&LEARN.terms||[]).find(x=>x.id===id);const b=el('button','lr-term',t?(lg==='en'?t.en:t.ko):id);b.type='button';b.dataset.term=id;tl.append(b);}
+  box.append(tl);}
 
 function drawCheck(body,p){const lg=lang(),box=el('section','pj-check');box.id='pj-check';body.append(box);
   box.append(el('h3',null,L('실기 확인')));
@@ -128,6 +143,8 @@ function saveCheck(p){const s=st();if(Lab.S.source!=='live')return null;
   const r=record(p,results,($('#pjc-note')||{}).value,p.parts.filter(id=>s.have[id]),sess,new Date(Lab.now()),appVersion);
   if(!s.checks||typeof s.checks!=='object')s.checks={};const list=s.checks[p.id]=Array.isArray(s.checks[p.id])?s.checks[p.id]:[];
   list.unshift(r);list.length=Math.min(list.length,10);Lab.save();return r;}
+/** 고르기만 하고 설정은 바꾸지 않습니다(용어 사전과 도감에서 프로젝트로 갈 때). */
+function open(id){const s=st();if(!P.some(x=>x.id===id))return;s.sel=id;Lab.save();draw();location.hash='projects';const d=$('#pj-detail');if(d)d.focus({preventScroll:true});}
 function pick(id){const s=st(),p=P.find(x=>x.id===id);if(!p)return;s.sel=id;Lab.save();
   if(s.auto!==false&&plan(p,Lab.cfg).length)setUp(p);else draw();location.hash='projects';}
 
@@ -150,9 +167,11 @@ function wire(){
     const cp=e.target.closest('button[data-copy]');
     if(cp){const r=((st().checks||{})[st().sel]||[])[+cp.dataset.copy];if(!r)return;
       copyText(JSON.stringify(r,null,2)+'\n').then(()=>{const m=$('#pjc-msg');if(m)m.textContent=L`${r.id}.json 내용을 복사했습니다.`;}).catch(()=>{});return;}
+    const tm=e.target.closest('button[data-term]');if(tm){if(window.Learn)Learn.term(tm.dataset.term);return;}
+    const op=e.target.closest('button[data-open]');if(op){open(op.dataset.open);return;}
     const b=e.target.closest('button[data-view]');if(!b)return;
     if(b.dataset.view==='glass'){if(window.Glass)Glass.open();return;}location.hash=b.dataset.view;});
   if(window.desktop)window.desktop.info().then(i=>{appVersion=i.version;}).catch(()=>{});
   draw();}
-return{wire,pick,record,scrub,lastSession,update(){},count:()=>P.length,plan,applyTo,undoTo};
+return{wire,pick,open,record,scrub,lastSession,update(){},count:()=>P.length,plan,applyTo,undoTo};
 })();

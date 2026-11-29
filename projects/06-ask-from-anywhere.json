@@ -23,6 +23,56 @@
       "Why the agent key and the PC token are separate"
     ]
   },
+  "about": {
+    "why": {
+      "ko": "집 PC를 밖에서 쓰고 싶을 때 공유기 포트를 여는 대신, PC가 먼저 바깥 중계 서버로 나가는 연결을 만들어 둡니다. 원격 접속을 안전하게 하는 기본 방식이고, 많은 원격 제어 서비스가 같은 원리를 씁니다.",
+      "en": "To use the home PC from outside, rather than opening a port on the router, the PC first opens an outbound link to a relay server. It is the basic safe pattern for remote access, and many remote-control services work the same way."
+    },
+    "uses": {
+      "ko": [
+        "출근길에 집 상태 묻기",
+        "여행 중 현관 확인",
+        "집 PC의 큰 모델을 휴대폰에서 쓰기"
+      ],
+      "en": [
+        "Asking about home on the way to work",
+        "Checking the front door while travelling",
+        "Using the home PC's larger model from a phone"
+      ]
+    },
+    "combine": [
+      {
+        "with": "door-camera",
+        "ko": "밖에서 '현관에 뭐가 보여?' 하고 묻습니다.",
+        "en": "Ask 'What is at the front door?' from outside."
+      },
+      {
+        "with": "ask-the-room",
+        "ko": "집 안에서 쓰던 질문을 그대로 밖에서도 씁니다.",
+        "en": "Use the same questions you ask at home, from anywhere."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "질문 하나를 집 PC로 보내기 (이 프로젝트)",
+        "사람마다 토큰과 권한 나누기",
+        "알림도 밖으로 밀어 보내기",
+        "집 PC가 꺼져 있으면 클라우드 모델이 대신 답하기 (로컬과 클라우드 섞기)"
+      ],
+      "en": [
+        "Sending one question to the home PC (this project)",
+        "Separate tokens and permissions for each person",
+        "Pushing notices out as well",
+        "A cloud model answering when the home PC is off (mixing local and cloud)"
+      ]
+    },
+    "terms": [
+      "relay",
+      "local-vs-cloud",
+      "broker",
+      "edge"
+    ]
+  },
   "parts": [
     "ollama",
     "server",

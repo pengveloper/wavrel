@@ -23,6 +23,64 @@
       "WLED's MQTT commands"
     ]
   },
+  "about": {
+    "why": {
+      "ko": "모든 정보를 화면으로 볼 필요는 없습니다. 색 하나로 상태를 알리는 조용한 표시는 눈길만 주면 알 수 있어서 오래 쓰기 좋습니다. 자동화 규칙이 장치에 명령을 보내는 가장 단순한 예이기도 합니다.",
+      "en": "Not everything needs a screen. A quiet signal that shows state with one colour is understood at a glance and easy to live with. It is also the simplest example of an automation rule sending a command to a device."
+    },
+    "uses": {
+      "ko": [
+        "현관 움직임은 파랑, 오래 조용하면 노랑 같은 상태 색",
+        "회의 중 표시등",
+        "센서를 더해 공기질이나 온도 상태등"
+      ],
+      "en": [
+        "State colours, such as blue for front-door movement and yellow after a long quiet",
+        "An in-a-meeting light",
+        "An air quality or temperature light, with an extra sensor"
+      ]
+    },
+    "combine": [
+      {
+        "with": "wifi-motion",
+        "ko": "움직임이 있으면 색이 바뀝니다.",
+        "en": "The colour changes on movement."
+      },
+      {
+        "with": "ble-rooms",
+        "ko": "방마다 다른 색으로 누가 어디 있는지 보여 줍니다.",
+        "en": "A colour per room shows who is where."
+      },
+      {
+        "with": "ask-the-room",
+        "ko": "모델이 도구 호출로 LED 색을 직접 바꾸게 합니다.",
+        "en": "Let a model change the LED colour itself through tool calling."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "규칙 하나로 색 바꾸기 (이 프로젝트)",
+        "상태마다 색, 밝기, 깜빡임 정하기",
+        "방마다 LED를 따로 다루기",
+        "모델이 상황을 보고 색을 고르는 에이전트",
+        "마이크(INMP441)를 달아 소리에 반응하는 조명"
+      ],
+      "en": [
+        "Changing colour with one rule (this project)",
+        "A colour, brightness and blink pattern for each state",
+        "Separate LEDs in each room",
+        "An agent where a model picks the colour from the situation",
+        "Lights that react to sound with a microphone (INMP441)"
+      ]
+    },
+    "terms": [
+      "addressable-led",
+      "gpio",
+      "mqtt",
+      "topic",
+      "tool-calling"
+    ]
+  },
   "parts": [
     "esp32-s3",
     "ws2812b",
