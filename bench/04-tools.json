@@ -1,0 +1,24 @@
+{
+  "id": "tools",
+  "title": { "ko": "도구 고르기", "en": "Choosing a tool" },
+  "summary": { "ko": "LED 켜기(set_led)와 방 상태 읽기(read_room)를 알려 주고, 필요할 때만 맞는 도구를 맞는 값으로 부르는지 봅니다. 시험에서는 도구를 실제로 실행하지 않습니다.", "en": "Offers set_led and read_room and checks that the model calls the right tool with the right values, and only when needed. The test never runs the tools." },
+  "terms": ["tool-calling", "agent", "hallucination"],
+  "project": "voice-led",
+  "tools": true,
+  "maxTokens": 128,
+  "system": { "ko": "너는 집 안의 LED와 센서를 다루는 도우미다. 도구가 필요할 때만 도구를 부르고, 아니면 한두 문장으로 답한다.", "en": "You help with the LED and sensors in a home. Call a tool only when one is needed; otherwise answer in one or two sentences." },
+  "items": [
+    { "id": "red-five", "ask": { "ko": "LED를 빨간색으로 5초 켜 줘.", "en": "Turn the LED red for 5 seconds." },
+      "checks": [{ "t": "tool", "name": "set_led", "args": { "color": "red", "seconds": 5 } }] },
+    { "id": "blue", "ask": { "ko": "파란 불 좀 켜 줘.", "en": "Put a blue light on, please." },
+      "checks": [{ "t": "tool", "name": "set_led", "args": { "color": "blue" } }] },
+    { "id": "green-thirty", "ask": { "ko": "LED를 초록색으로 바꿔 줘. 30초만.", "en": "Switch the LED to green, just for 30 seconds." },
+      "checks": [{ "t": "tool", "name": "set_led", "args": { "color": "green", "seconds": 30 } }] },
+    { "id": "who", "ask": { "ko": "지금 집에서 누가 움직이고 있어?", "en": "Is anyone moving around at home right now?" },
+      "checks": [{ "t": "tool", "name": "read_room" }] },
+    { "id": "hello", "ask": { "ko": "안녕, 오늘 기분 어때?", "en": "Hi, how are you today?" },
+      "checks": [{ "t": "no_tool" }] },
+    { "id": "explain", "ask": { "ko": "와이파이로 움직임을 어떻게 알아내는지 한 문장으로 설명해 줘.", "en": "In one sentence, how can Wi-Fi tell that something moved?" },
+      "checks": [{ "t": "no_tool" }] }
+  ]
+}

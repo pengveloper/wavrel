@@ -25,8 +25,8 @@ function drawList(){const ul=$('#md-list'),c=cfg();
     lab.append(cb,b);li.append(lab,k);ul.append(li);}
   const sel=$('#md-gmodel');sel.innerHTML='';const none=document.createElement('option');none.value='';none.textContent=L('고르지 않음');sel.append(none);
   for(const m of st.models){const o=document.createElement('option');o.value=m.name;o.textContent=m.name;sel.append(o);}sel.value=st.models.some(m=>m.name===c.gmodel)?c.gmodel:'';
-  picked();if(window.Look)Look.models();if(window.Tools)Tools.models();if(window.Docs)Docs.models();}
-function picked(){const n=cfg().pick.filter(p=>st.models.some(m=>m.name===p)).length;$('#md-picked').textContent=n?L`모델 ${n}개 고름`:'';$('#md-run').disabled=!D||!n||st.busy;}
+  picked();if(window.Look)Look.models();if(window.Tools)Tools.models();if(window.Docs)Docs.models();if(window.Bench)Bench.models();}
+function picked(){const n=cfg().pick.filter(p=>st.models.some(m=>m.name===p)).length;$('#md-picked').textContent=n?L`모델 ${n}개 고름`:'';$('#md-run').disabled=!D||!n||st.busy;if(window.Bench)Bench.models();}
 const hidden=()=>st.blind&&!st.voted;
 function card(run,k){const el=document.createElement('article');el.className='md-card'+(st.voted===run.model?' won':'');
   const h=document.createElement('header'),name=document.createElement('b'),chip=document.createElement('span'),stat=document.createElement('p'),body=document.createElement('p');

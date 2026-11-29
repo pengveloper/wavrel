@@ -261,6 +261,30 @@ try {
   assert.equal(await win.evaluate(() => document.querySelectorAll('#tl-log button[data-ok]').length), 0, 'a refused call never asks for approval');
   await win.evaluate(() => document.querySelector('#tl-panel').scrollIntoView()); await sleep(400); await shot(win, '06-models-tools.png');
   step('models view: blind comparison hides names until a vote, documents are answered from the closest passages, and tool calls run only after approval and within limits');
+  // 5-2f. 시험 세트: 고른 모델마다 세트의 문제를 차례로 묻고 규칙으로 채점한다. 도구 세트는 도구를 실행하지 않고 부른 것만 본다
+  const ledCommands = () => win.evaluate(() => Lab.S.log.filter(m => m.topic === Lab.cfg.led.topic).length);
+  const ledBefore2 = await ledCommands();
+  await win.evaluate(() => { const s = document.querySelector('#bn-set'); s.value = 'tools'; s.dispatchEvent(new Event('change')); document.querySelector('#bn-panel').scrollIntoView(); });
+  assert.equal(await win.evaluate(() => document.querySelectorAll('#bn-items li').length), 6, 'the questions and their rules can be read before running');
+  assert.match(await win.evaluate(() => document.querySelector('#bn-items li').textContent), /set_led\(color: red, seconds: 5\) 부르기/);
+  await ui.click('#bn-run');
+  await ui.until(() => /끝났습니다/.test(document.querySelector('#bn-note').textContent), null, 30_000);
+  const benchRows = await win.evaluate(() => [...document.querySelectorAll('#bn-table tbody tr')].map(tr => [...tr.cells].map(c => c.textContent)));
+  assert.deepEqual(benchRows.map(r => r[0]).sort(), ['eyes-test:4b', 'tiny-test:1b'], 'every chosen model is tested');
+  assert.ok(benchRows.every(r => r[1] === '1/6'), 'the stand-in server always asks for a blue LED, so only the blue question passes: ' + JSON.stringify(benchRows));
+  assert.deepEqual(seenTools.at(-1), ['set_led', 'read_room']);
+  const firstFail = await win.evaluate(() => [...document.querySelectorAll('#bn-detail li.no')][0].querySelector('.kv').textContent);
+  assert.match(firstFail, /값이 다름: color blue → red, seconds 10 → 5/, 'the reason says which values differ');
+  await ui.click('#bn-detail li.no button[data-flip]');
+  await ui.until(() => [...document.querySelectorAll('#bn-table tbody tr')].some(tr => tr.cells[1].textContent === '2/6'), null, 5_000);
+  assert.match(await win.evaluate(() => document.querySelector('#bn-hist li').textContent), /도구 고르기 — .*2\/6/, 'the run is kept with the changed grade');
+  assert.equal(await win.evaluate(() => Lab.cfg.models.bench.length), 1);
+  await ui.click('#bn-copy');
+  await ui.until(() => /마크다운 표로 복사/.test(document.querySelector('#bn-note').textContent), null, 5_000);
+  assert.match(await app.evaluate(({ clipboard }) => clipboard.readText()), /^### Wavrel 시험 세트: 도구 고르기[\s\S]*\| (tiny-test:1b|eyes-test:4b) \| 2\/6 \|/);
+  assert.equal(await ledCommands(), ledBefore2, 'the tool set never ran a tool: no LED command was sent');
+  await sleep(400); await shot(win, '06-models-bench.png');
+  step('eval sets: each chosen model answers every question, answers are graded by the set rules with reasons, a person can change a grade, and results are kept and copied');
   // 5-3. 밖에서 묻기: 로키드 플랫폼 자리에서 중계 서버로 질문을 보내면, 서버가 이 PC에 전하고 고른 모델의 답이 SSE로 돌아온다
   const relayAk = 'smoke_ak_' + 'x'.repeat(30), relayToken = 'smoke_home_' + 'y'.repeat(30);
   const relay = relayServer({ rokidAk: relayAk, homeToken: relayToken });

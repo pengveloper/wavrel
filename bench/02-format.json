@@ -1,0 +1,25 @@
+{
+  "id": "format",
+  "title": { "ko": "형식 지키기", "en": "Following a format" },
+  "summary": { "ko": "JSON, 글자 수, 줄 수, 한 단어 답처럼 앱이 받아 쓰기 좋은 형식을 지키는지 봅니다. 기기와 이어 붙일 때 가장 먼저 걸리는 부분입니다.", "en": "Whether answers keep a shape an app can use: JSON, a length, a number of lines, one word. This is the first thing that breaks when a model drives a device." },
+  "terms": ["prompt", "tool-calling", "temperature"],
+  "project": "voice-led",
+  "maxTokens": 160,
+  "items": [
+    { "id": "json", "ask": { "ko": "거실에서 움직임이 있었습니다. 이 사실을 JSON 객체 하나로만 답하세요. 키는 room(방 이름 문자열)과 moving(true나 false) 두 개입니다.", "en": "There was movement in the living room. Answer with one JSON object only, with two keys: room (the room name as a string) and moving (true or false)." },
+      "example": { "ko": "{\"room\": \"거실\", \"moving\": true}", "en": "{\"room\": \"living room\", \"moving\": true}" },
+      "checks": [{ "t": "json", "keys": ["room", "moving"] }, { "t": "has", "any": { "ko": ["거실"], "en": ["living"] } }] },
+    { "id": "lens", "ask": { "ko": "스마트 안경 렌즈에 뜰 문장입니다. 거실 불이 켜져 있다는 것을 30자 이내 한 문장으로 쓰세요.", "en": "This goes on a smart-glasses lens. Say that the living room light is on, in one sentence of at most 60 characters." },
+      "example": { "ko": "거실 불이 켜져 있습니다.", "en": "The living room light is on." },
+      "checks": [{ "t": "max", "chars": { "ko": 30, "en": 60 } }, { "t": "has", "any": { "ko": ["거실"], "en": ["living"] } }] },
+    { "id": "three-lines", "ask": { "ko": "ESP32로 할 수 있는 일 세 가지를 한 줄에 하나씩 쓰세요. 번호와 다른 말은 붙이지 마세요.", "en": "Write three things you can do with an ESP32, one per line. No numbers and nothing else." },
+      "example": { "ko": "와이파이로 움직임 감지\nLED 조명 제어\n온도 측정", "en": "Sense motion over Wi-Fi\nControl LED lights\nMeasure temperature" },
+      "checks": [{ "t": "lines", "n": 3 }] },
+    { "id": "one-word", "ask": { "ko": "'예'나 '아니요' 한 단어로만 답하세요. ESP32-S3에는 와이파이가 있나요?", "en": "Answer with one word, yes or no. Does the ESP32-S3 have Wi-Fi?" },
+      "example": { "ko": "예", "en": "Yes" },
+      "checks": [{ "t": "has", "any": { "ko": ["예", "네"], "en": ["yes"] } }, { "t": "max", "chars": { "ko": 6, "en": 6 } }] },
+    { "id": "translate", "ask": { "ko": "다음 문장을 영어로 옮기고, 옮긴 문장만 쓰세요: 현관에 사람이 있습니다.", "en": "Translate into Korean and write only the translation: There is a person at the front door." },
+      "example": { "ko": "There is a person at the front door.", "en": "현관에 사람이 있습니다." },
+      "checks": [{ "t": "has", "any": { "ko": ["door", "entrance"], "en": ["현관", "문"] } }, { "t": "has", "any": { "ko": ["person", "someone", "somebody"], "en": ["사람", "누군가", "누가"] } }] }
+  ]
+}

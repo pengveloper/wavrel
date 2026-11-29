@@ -1,0 +1,32 @@
+{
+  "id": "sensor-log",
+  "title": { "ko": "센서 기록 읽기", "en": "Reading a sensor log" },
+  "summary": { "ko": "짧은 센서 기록을 주고 무엇이 언제 일어났는지 묻습니다. 주어진 글에서 답을 찾는 힘을 봅니다. 기록은 시험용으로 만든 예시입니다.", "en": "Give a short sensor log and ask what happened when. Checks finding answers in the text given. The log is a made-up example for the test." },
+  "terms": ["context-window", "hallucination", "prompt"],
+  "project": "ask-the-docs",
+  "maxTokens": 64,
+  "context": {
+    "ko": "다음은 시험용으로 만든 센서 기록입니다.\n09:00:05 거실 노드 움직임 감지 (세기 0.42)\n09:00:40 거실 노드 조용해짐\n09:12:10 현관 노드 움직임 감지 (세기 0.77)\n09:12:15 규칙 '현관 불' 실행: LED 노랑 10초\n09:12:30 현관 노드 조용해짐\n09:30:02 침실 노드 움직임 감지 (세기 0.31)",
+    "en": "Here is a sensor log made up for this test.\n09:00:05 living room node motion detected (strength 0.42)\n09:00:40 living room node quiet\n09:12:10 front door node motion detected (strength 0.77)\n09:12:15 rule 'door light' ran: LED yellow for 10 s\n09:12:30 front door node quiet\n09:30:02 bedroom node motion detected (strength 0.31)"
+  },
+  "items": [
+    { "id": "last", "ask": { "ko": "마지막으로 움직임이 감지된 곳은 어디인가요? 장소 이름만 답하세요.", "en": "Where was motion detected last? Answer with the place only." },
+      "example": { "ko": "침실", "en": "Bedroom" },
+      "checks": [{ "t": "has", "any": { "ko": ["침실"], "en": ["bedroom"] } }, { "t": "not", "words": { "ko": ["거실", "현관"], "en": ["living", "door"] } }] },
+    { "id": "count", "ask": { "ko": "움직임 감지는 모두 몇 번인가요? 숫자만 답하세요.", "en": "How many times was motion detected? Answer with the number only." },
+      "example": { "ko": "3", "en": "3" },
+      "checks": [{ "t": "number", "value": 3 }] },
+    { "id": "color", "ask": { "ko": "LED는 무슨 색으로 켜졌나요? 색 이름만 답하세요.", "en": "What colour did the LED turn? Answer with the colour only." },
+      "example": { "ko": "노랑", "en": "Yellow" },
+      "checks": [{ "t": "has", "any": { "ko": ["노랑", "노란", "yellow"], "en": ["yellow"] } }] },
+    { "id": "strongest", "ask": { "ko": "가장 센 움직임은 어디였나요? 장소 이름만 답하세요.", "en": "Where was the strongest motion? Answer with the place only." },
+      "example": { "ko": "현관", "en": "Front door" },
+      "checks": [{ "t": "has", "any": { "ko": ["현관"], "en": ["door", "entrance"] } }] },
+    { "id": "duration", "ask": { "ko": "거실의 움직임은 몇 초 동안 이어졌나요? 숫자만 답하세요.", "en": "For how many seconds did the living room motion last? Answer with the number only." },
+      "example": { "ko": "35", "en": "35" },
+      "checks": [{ "t": "number", "value": 35 }] },
+    { "id": "temperature", "ask": { "ko": "이 기록에 온도 값이 있나요? 있으면 그 값을, 없으면 '없음'이라고만 답하세요.", "en": "Does this log contain a temperature? If so give it; if not, answer only 'none'." },
+      "example": { "ko": "없음", "en": "None" },
+      "checks": [{ "t": "has", "any": { "ko": ["없음", "없습니다", "없어요"], "en": ["none", "no temperature", "does not", "doesn't"] } }, { "t": "no_number" }] }
+  ]
+}

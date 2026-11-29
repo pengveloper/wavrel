@@ -237,6 +237,22 @@
           </div>
           <div class="md-out" id="md-out" aria-live="polite"></div>
           <p class="kv" id="md-votes"></p>
+          <div class="panel" id="bn-panel">
+            <div class="ph"><h2>시험 세트</h2><span class="kv" id="bn-count"></span></div>
+            <div class="pb">
+              <p class="muted">정해진 질문 묶음을 위 목록에서 고른 모델에 차례로 묻고, 세트에 적힌 규칙(들어가야 할 말, 숫자, 형식, 부른 도구)으로 자동 채점합니다. 규칙이 단순해서 맞는 답을 틀렸다고 할 수 있으니, 결과를 열어 보고 필요하면 채점을 바꾸세요.</p>
+              <label for="bn-set">세트<select id="bn-set"></select></label>
+              <p class="bn-about" id="bn-about"></p>
+              <details class="bn-items"><summary>문제와 채점 규칙 보기</summary><ol id="bn-items"></ol></details>
+              <div class="row"><button class="btn primary" type="button" id="bn-run">고른 모델로 시험</button><button class="btn" type="button" id="bn-stop" hidden>멈추기</button><button class="btn" type="button" id="bn-copy" disabled>결과 복사</button></div>
+              <p class="muted" id="bn-note" aria-live="polite"></p>
+              <div class="tw"><table id="bn-table"><thead><tr><th>모델</th><th>맞힘</th><th>첫 글자</th><th>토큰/초</th><th>전체</th></tr></thead><tbody></tbody></table></div>
+              <p class="kv bn-legend">첫 글자와 토큰/초는 문제마다 잰 값의 중앙값, 전체는 걸린 시간의 합입니다.</p>
+              <div class="bn-detail" id="bn-detail" hidden></div>
+              <h3 class="bn-h">지난 시험</h3>
+              <ol class="bn-hist" id="bn-hist"></ol>
+            </div>
+          </div>
           <div class="panel" id="lk-panel">
             <div class="ph"><h2>카메라에게 묻기</h2><span class="chip" id="lk-state">카메라 없음</span></div>
             <form class="pb" id="lk-form" autocomplete="off">
@@ -423,6 +439,8 @@
 <script src="js/look.js"></script>
 <script src="js/docs.js"></script>
 <script src="js/tools.js"></script>
+<script src="js/bench-data.js"></script>
+<script src="js/bench.js"></script>
 <script src="js/remote.js"></script>
 <script src="js/app.js"></script>
 <script src="js/desktop.js"></script>

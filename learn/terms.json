@@ -226,9 +226,16 @@
     {
       "id": "benchmark", "cat": "use", "level": "basic", "ko": "벤치마크와 블라인드 비교", "en": "Benchmarks and blind comparison",
       "short": { "ko": "정해진 시험 문제로 모델을 채점하는 것, 이름을 가리고 사람이 고르는 것입니다.", "en": "Grading models on a fixed test, or having people choose with names hidden." },
-      "long": { "ko": "벤치마크는 수학, 코딩 같은 문제집 점수입니다. 비교하기 쉽지만 실제 쓰임과 다를 수 있습니다. 블라인드 비교는 두 모델의 답을 이름을 가린 채 보여 주고 더 나은 쪽을 고르게 해서, 이름값에 흔들리지 않게 합니다. 결국 내 질문으로 직접 비교해 보는 것이 가장 정확합니다.", "en": "A benchmark is a score on a problem set such as maths or coding: easy to compare, but it may not match real use. Blind comparison shows two answers with model names hidden and asks which is better, so reputation does not sway the vote. Comparing on your own questions is the most telling." },
-      "related": ["tokens-per-second", "hallucination"], "try": { "project": "model-sizes" },
+      "long": { "ko": "벤치마크는 수학, 코딩 같은 문제집 점수입니다. 비교하기 쉽지만 실제 쓰임과 다를 수 있습니다. 블라인드 비교는 두 모델의 답을 이름을 가린 채 보여 주고 더 나은 쪽을 고르게 해서, 이름값에 흔들리지 않게 합니다. 결국 내 질문으로 직접 비교해 보는 것이 가장 정확하고, 모델 화면의 시험 세트가 그런 작은 문제집입니다.", "en": "A benchmark is a score on a problem set such as maths or coding: easy to compare, but it may not match real use. Blind comparison shows two answers with model names hidden and asks which is better, so reputation does not sway the vote. Comparing on your own questions is the most telling, and the eval sets in the Models view are small problem sets of that kind." },
+      "related": ["tokens-per-second", "hallucination", "grading"], "try": { "project": "model-sizes" },
       "more": { "url": "https://arena.ai/blog/arena/", "title": "Arena: pairwise human comparison" }
+    },
+    {
+      "id": "grading", "cat": "use", "level": "deeper", "ko": "자동 채점", "en": "Automatic grading",
+      "short": { "ko": "미리 정해 둔 규칙으로 답이 맞는지 기계가 가리는 것입니다.", "en": "Deciding by rules written in advance whether an answer is right." },
+      "long": { "ko": "들어가야 할 말, 숫자, JSON 모양, 부른 도구처럼 적어 둔 규칙으로 채점하면 몇 번을 돌려도 점수가 같고 왜 틀렸는지도 보입니다. 대신 표현이 다른 맞는 답을 놓치기도 합니다. 그래서 큰 벤치마크는 다른 모델에게 채점을 맡기기도 하는데, 유연하지만 채점하는 모델의 버릇이 점수에 섞입니다. 어느 쪽이든 틀렸다고 나온 답 몇 개는 직접 읽어 보는 것이 좋습니다.", "en": "Grading by written rules, such as words that must appear, a number, the shape of JSON or the tool called, gives the same score every run and shows why an answer failed. It can also miss a correct answer worded differently. Large benchmarks sometimes have another model do the grading, which is more flexible but mixes the grader's own habits into the score. Either way, read a few of the failed answers yourself." },
+      "example": { "ko": "'숫자만 답하세요'라고 했는데 '약 1,200번입니다'라고 하면, 첫 숫자 1200을 읽어 맞음으로 칩니다.", "en": "Asked for the number only, a model says 'about 1,200 times'; the rule reads the first number, 1200, and passes it." },
+      "related": ["benchmark", "hallucination", "tool-calling"], "try": { "view": "models" }
     },
     {
       "id": "fine-tuning", "cat": "use", "level": "deeper", "ko": "미세 조정과 LoRA", "en": "Fine-tuning and LoRA",

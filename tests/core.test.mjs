@@ -418,3 +418,57 @@ test('T-CON-026 도구 호출: 허용된 도구와 값만 통과하고, 방 상�
   const room = Tools.room();
   assert.ok(room.length <= 1500 && /^source: /.test(room));
 });
+
+test('T-CON-027 시험 세트: 규칙으로 채점하고, 세트마다 적어 둔 맞는 답은 실제로 맞는다', () => {
+  const env = boot();
+  for (const f of ['projects-data.js', 'learn-data.js', 'models.js', 'tools.js', 'bench-data.js', 'bench.js']) vm.runInContext(read(f), env.ctx);
+  const { Bench, BENCH } = env.ctx;
+  const plain = v => JSON.parse(JSON.stringify(v));
+  // 세트에 적힌 맞는 답의 예는 두 언어 모두 채점을 통과해야 합니다(규칙이 지킬 수 있는 규칙인지 확인).
+  let n = 0;
+  for (const set of BENCH) for (const item of set.items) for (const lg of ['ko', 'en']) {
+    const res = set.tools
+      ? { ok: true, text: '', calls: item.checks.filter(c => c.t === 'tool').map(c => ({ name: c.name, args: c.args || {} })) }
+      : { ok: true, text: item.example[lg], calls: [] };
+    const s = Bench.score(item, res, lg);
+    assert.equal(s.pass, true, `${set.id}/${item.id} (${lg}): ${s.why.join(' ')}`); n++;
+  }
+  assert.ok(n >= 50);
+  const item = checks => ({ id: 'x', checks });
+  const pass = (checks, text, calls = []) => Bench.score(item(checks), { ok: true, text, calls }, 'ko').pass;
+  assert.equal(pass([{ t: 'number', value: 1200 }], '1,200번입니다'), true, 'thousands separators are read');
+  assert.equal(pass([{ t: 'number', value: 24 }], '약 25개'), false);
+  assert.equal(pass([{ t: 'number', value: 12.5, tol: 0.1 }], '12.46 cm'), true);
+  assert.equal(pass([{ t: 'number', value: 3 }], '셋'), false, 'a number written in words is not read');
+  assert.equal(pass([{ t: 'json', keys: ['room', 'moving'] }], '```json\n{"room":"거실","moving":true}\n```'), true, 'a code fence around JSON is fine');
+  assert.equal(pass([{ t: 'json', keys: ['room', 'moving'] }], '{"room":"거실"}'), false);
+  assert.equal(pass([{ t: 'json', keys: ['room'] }], '거실입니다'), false);
+  assert.equal(pass([{ t: 'max', chars: { ko: 5, en: 9 } }], '가나다라마'), true);
+  assert.equal(pass([{ t: 'max', chars: 5 }], '가나다라마바'), false);
+  assert.equal(pass([{ t: 'lines', n: 3 }], 'a\n\nb\nc\n'), true, 'blank lines do not count');
+  assert.equal(pass([{ t: 'lines', n: 3 }], '1. a 2. b 3. c'), false);
+  assert.equal(pass([{ t: 'no_number' }], '온도 센서가 없습니다'), true);
+  assert.equal(pass([{ t: 'no_number' }], '아마 22도일 겁니다'), false, 'a made-up number fails');
+  assert.equal(pass([{ t: 'has', any: { ko: ['침실'], en: ['bedroom'] } }], '  침실 '), true);
+  assert.equal(pass([{ t: 'not', words: { ko: ['거실'], en: ['living'] } }], '침실, 그 전엔 거실'), false);
+  const led = [{ t: 'tool', name: 'set_led', args: { color: 'red', seconds: 5 } }];
+  assert.equal(pass(led, '', [{ name: 'set_led', args: { color: 'Red', seconds: '5' } }]), true, 'case and a numeric string are fine');
+  assert.equal(pass(led, '', [{ name: 'set_led', args: { color: '#ff3b30', seconds: 5 } }]), true, "the app's own hex for the colour is fine");
+  assert.equal(pass(led, '', [{ name: 'set_led', args: { color: 'red', seconds: 8 } }]), false);
+  assert.equal(pass(led, '', [{ name: 'read_room', args: {} }]), false);
+  assert.equal(pass(led, '', [{ name: 'set_led', args: null }]), false, 'unreadable arguments fail');
+  assert.equal(pass(led, '빨간색으로 켰습니다'), false, 'saying it is not calling it');
+  assert.equal(pass([{ t: 'no_tool' }], '', [{ name: 'read_room', args: {} }]), false);
+  const err = Bench.score(item([{ t: 'has', any: { ko: ['a'], en: ['a'] } }]), { ok: false, error: 'TIMEOUT' }, 'ko');
+  assert.equal(err.pass, false); assert.match(err.why[0], /3분/, 'a server error is a fail with the reason');
+  assert.equal(Bench.median([3, null, 1, 2]), 2); assert.equal(Bench.median([4, 1, 2, 3]), 2.5); assert.equal(Bench.median([null]), null);
+  // 요약: 사람이 바꾼 채점이 맞힌 수에 반영되고, 마크다운 표로 나간다
+  const ok = (text, ms) => ({ ok: true, text, ms, firstMs: ms / 4, tokensPerSec: 20 });
+  const row = { model: 'tiny:1b', items: [{ id: 'a', res: ok('1', 400), sc: { pass: true, why: [] }, flip: false }, { id: 'b', res: ok('2', 1200), sc: { pass: false, why: [] }, flip: true }, { id: 'c', res: { ok: false, error: 'TIMEOUT' }, sc: { pass: false, why: [] }, flip: false }] };
+  assert.deepEqual(plain(Bench.sum(row, 4)), { model: 'tiny:1b', pass: 2, done: 3, total: 4, firstMs: 200, tps: 20, ms: 1600, fixed: 1 });
+  const md = Bench.markdown({ t: 1_800_000_000_000, set: 'numbers', lang: 'ko', total: 4, rows: [row], stopped: true });
+  assert.match(md, /^### Wavrel 시험 세트: 계산과 단위 \(ko, /);
+  assert.match(md, /\| tiny:1b \| 2\/4 \| 0\.2초 \| 20 \| 1\.6초 \|/);
+  assert.match(md, /사람이 바꾼 채점 1개\. 중간에 멈춘 시험입니다\./);
+  assert.equal(Bench.rule({ t: 'tool', name: 'set_led', args: { color: 'red' } }, 'ko'), 'set_led(color: red) 부르기');
+});
