@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-11-29)
 
 - **Eval sets.** The Models view runs a fixed set of questions on every chosen model and grades each answer with simple rules written in the set: words that must or must not appear, a number, JSON with given keys, a length, a number of lines, the tool called. Each grade shows its reason, and a person can change it. The table shows the score, the median time to the first word and tokens per second, and the total time; the last eight runs are kept (scores only) and a run copies as a Markdown table.
 - **Five built-in sets:** numbers and units, following a format, reading a sensor log, choosing a tool (the tools are never run during a test), and saying "I don't know". Sets are JSON in `bench/` with a passing sample answer for every text question; `npm test` grades the samples.
