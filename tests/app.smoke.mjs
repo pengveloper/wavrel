@@ -24,10 +24,20 @@ const ollama = http.createServer((req, res) => { let b = ''; req.on('data', c =>
   const j = b ? JSON.parse(b) : null; res.writeHead(200, { 'content-type': 'application/json' });
   if (req.url === '/api/tags') res.end(JSON.stringify({ models: [{ name: 'tiny-test:1b', size: 1e9, details: { family: 'test', parameter_size: '1B', quantization_level: 'Q4_0' } },
     { name: 'eyes-test:4b', size: 3e9, details: { family: 'test', families: ['test', 'clip'], parameter_size: '4B', quantization_level: 'Q4_0' } }] }));
-  else {
-    const pic = j.messages.at(-1).images;
+  else if (req.url === '/api/embed') {
+    // 낱말 몇 개가 있는지로 만든 벡터: 'CSI'가 든 질문은 'CSI'가 든 조각과 가깝습니다.
+    res.end(JSON.stringify({ embeddings: j.input.map(t => [/CSI/.test(t) ? 1 : 0, /LED/.test(t) ? 1 : 0, /양자화/.test(t) ? 1 : 0, 0.05]) }));
+  } else {
+    const pic = j.messages.at(-1).images, user = (j.messages.find(m => m.role === 'user') || {}).content || '';
     if (pic) seenPictures.push(pic[0]);
-    res.end(JSON.stringify({ message: { role: 'assistant', content: pic ? '현관에 사람 한 명이 보입니다.' : j.messages.some(m => m.role === 'system') ? '거실은 지금 조용합니다.' : '시험용 답입니다.' }, eval_count: 8, eval_duration: 4e8, load_duration: 1e6 })); } }); });
+    const timing = { eval_count: 8, eval_duration: 4e8, load_duration: 1e6, prompt_eval_duration: 2e8 };
+    if (j.tools) {
+      seenTools.push(j.tools.map(t => t.function.name));
+      const done = j.messages.some(m => m.role === 'tool');
+      const call = /100초/.test(user) ? { color: 'purple', seconds: 100 } : { color: 'blue', seconds: 10 };
+      res.end(JSON.stringify({ message: done ? { role: 'assistant', content: 'LED 요청을 처리했습니다.' } : { role: 'assistant', content: '', tool_calls: [{ function: { name: 'set_led', arguments: call } }] }, ...timing }));
+    } else res.end(JSON.stringify({ message: { role: 'assistant', content: pic ? '현관에 사람 한 명이 보입니다.' : /자료 조각/.test((j.messages[0] || {}).content || '') ? '와이파이 신호 정보로 움직임을 봅니다 [1].' : j.messages.some(m => m.role === 'system') ? '거실은 지금 조용합니다.' : '시험용 답입니다.' }, ...timing })); } }); });
+const seenTools = [];
 const seenPictures = [];
 // 시험용 카메라: Tasmota처럼 /snapshot.jpg에서 아주 작은 JPEG 한 장을 줍니다.
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9]);
@@ -86,7 +96,7 @@ try {
     csp: (await fetch('index.html')).headers.get('content-security-policy'), outside: await fetch('app://wavrel/../package.json').then(r => r.status, () => 0) }));
   assert.equal(iso.url, 'app://wavrel/index.html'); assert.equal(iso.require, 'undefined'); assert.equal(iso.process, 'undefined');
   assert.ok(iso.csp.includes("script-src 'self'") && iso.csp.includes("object-src 'none'")); assert.notEqual(iso.outside, 200);
-  assert.deepEqual(iso.bridge, ['ask', 'copy', 'info', 'look', 'models', 'onBroker', 'onMessage', 'onRemote', 'publish', 'remote', 'replayRetained', 'restart', 'revealPassword', 'setModelServer', 'setRemote', 'setup', 'status', 'suggestPassword']);
+  assert.deepEqual(iso.bridge, ['ask', 'chat', 'copy', 'embed', 'info', 'look', 'models', 'onBroker', 'onMessage', 'onRemote', 'publish', 'remote', 'replayRetained', 'restart', 'revealPassword', 'setModelServer', 'setRemote', 'setup', 'status', 'suggestPassword']);
   assert.equal((await win.evaluate(() => window.desktop.setRemote('ws://agent.example.com/link', 'z'.repeat(20)))).refused, 'BAD_URL', 'the relay link must use wss:// unless it is this PC');
   assert.equal((await win.evaluate(() => window.desktop.setModelServer('http://8.8.8.8:11434'))).ok, false, 'the model server must be on this PC or the home network');
   step('window is isolated: no Node, fixed bridge, CSP header, no path escape');
@@ -210,6 +220,47 @@ try {
   assert.equal((await win.evaluate(p => window.desktop.look('eyes-test:4b', 'q', `http://8.8.8.8:${p}/snapshot.jpg`), 80)).error, 'CAMERA_BAD_URL', 'cameras outside the home network are refused');
   await sleep(300); await shot(win, '06-models-look.png');
   step('ask the camera: one picture goes from the camera to the picture-reading model through the main process, and the answer and picture are shown');
+  // 5-2c. 블라인드 비교: 이름과 속도를 가린 채 고르면 그때 이름이 보이고 표가 쌓인다
+  await win.evaluate(() => { for (const cb of document.querySelectorAll('#md-list input')) { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); }
+    const b = document.querySelector('#md-blind'); b.checked = true; document.querySelector('#md-prompt').value = '안녕'; });
+  await ui.click('#md-run');
+  await ui.until(() => document.querySelectorAll('#md-out button[data-vote]').length === 2, null, 10_000);
+  const blind = await win.evaluate(() => [...document.querySelectorAll('#md-out .md-card')].map(c => c.querySelector('b').textContent + '|' + c.querySelector('.kv').textContent));
+  assert.deepEqual(blind.map(x => x.split('|')[0]).sort(), ['답 A', '답 B'], 'names are hidden');
+  assert.ok(blind.every(x => x.split('|')[1] === ''), 'speed is hidden too: ' + blind);
+  const pickedModel = await win.evaluate(() => document.querySelector('#md-out button[data-vote]').dataset.vote);
+  await ui.click('#md-out button[data-vote]');
+  await ui.until(() => !document.querySelector('#md-out button[data-vote]') && /tiny-test:1b/.test(document.querySelector('#md-out').textContent), null, 5_000);
+  assert.equal(await win.evaluate(m => Lab.cfg.models.votes[m], pickedModel), 1);
+  assert.match(await win.evaluate(() => document.querySelector('#md-out').textContent), /첫 글자까지 0\.2초/, 'time to first word is shown after the vote');
+  // 5-2d. 내 문서에 묻기: Wavrel 자료를 임베딩으로 색인하고, 질문과 가까운 조각을 근거로 답한다
+  await win.evaluate(() => { const e = document.querySelector('#dq-embed'); e.value = 'tiny-test:1b'; e.dispatchEvent(new Event('change')); const m = document.querySelector('#dq-model'); m.value = 'tiny-test:1b'; m.dispatchEvent(new Event('change')); });
+  await ui.click('#dq-build');
+  await ui.until(() => /조각 \d+개를 색인했습니다/.test(document.querySelector('#dq-note').textContent), null, 20_000);
+  await win.evaluate(() => { document.querySelector('#dq-q').value = 'CSI가 뭐야?'; });
+  await ui.click('#dq-go');
+  await ui.until(() => /\[1\]/.test(document.querySelector('#dq-answer').textContent) && document.querySelectorAll('#dq-hits li').length === 3, null, 10_000);
+  assert.match(await win.evaluate(() => document.querySelector('#dq-hits li').textContent), /CSI/, 'the closest passage is about CSI');
+  await win.evaluate(() => document.querySelector('#dq-panel').scrollIntoView()); await sleep(400); await shot(win, '06-models-docs.png');
+  // 5-2e. 말로 기기 다루기: 모델의 set_led 요청은 사람이 실행을 눌러야 LED를 바꾸고, 범위를 벗어난 값은 막힌다
+  await win.evaluate(() => { const m = document.querySelector('#tl-model'); m.value = 'tiny-test:1b'; m.dispatchEvent(new Event('change')); document.querySelector('#tl-q').value = 'LED를 파랗게 10초 켜 줘'; });
+  const ledNow = () => win.evaluate(() => Lab.S.led.color ? Lab.S.led.color.join(',') : '');
+  const ledBefore = await ledNow(); // 앞 단계의 규칙이 남긴 색이 있을 수 있으니, 그 값에서 바뀌지 않았는지만 봅니다
+  assert.notEqual(ledBefore, '47,123,255');
+  await ui.click('#tl-go');
+  await ui.until(() => !!document.querySelector('#tl-log button[data-ok]'), null, 10_000);
+  assert.deepEqual(seenTools.at(-1), ['set_led', 'read_room'], 'only the two fixed tools are offered');
+  await sleep(300);
+  assert.equal(await ledNow(), ledBefore, 'nothing happens before approval');
+  await ui.click('#tl-log button[data-ok]');
+  await ui.until(() => Lab.S.led.color && Lab.S.led.color.join(',') === '47,123,255', null, 10_000);
+  await ui.until(() => /LED 요청을 처리했습니다/.test(document.querySelector('#tl-log').textContent), null, 10_000);
+  await win.evaluate(() => { document.querySelector('#tl-q').value = '보라색으로 100초'; });
+  await ui.click('#tl-go');
+  await ui.until(() => /허용 범위/.test(document.querySelector('#tl-log').textContent) && document.querySelectorAll('#tl-log .tl-answer').length === 2, null, 10_000);
+  assert.equal(await win.evaluate(() => document.querySelectorAll('#tl-log button[data-ok]').length), 0, 'a refused call never asks for approval');
+  await win.evaluate(() => document.querySelector('#tl-panel').scrollIntoView()); await sleep(400); await shot(win, '06-models-tools.png');
+  step('models view: blind comparison hides names until a vote, documents are answered from the closest passages, and tool calls run only after approval and within limits');
   // 5-3. 밖에서 묻기: 로키드 플랫폼 자리에서 중계 서버로 질문을 보내면, 서버가 이 PC에 전하고 고른 모델의 답이 SSE로 돌아온다
   const relayAk = 'smoke_ak_' + 'x'.repeat(30), relayToken = 'smoke_home_' + 'y'.repeat(30);
   const relay = relayServer({ rokidAk: relayAk, homeToken: relayToken });

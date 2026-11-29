@@ -19,6 +19,60 @@ export const MODEL_LIMITS = Object.freeze({
 const NAME = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/;
 
 /**
+ * Tools a model may ask for. The window chooses which of these to offer, but only by name:
+ * the descriptions and argument shapes are fixed here, and the window still checks and confirms
+ * every call before anything happens (console/js/tools.js).
+ */
+export const TOOLS = Object.freeze({
+  set_led: { type: 'function', function: { name: 'set_led', description: 'Turn the status LED strip to a colour for a few seconds.',
+    parameters: { type: 'object', properties: { color: { type: 'string', description: 'red, green, blue, yellow, white, purple, orange, or #rrggbb' }, seconds: { type: 'integer', description: 'How long, 1 to 60 seconds' } }, required: ['color'] } } },
+  read_room: { type: 'function', function: { name: 'read_room', description: 'Read the latest events from the home sensors: movement, rooms and the LED.',
+    parameters: { type: 'object', properties: {} } } },
+});
+export const EMBED_LIMITS = Object.freeze({ inputs: 16, chars: 4000, dims: 8192 });
+const plain = v => !!v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype;
+
+/** A tool call from the model, reduced to a known name and small plain arguments, or null. */
+export function readCall(c, allowed) {
+  const f = c && c.function;
+  if (!f || typeof f.name !== 'string' || !allowed.includes(f.name)) return null;
+  let a = f.arguments;
+  if (typeof a === 'string') { try { a = JSON.parse(a); } catch { return { name: f.name, args: null }; } }
+  if (a == null) a = {};
+  if (!plain(a) || Object.keys(a).length > 4) return { name: f.name, args: null };
+  const args = {};
+  for (const [k, v] of Object.entries(a)) {
+    if (!/^[a-z_]{1,20}$/.test(k)) return { name: f.name, args: null };
+    if (typeof v === 'string' && v.length <= 40) args[k] = v;
+    else if (typeof v === 'number' && Number.isFinite(v)) args[k] = v;
+    else return { name: f.name, args: null };
+  }
+  return { name: f.name, args };
+}
+
+/** Checks a conversation the window sends for chat(). Returns the messages to send, or null. */
+export function checkMessages(list, tools) {
+  if (!Array.isArray(list) || !list.length || list.length > 12) return null;
+  let total = 0; const out = [];
+  for (const m of list) {
+    if (!plain(m) || !['system', 'user', 'assistant', 'tool'].includes(m.role) || typeof m.content !== 'string') return null;
+    if (m.content.length > MODEL_LIMITS.prompt) return null;
+    total += m.content.length;
+    const x = { role: m.role, content: m.content };
+    if (m.role === 'assistant' && m.tool_calls !== undefined) {
+      if (!Array.isArray(m.tool_calls) || m.tool_calls.length > 4) return null;
+      const calls = m.tool_calls.map(c => readCall(c, tools));
+      if (calls.some(c => !c || !c.args)) return null;
+      x.tool_calls = calls.map(c => ({ function: { name: c.name, arguments: c.args } }));
+    }
+    if (m.role === 'tool') { if (!tools.includes(m.tool_name)) return null; x.tool_name = m.tool_name; }
+    out.push(x);
+  }
+  if (total > 20000 || !out.some(m => m.role === 'user')) return null;
+  return out;
+}
+
+/**
  * The model server's base URL, or null when it is not allowed.
  * Allowed: plain http to localhost, a loopback address, or a private (home network) address
  * written as an IP. Other host names are refused so a name cannot later resolve somewhere else.
@@ -60,6 +114,8 @@ export function readAnswer(j, ms) {
     ok: true, text: text.trim(), ms, tokens,
     tokensPerSec: tokens != null && evalNs ? Math.round((tokens / (evalNs / 1e9)) * 10) / 10 : null,
     loadMs: loadNs != null ? Math.round(loadNs / 1e6) : null,
+    // Without streaming, the first token comes after loading the model and reading the question.
+    firstMs: loadNs != null && Number.isFinite(j.prompt_eval_duration) ? Math.round((loadNs + j.prompt_eval_duration) / 1e6) : null,
   };
 }
 
@@ -115,8 +171,51 @@ export class Models {
       if (r.error) return { ok: false, error: r.error, detail: r.detail || '' };
       return readAnswer(r.j, this.now() - t0);
     };
+    return this.#queue(run);
+  }
+
+  #queue(run) {
     const p = this.queue.then(run, run);
     this.queue = p.catch(() => {});
     return p;
+  }
+
+  /**
+   * A conversation that may offer tools (TOOLS, by name). Returns the text and any tool calls,
+   * reduced to known names and small arguments. Nothing is run here: the window decides.
+   */
+  chat({ model, messages, tools = [], maxTokens = 512 } = {}) {
+    if (!validModelName(model)) return Promise.resolve({ ok: false, error: 'BAD_MODEL' });
+    if (!Array.isArray(tools) || tools.length > 4 || tools.some(t => !Object.hasOwn(TOOLS, t)) || new Set(tools).size !== tools.length) return Promise.resolve({ ok: false, error: 'BAD_TOOLS' });
+    const msgs = checkMessages(messages, tools);
+    if (!msgs) return Promise.resolve({ ok: false, error: 'BAD_PROMPT' });
+    const tokens = Math.max(16, Math.min(MODEL_LIMITS.answerTokens, Math.floor(Number(maxTokens) || 512)));
+    return this.#queue(async () => {
+      const t0 = this.now();
+      const body = { model, messages: msgs, stream: false, options: { num_predict: tokens } };
+      if (tools.length) body.tools = tools.map(t => TOOLS[t]);
+      const r = await this.#call('/api/chat', body, MODEL_LIMITS.askTimeoutMs);
+      if (r.error) return { ok: false, error: r.error, detail: r.detail || '' };
+      const raw = r.j.message && Array.isArray(r.j.message.tool_calls) ? r.j.message.tool_calls.slice(0, 4) : [];
+      const a = readAnswer({ ...r.j, message: { content: (r.j.message && typeof r.j.message.content === 'string') ? r.j.message.content : (raw.length ? '' : null) } }, this.now() - t0);
+      if (!a.ok) return a;
+      return { ...a, calls: raw.map(c => readCall(c, tools)).filter(Boolean) };
+    });
+  }
+
+  /** Embeddings for up to 16 short texts, for searching documents by meaning (RAG). */
+  embed({ model, input } = {}) {
+    if (!validModelName(model)) return Promise.resolve({ ok: false, error: 'BAD_MODEL' });
+    if (!Array.isArray(input) || !input.length || input.length > EMBED_LIMITS.inputs || input.some(t => typeof t !== 'string' || !t.trim() || t.length > EMBED_LIMITS.chars)) return Promise.resolve({ ok: false, error: 'BAD_PROMPT' });
+    return this.#queue(async () => {
+      const t0 = this.now();
+      const r = await this.#call('/api/embed', { model, input, truncate: true }, MODEL_LIMITS.askTimeoutMs);
+      if (r.error) return { ok: false, error: r.error, detail: r.detail || '' };
+      const e = r.j.embeddings;
+      if (!Array.isArray(e) || e.length !== input.length) return { ok: false, error: 'BAD_RESPONSE' };
+      const dims = Array.isArray(e[0]) ? e[0].length : 0;
+      if (!dims || dims > EMBED_LIMITS.dims || e.some(v => !Array.isArray(v) || v.length !== dims || v.some(x => typeof x !== 'number' || !Number.isFinite(x)))) return { ok: false, error: 'BAD_RESPONSE' };
+      return { ok: true, vectors: e, dims, ms: this.now() - t0 };
+    });
   }
 }

@@ -214,6 +214,102 @@
           <p class="small">Concepts you pick up: <a href="/en/learn/#t-addressable-led">Addressable LEDs (WS2812B)</a>, <a href="/en/learn/#t-gpio">GPIO pins</a>, <a href="/en/learn/#t-mqtt">MQTT</a>, <a href="/en/learn/#t-topic">Topic</a>, <a href="/en/learn/#t-tool-calling">Tool calling</a></p>
         </div>
       </article>
+      <article class="proj" id="model-sizes" aria-labelledby="model-sizes-t">
+        <header>
+          <p class="num">08</p>
+          <h2 id="model-sizes-t">Compare a small and a larger model</h2>
+          <p class="meta"><span class="state">Easy</span><span class="state">About 30 min</span><span class="state">Not yet checked on hardware</span></p>
+          <p class="sum">Ask a small model of about 4B and a larger one the same questions, and compare the answers, the time to the first word and tokens per second. Then pick the better answer in a blind comparison with names hidden.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/en/learn/</h3><ul class="dots"><li>How parameter count relates to speed and quality</li><li>Reading time to first word and tokens per second</li><li>Choosing without brand bias in a blind comparison</li></ul>
+            <h3>Parts</h3><ul class="dots"><li>A PC with Ollama installed (faster with a GPU)</li></ul>
+            <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li></ul></section>
+          <section><h3>Steps</h3><ol class="steps"><li>In the model atlas, pick a small model that fits your PC (e.g. nemotron-3-nano:4b) and a larger one (e.g. gemma4:e4b, or gpt-oss:20b with enough memory).</li><li>Download both with ollama pull in a terminal, then press Find again in the Models view.</li><li>Ask both models a fact question, a summary and a simple reasoning question, and note the time to first word and tokens per second.</li><li>Turn on 'Compare with names hidden' and ask again, then pick the better answer. Do it at least three times.</li><li>Write one sentence on which model suits this PC.</li></ol></section>
+          <section><h3>It works when</h3><ul class="dots ok"><li>You can compare both models' time to first word and tokens per second in numbers</li><li>You voted blind at least three times</li></ul>
+            <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">Bigger is not always better. On a laptop a small model can be several times faster, and for short questions its answers are often good enough. Choosing the model that fits your use, with numbers and blind comparison, is a skill that outlasts any one model.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Choosing the model that answers on the glasses</li><li>Using a suitable model for each job, such as summaries or sorting</li><li>Testing a new model on your own questions as soon as it appears</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#ask-the-room">Ask about the room from your glasses</a>: Let the chosen model answer questions from the glasses.</li><li><a href="#quantization">Quantization: one model, different precision</a>: Go on to change one model's precision and see how speed and quality move.</li><li>Use 'Does it fit my PC' in the model atlas to pick the models to try.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>Two models on three questions (this project)</li><li>A fixed question set, repeated for every new model</li><li>Letting another model grade the answers (model as judge)</li><li>Picking a model automatically by the kind of job</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-parameter">Parameter</a>, <a href="/en/learn/#t-tokens-per-second">Tokens per second and time to first token</a>, <a href="/en/learn/#t-benchmark">Benchmarks and blind comparison</a>, <a href="/en/learn/#t-moe">Mixture of experts (MoE) and active parameters</a>, <a href="/en/learn/#t-vram">Graphics memory (VRAM)</a></p>
+        </div>
+      </article>
+      <article class="proj" id="quantization" aria-labelledby="quantization-t">
+        <header>
+          <p class="num">09</p>
+          <h2 id="quantization-t">Quantization: one model, different precision</h2>
+          <p class="meta"><span class="state">Medium</span><span class="state">About 40 min</span><span class="state">Not yet checked on hardware</span></p>
+          <p class="sum">Download the same Nemotron 3 Nano 4B in 4, 8 and 16 bits and compare size, speed and answers. Check the model atlas's memory estimate against the real sizes too.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/en/learn/</h3><ul class="dots"><li>What quantization does to size and speed</li><li>Checking the estimate against real file sizes</li></ul>
+            <h3>Parts</h3><ul class="dots"><li>A PC with Ollama installed (faster with a GPU)</li></ul>
+            <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li></ul></section>
+          <section><h3>Steps</h3><ol class="steps"><li>In a terminal, download nemotron-3-nano:4b (4-bit), nemotron-3-nano:4b-q8_0 (8-bit) and nemotron-3-nano:4b-bf16 (16-bit).</li><li>In the Models view list, check each model's size and quantization label (Q4_K_M, Q8_0, BF16).</li><li>In the model atlas, switch precision between 4, 8 and 16 bits and compare the estimate with the real size.</li><li>Ask all three the same question, compare tokens per second and answers, and try it blind too.</li></ol></section>
+          <section><h3>It works when</h3><ul class="dots ok"><li>You can tabulate file size and tokens per second for each precision</li><li>You can describe the difference in answers in one sentence</li></ul>
+            <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">The same model can differ in size by up to four times depending on how precisely its numbers are stored. Knowing quantization lets you judge for yourself whether a model fits your PC, and the same idea carries over to phones and AI on boards (TinyML).</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Choosing a format that fits your graphics memory</li><li>Using different precision for quality-critical and speed-critical work</li><li>Deciding which tag of a new model to download</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#model-sizes">Compare a small and a larger model</a>: Compare a larger model at 4 bits with a smaller one at 16 bits.</li><li>Hold the model atlas formula against real results and see where they differ.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>Three precisions compared (this project)</li><li>Scoring the quality difference on a fixed question set</li><li>Finding where quality collapses at 2 or 3 bits</li><li>Moving on to 8-bit models that run on a board (TinyML)</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-quantization">Quantization</a>, <a href="/en/learn/#t-gguf">GGUF</a>, <a href="/en/learn/#t-vram">Graphics memory (VRAM)</a>, <a href="/en/learn/#t-parameter">Parameter</a>, <a href="/en/learn/#t-tinyml">TinyML (AI on the board)</a></p>
+        </div>
+      </article>
+      <article class="proj" id="ask-the-docs" aria-labelledby="ask-the-docs-t">
+        <header>
+          <p class="num">10</p>
+          <h2 id="ask-the-docs-t">Ask your own documents (RAG)</h2>
+          <p class="meta"><span class="state">Medium</span><span class="state">About 30 min</span><span class="state">Not yet checked on hardware</span></p>
+          <p class="sum">Index text passage by passage with an embedding model, show the chat model only the passages closest to the question, and get answers that cite their sources. Try it right away on Wavrel's projects and glossary, then on your own files such as a board manual.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/en/learn/</h3><ul class="dots"><li>Finding text with a similar meaning through embeddings</li><li>Cutting hallucinations by making answers cite their sources</li></ul>
+            <h3>Parts</h3><ul class="dots"><li>A PC with Ollama installed (faster with a GPU)</li></ul>
+            <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li></ul></section>
+          <section><h3>Steps</h3><ol class="steps"><li>In a terminal, download embeddinggemma and one chat model (e.g. gemma4:e4b) with ollama pull.</li><li>In 'Ask your documents' on the Models view, leave the documents on 'Wavrel projects and glossary' and build the index.</li><li>Ask something the documents cover, such as 'What is quantization?', and check that the [numbers] in the answer match the passages.</li><li>Ask something they do not cover (e.g. tomorrow's weather) and check that it says so.</li><li>Switch to a .txt or .md file, such as a board manual, and try again.</li></ol></section>
+          <section><h3>It works when</h3><ul class="dots ok"><li>Answers cite passage numbers, and those passages really contain the content</li><li>Questions the documents do not cover get an answer that says so</li></ul>
+            <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">A model does not know your documents. Without any fine-tuning, finding and showing it the relevant passages lets it answer from your material, and the cited numbers let you check the answer. Document search, support assistants and personal note assistants mostly work this way.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Asking a board's datasheet or manual</li><li>Searching your notes and meeting minutes</li><li>A helper that answers about Wavrel's records and guides</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#ask-the-room">Ask about the room from your glasses</a>: Add documents to questions from the glasses and you get a manual assistant on the lens.</li><li><a href="#ask-from-anywhere">Ask the home PC from anywhere</a>: Ask the home PC's document assistant from outside.</li><li>Pick the embedding model (EmbeddingGemma) and a chat model size in the model atlas.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>RAG on the Wavrel docs (this project)</li><li>Your own files, comparing results with different passage sizes</li><li>Saving the index so it is not rebuilt</li><li>Advanced search that rewrites the question and searches several times</li><li>Multimodal search that puts pictures and sound in the same space</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-embedding">Embedding</a>, <a href="/en/learn/#t-rag">RAG (retrieval-augmented generation)</a>, <a href="/en/learn/#t-chunking">Chunking</a>, <a href="/en/learn/#t-cosine-similarity">Cosine similarity</a>, <a href="/en/learn/#t-hallucination">Hallucination</a>, <a href="/en/learn/#t-context-window">Context window</a></p>
+        </div>
+      </article>
+      <article class="proj" id="voice-led" aria-labelledby="voice-led-t">
+        <header>
+          <p class="num">11</p>
+          <h2 id="voice-led-t">Turn on the LED in words (tool calling)</h2>
+          <p class="meta"><span class="state">Medium</span><span class="state">About 30 min</span><span class="state">Not yet checked on hardware</span></p>
+          <p class="sum">Tell a model that supports tool calling 'Turn the LED blue for 10 seconds': it calls set_led, and the app checks the values and changes the LED only after you approve. Try read_room, which reads the state of the room, as well.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/en/learn/</h3><ul class="dots"><li>How a model calls tools</li><li>Running calls safely with an allow-list and approval</li></ul>
+            <h3>Parts</h3><ul class="dots"><li>A PC with Ollama installed (faster with a GPU)</li><li>ESP32-S3 dev board (DevKitC-1, N16R8)</li><li>WS2812B LED strip (5 V)</li><li>USB data cable</li></ul>
+            <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li><li><a href="https://install.wled.me/">WLED</a></li></ul></section>
+          <section><h3>Steps</h3><ol class="steps"><li>Connect a WLED board to the hub as in project 7. Without a board, the status LED in the Space view still lights from the same command.</li><li>Download a model that supports tool calling (e.g. gemma4:e4b or nemotron-3-nano:4b) and pick it in 'Control devices in words'.</li><li>Say 'Turn the LED blue for 10 seconds', check the values of the set_led call, then press Run.</li><li>Ask for something outside the limits, such as 'purple for 100 seconds', and check that the app blocks it.</li><li>Ask 'How is the room right now?' so it calls read_room, and check the answer against the records.</li></ol></section>
+          <section><h3>It works when</h3><ul class="dots ok"><li>The LED changes only after you approve</li><li>Values outside the limits are not run, and the reason is shown</li></ul>
+            <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">Every AI assistant or agent that moves devices by voice works through tool calling. Seeing what the model asks for apart from what the app actually runs is the first step to building safe AI products.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Controlling lights by voice or from the glasses</li><li>An assistant that checks the state and moves only the devices needed</li><li>A workshop helper that handles devices only within set limits</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#led-status">Show status on an LED strip</a>: Control the same LED in words instead of with rules.</li><li><a href="#ask-the-room">Ask about the room from your glasses</a>: With tools in questions from the glasses, you can control devices by voice from the lens.</li><li><a href="#door-camera">Watch and ask the front-door camera</a>: Have a model that sees the camera call a tool on a condition, such as 'red light if someone is there'.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>One LED tool (this project)</li><li>More tools: send a notice, switch rules on and off</li><li>Tools in voice questions from the glasses</li><li>An agent that plans several steps itself (keeping the allow-list and approval)</li><li>Double confirmation and a run log for risky actions</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-tool-calling">Tool calling</a>, <a href="/en/learn/#t-agent">Agent</a>, <a href="/en/learn/#t-prompt">Prompt and system prompt</a>, <a href="/en/learn/#t-addressable-led">Addressable LEDs (WS2812B)</a>, <a href="/en/learn/#t-mqtt">MQTT</a></p>
+        </div>
+      </article>
   </div>
   <section class="sec" aria-labelledby="add-title">
     <div class="wrap">

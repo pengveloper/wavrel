@@ -76,7 +76,7 @@
           <h4>Worth noticing</h4><p>A hybrid: some layers are Mamba2 (a state space model) and the rest are Transformer layers. Its cache grows less with long chats than a model made only of attention layers.</p>
           <h4>How to run it</h4><p><code>ollama run nemotron-3-nano:4b</code> <span class="small">2.8 GB download</span></p>
           <p class="small">Related terms: <a href="#t-parameter">Parameter</a>, <a href="#t-distillation">Distillation</a>, <a href="#t-hybrid">Hybrid design (Mamba)</a>, <a href="#t-reasoning-mode">Reasoning mode (thinking)</a>, <a href="#t-tool-calling">Tool calling</a></p>
-          <p class="small">Used in projects: <a href="/en/projects/#ask-the-room">Ask about the room from your glasses</a></p>
+          <p class="small">Used in projects: <a href="/en/projects/#ask-the-room">Ask about the room from your glasses</a>, <a href="/en/projects/#model-sizes">Compare a small and a larger model</a>, <a href="/en/projects/#quantization">Quantization: one model, different precision</a>, <a href="/en/projects/#voice-led">Turn on the LED in words (tool calling)</a></p>
           <p class="small">Sources: <a href="https://huggingface.co/blog/nvidia/nemotron-3-nano-4b">huggingface.co</a>, <a href="https://ollama.com/library/nemotron-3-nano">ollama.com</a> · <a href="https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/">NVIDIA Nemotron Open Model License</a></p>
         </article>
         <article class="mcard" id="m-nemotron-3-nano-30b" data-maker="nvidia" data-total="30" aria-labelledby="m-nemotron-3-nano-30b-t">
@@ -220,7 +220,7 @@
           <h4>Worth noticing</h4><p>The E stands for effective parameters. Its large embedding tables are only looked up, so it computes like 4.5B, but the file and memory hold all 8B including embeddings.</p>
           <h4>How to run it</h4><p><code>ollama run gemma4:e4b</code> <span class="small">9.6 GB download</span></p><p class="small">The default tag (9.6 GB) is bigger than the 4-bit estimate (4.8 GB): it may use a more precise format, so check the size before you pick.</p>
           <p class="small">Related terms: <a href="#t-multimodal">Multimodal</a>, <a href="#t-parameter">Parameter</a>, <a href="#t-embedding">Embedding</a>, <a href="#t-quantization">Quantization</a></p>
-          <p class="small">Used in projects: <a href="/en/projects/#door-camera">Watch and ask the front-door camera</a>, <a href="/en/projects/#ask-the-room">Ask about the room from your glasses</a></p>
+          <p class="small">Used in projects: <a href="/en/projects/#door-camera">Watch and ask the front-door camera</a>, <a href="/en/projects/#ask-the-room">Ask about the room from your glasses</a>, <a href="/en/projects/#voice-led">Turn on the LED in words (tool calling)</a>, <a href="/en/projects/#ask-the-docs">Ask your own documents (RAG)</a>, <a href="/en/projects/#model-sizes">Compare a small and a larger model</a></p>
           <p class="small">Sources: <a href="https://ai.google.dev/gemma/docs/core/model_card_4">ai.google.dev</a>, <a href="https://ollama.com/library/gemma4">ollama.com</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></p>
         </article>
         <article class="mcard" id="m-gemma-4-26b-a4b" data-maker="google" data-total="25.2" data-file="18" aria-labelledby="m-gemma-4-26b-a4b-t">
@@ -268,7 +268,7 @@
           <h4>Worth noticing</h4><p>It works alongside a chat model: the embedding finds the relevant passages and the chat model reads them and answers. A successor, EmbeddingGemma 2 (740M, Apache 2.0), also puts pictures and sound in the same space.</p>
           <h4>How to run it</h4><p><code>ollama run embeddinggemma</code> <span class="small">0.6 GB download</span></p><p class="small">The default tag (0.6 GB) is bigger than the 4-bit estimate (0.2 GB): it may use a more precise format, so check the size before you pick.</p>
           <p class="small">Related terms: <a href="#t-embedding">Embedding</a>, <a href="#t-rag">RAG (retrieval-augmented generation)</a>, <a href="#t-context-window">Context window</a></p>
-          
+          <p class="small">Used in projects: <a href="/en/projects/#ask-the-docs">Ask your own documents (RAG)</a></p>
           <p class="small">Sources: <a href="https://ai.google.dev/gemma/docs/embeddinggemma">ai.google.dev</a>, <a href="https://ollama.com/library/embeddinggemma">ollama.com</a> · Gemma Terms of Use</p>
         </article>
         <article class="mcard" id="m-gpt-oss-20b" data-maker="openai" data-total="21" data-file="14" aria-labelledby="m-gpt-oss-20b-t">
@@ -284,7 +284,7 @@
           <h4>Worth noticing</h4><p>Most models ship in 16-bit and are quantized later; this one was post-trained with its MoE weights already in 4-bit MXFP4, and its evaluations were run that way.</p>
           <h4>How to run it</h4><p><code>ollama run gpt-oss:20b</code> <span class="small">14 GB download</span></p>
           <p class="small">Related terms: <a href="#t-quantization">Quantization</a>, <a href="#t-moe">Mixture of experts (MoE) and active parameters</a>, <a href="#t-reasoning-mode">Reasoning mode (thinking)</a>, <a href="#t-tool-calling">Tool calling</a></p>
-          <p class="small">Used in projects: <a href="/en/projects/#ask-the-room">Ask about the room from your glasses</a></p>
+          <p class="small">Used in projects: <a href="/en/projects/#ask-the-room">Ask about the room from your glasses</a>, <a href="/en/projects/#model-sizes">Compare a small and a larger model</a></p>
           <p class="small">Sources: <a href="https://huggingface.co/openai/gpt-oss-20b">huggingface.co</a>, <a href="https://ollama.com/library/gpt-oss">ollama.com</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></p>
         </article>
         <article class="mcard" id="m-gpt-oss-120b" data-maker="openai" data-total="117" data-file="65" aria-labelledby="m-gpt-oss-120b-t">
@@ -512,7 +512,7 @@
             <p class="small">Example: Q4_K_M, Q8_0 and MXFP4 are all names of quantization formats.</p>
             <p class="small">Easily confused with <a href="#t-distillation">Distillation</a>: Distillation trains a new, smaller model; quantization stores the same model with less precision.</p>
             <p class="small">See also: <a href="#t-gguf">GGUF</a>, <a href="#t-vram">Graphics memory (VRAM)</a>, <a href="#t-parameter">Parameter</a></p>
-            <p class="small">Try it in Wavrel: <a href="#models">the model atlas</a></p>
+            <p class="small">Try it in Wavrel: <a href="/en/projects/#quantization">Quantization: one model, different precision</a></p>
             
           </article>
           <article class="term" id="t-gguf" aria-labelledby="t-gguf-t">
@@ -635,7 +635,7 @@
             
             
             <p class="small">See also: <a href="#t-agent">Agent</a>, <a href="#t-mqtt">MQTT</a></p>
-            <p class="small">Try it in Wavrel: <a href="/en/projects/#led-status">Show status on an LED strip</a></p>
+            <p class="small">Try it in Wavrel: <a href="/en/projects/#voice-led">Turn on the LED in words (tool calling)</a></p>
             
           </article>
           <article class="term" id="t-agent" aria-labelledby="t-agent-t">
@@ -654,7 +654,7 @@
             <p>An embedding model turns a sentence into hundreds of numbers. 'The front door opened' and 'someone came in' land close together even with different words. That makes search by meaning, not by keyword, and RAG possible.</p>
             
             
-            <p class="small">See also: <a href="#t-rag">RAG (retrieval-augmented generation)</a>, <a href="#t-llm">Large language model (LLM)</a></p>
+            <p class="small">See also: <a href="#t-rag">RAG (retrieval-augmented generation)</a>, <a href="#t-cosine-similarity">Cosine similarity</a>, <a href="#t-llm">Large language model (LLM)</a></p>
             <p class="small">Try it in Wavrel: <a href="#m-embeddinggemma">EmbeddingGemma 300M</a></p>
             
           </article>
@@ -664,8 +664,28 @@
             <p>The model does not know your documents, so embeddings find the passages closest to the question and they are added to the prompt. The model answers from them, which cuts made-up answers (hallucinations). Useful for asking questions about a board's datasheet or the Wavrel docs.</p>
             
             <p class="small">Easily confused with <a href="#t-fine-tuning">Fine-tuning and LoRA</a>: Fine-tuning retrains the model itself; RAG leaves the model alone and adds material.</p>
-            <p class="small">See also: <a href="#t-embedding">Embedding</a>, <a href="#t-context-window">Context window</a>, <a href="#t-hallucination">Hallucination</a></p>
-            <p class="small">Try it in Wavrel: <a href="#m-embeddinggemma">EmbeddingGemma 300M</a></p>
+            <p class="small">See also: <a href="#t-embedding">Embedding</a>, <a href="#t-chunking">Chunking</a>, <a href="#t-context-window">Context window</a>, <a href="#t-hallucination">Hallucination</a></p>
+            <p class="small">Try it in Wavrel: <a href="/en/projects/#ask-the-docs">Ask your own documents (RAG)</a></p>
+            
+          </article>
+          <article class="term" id="t-chunking" aria-labelledby="t-chunking-t">
+            <h4 id="t-chunking-t">Chunking <span class="state">Deeper</span></h4>
+            <p class="short">Cutting long text into pieces that suit search and the model.</p>
+            <p>An embedding turns one piece into one list of numbers, so pieces that are too big blur the meaning and pieces that are too small lose their context. Wavrel groups paragraphs into pieces of about 700 characters and cuts long paragraphs with a 120-character overlap. Changing the piece size and watching the answers change is a good way into RAG.</p>
+            
+            
+            <p class="small">See also: <a href="#t-rag">RAG (retrieval-augmented generation)</a>, <a href="#t-embedding">Embedding</a>, <a href="#t-context-window">Context window</a></p>
+            <p class="small">Try it in Wavrel: <a href="/en/projects/#ask-the-docs">Ask your own documents (RAG)</a></p>
+            
+          </article>
+          <article class="term" id="t-cosine-similarity" aria-labelledby="t-cosine-similarity-t">
+            <h4 id="t-cosine-similarity-t">Cosine similarity <span class="state">Deeper</span></h4>
+            <p class="short">How closely two vectors point the same way, used to measure how close two meanings are.</p>
+            <p>Near 1 means similar meanings and near 0 means unrelated. It looks only at direction, not length, so texts of different lengths can be compared. Wavrel's 'Ask your documents' computes it between the question and every passage and picks the top three.</p>
+            <p class="small">Example: 'The front door opened' and 'someone came in' score high; 'the front door opened' and 'quantization' score much lower.</p>
+            
+            <p class="small">See also: <a href="#t-embedding">Embedding</a>, <a href="#t-rag">RAG (retrieval-augmented generation)</a></p>
+            <p class="small">Try it in Wavrel: <a href="/en/projects/#ask-the-docs">Ask your own documents (RAG)</a></p>
             
           </article>
           <article class="term" id="t-hallucination" aria-labelledby="t-hallucination-t">
@@ -685,7 +705,7 @@
             
             
             <p class="small">See also: <a href="#t-tokens-per-second">Tokens per second and time to first token</a>, <a href="#t-hallucination">Hallucination</a></p>
-            <p class="small">Try it in Wavrel: <a href="/demo/?lang=en#models">the Models view in the app</a></p>
+            <p class="small">Try it in Wavrel: <a href="/en/projects/#model-sizes">Compare a small and a larger model</a></p>
             <p class="small">Read more: <a href="https://arena.ai/blog/arena/">Arena: pairwise human comparison</a></p>
           </article>
           <article class="term" id="t-fine-tuning" aria-labelledby="t-fine-tuning-t">

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Four AI projects.** Small model or large one, the same model at 4, 8 and 16 bits, asking your own documents, and setting the LED by asking. Each says why it matters, what it combines with and how far it can grow.
+- **Ask your documents (RAG).** The Models view splits text (Wavrel's own projects and glossary, a .txt or .md file, or pasted text) into passages, indexes them with an embedding model, and answers from the three closest passages with their numbers. The window reaches the model server only through the main process, which checks the size of every request and reply.
+- **Tool calling.** A model can ask to set the LED or read the room. The main process sends only these two fixed tool descriptions, the window checks the name, colour and seconds (1 to 60), and by default asks before the LED changes. A refused request is reported back to the model.
+- **Blind comparison and time to first word.** Answers can be shown as A and B with names and speed hidden until you pick one; picks are counted per model. Each answer shows how long the first word took.
+- **Glossary.** 56 terms, with chunking and cosine similarity added, and RAG, tool calling, quantization and benchmarks linking to the project that tries them.
+
 ## 0.7.0 (2026-11-29)
 
 - **Learn view and wavrel.com/learn.** A model atlas of 18 open models from NVIDIA, Meta, xAI, Google, OpenAI, Alibaba and Mistral: size (total and active parameters), what each can do, license (free, with conditions, or limited commercial use), how to run it, what makes it different, and sources with the date they were checked. Enter your graphics memory, system memory and precision to see whether each model fits, runs split with system memory, or is too big; the estimate shows its formula.

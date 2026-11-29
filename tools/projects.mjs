@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'projects');
 
-export const VIEWS = ['space', 'motion', 'presence', 'camera', 'rules', 'models', 'nodes', 'evidence', 'glass'];
+export const VIEWS = ['space', 'motion', 'presence', 'camera', 'rules', 'models', 'nodes', 'evidence', 'glass', 'learn'];
 export const STATUS = ['OPERATOR_REQUIRED', 'HARDWARE_VERIFIED'];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 

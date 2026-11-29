@@ -1,0 +1,133 @@
+{
+  "id": "ask-the-docs",
+  "order": 10,
+  "level": 2,
+  "minutes": 30,
+  "demo": false,
+  "status": "OPERATOR_REQUIRED",
+  "title": {
+    "ko": "내 문서에 묻기 (RAG)",
+    "en": "Ask your own documents (RAG)"
+  },
+  "summary": {
+    "ko": "임베딩 모델로 글을 조각마다 색인하고, 질문과 가까운 조각만 대화 모델에게 보여 줘 근거 번호가 붙은 답을 받습니다. Wavrel 프로젝트와 용어 사전으로 바로 해 보고, 보드 설명서 같은 내 파일로 넓힙니다.",
+    "en": "Index text passage by passage with an embedding model, show the chat model only the passages closest to the question, and get answers that cite their sources. Try it right away on Wavrel's projects and glossary, then on your own files such as a board manual."
+  },
+  "learn": {
+    "ko": [
+      "임베딩으로 뜻이 가까운 글 찾기",
+      "근거를 붙여 답하게 해 환각 줄이기"
+    ],
+    "en": [
+      "Finding text with a similar meaning through embeddings",
+      "Cutting hallucinations by making answers cite their sources"
+    ]
+  },
+  "about": {
+    "why": {
+      "ko": "모델은 내 문서를 모릅니다. 미세 조정 없이도 관련 조각을 찾아 보여 주기만 하면 내 자료로 답하게 할 수 있고, 근거 번호로 답을 확인할 수 있습니다. 문서 검색, 상담 도우미, 개인 메모 비서가 대부분 이 구조입니다.",
+      "en": "A model does not know your documents. Without any fine-tuning, finding and showing it the relevant passages lets it answer from your material, and the cited numbers let you check the answer. Document search, support assistants and personal note assistants mostly work this way."
+    },
+    "uses": {
+      "ko": [
+        "보드 데이터시트나 설명서에 묻기",
+        "내 메모와 회의록에서 찾기",
+        "Wavrel 기록과 안내를 묻는 도우미"
+      ],
+      "en": [
+        "Asking a board's datasheet or manual",
+        "Searching your notes and meeting minutes",
+        "A helper that answers about Wavrel's records and guides"
+      ]
+    },
+    "combine": [
+      {
+        "with": "ask-the-room",
+        "ko": "안경 질문에도 문서를 붙이면 렌즈에서 설명서를 묻는 비서가 됩니다.",
+        "en": "Add documents to questions from the glasses and you get a manual assistant on the lens."
+      },
+      {
+        "with": "ask-from-anywhere",
+        "ko": "밖에서도 집 PC의 문서 비서에 묻습니다.",
+        "en": "Ask the home PC's document assistant from outside."
+      },
+      {
+        "ko": "모델 도감에서 임베딩 모델(EmbeddingGemma)과 대화 모델의 크기를 고릅니다.",
+        "en": "Pick the embedding model (EmbeddingGemma) and a chat model size in the model atlas."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "Wavrel 문서로 RAG 해 보기 (이 프로젝트)",
+        "내 파일로 바꾸고 조각 크기를 바꿔 결과 비교",
+        "색인을 저장해 다시 만들지 않기",
+        "질문을 고쳐 쓰고 여러 번 찾는 고급 검색",
+        "사진과 소리까지 같은 공간에 넣는 멀티모달 검색"
+      ],
+      "en": [
+        "RAG on the Wavrel docs (this project)",
+        "Your own files, comparing results with different passage sizes",
+        "Saving the index so it is not rebuilt",
+        "Advanced search that rewrites the question and searches several times",
+        "Multimodal search that puts pictures and sound in the same space"
+      ]
+    },
+    "terms": [
+      "embedding",
+      "rag",
+      "chunking",
+      "cosine-similarity",
+      "hallucination",
+      "context-window"
+    ]
+  },
+  "parts": [
+    "ollama"
+  ],
+  "firmware": [
+    {
+      "name": "Ollama",
+      "url": "https://ollama.com/download"
+    }
+  ],
+  "steps": [
+    {
+      "ko": "터미널에서 ollama pull embeddinggemma와 대화 모델 하나(예: gemma4:e4b)를 받습니다.",
+      "en": "In a terminal, download embeddinggemma and one chat model (e.g. gemma4:e4b) with ollama pull.",
+      "view": "models"
+    },
+    {
+      "ko": "모델 화면의 '내 문서에 묻기'에서 자료를 'Wavrel 프로젝트와 용어'로 두고 색인을 만듭니다.",
+      "en": "In 'Ask your documents' on the Models view, leave the documents on 'Wavrel projects and glossary' and build the index.",
+      "view": "models"
+    },
+    {
+      "ko": "'양자화가 뭐야?'처럼 자료에 있는 질문을 하고, 답의 [번호]가 근거 조각과 맞는지 봅니다.",
+      "en": "Ask something the documents cover, such as 'What is quantization?', and check that the [numbers] in the answer match the passages.",
+      "view": "models"
+    },
+    {
+      "ko": "자료에 없는 질문(예: 내일 날씨)을 해서 자료에 없다고 답하는지 봅니다.",
+      "en": "Ask something they do not cover (e.g. tomorrow's weather) and check that it says so.",
+      "view": "models"
+    },
+    {
+      "ko": "보드 설명서 같은 .txt나 .md 파일로 바꿔 다시 해 봅니다.",
+      "en": "Switch to a .txt or .md file, such as a board manual, and try again.",
+      "view": "models"
+    }
+  ],
+  "setup": {
+    "open": "models"
+  },
+  "success": {
+    "ko": [
+      "답에 근거 조각 번호가 붙고, 그 조각에 실제로 그 내용이 있다",
+      "자료에 없는 질문에는 없다고 답한다"
+    ],
+    "en": [
+      "Answers cite passage numbers, and those passages really contain the content",
+      "Questions the documents do not cover get an answer that says so"
+    ]
+  }
+}

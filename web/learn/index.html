@@ -76,7 +76,7 @@
           <h4>눈여겨볼 점</h4><p>일부 층이 Mamba2(상태 공간 모델)이고 나머지가 트랜스포머인 하이브리드 구조입니다. 모든 층이 어텐션인 모델보다 대화가 길어져도 캐시가 덜 늘어나는 쪽입니다.</p>
           <h4>돌리는 법</h4><p><code>ollama run nemotron-3-nano:4b</code> <span class="small">받는 크기 2.8GB</span></p>
           <p class="small">관련 용어: <a href="#t-parameter">파라미터</a>, <a href="#t-distillation">증류</a>, <a href="#t-hybrid">하이브리드 구조(Mamba)</a>, <a href="#t-reasoning-mode">추론 모드(생각하기)</a>, <a href="#t-tool-calling">도구 호출</a></p>
-          <p class="small">쓰는 프로젝트: <a href="/projects/#ask-the-room">안경으로 방 상태 묻기</a></p>
+          <p class="small">쓰는 프로젝트: <a href="/projects/#ask-the-room">안경으로 방 상태 묻기</a>, <a href="/projects/#model-sizes">작은 모델과 큰 모델 비교하기</a>, <a href="/projects/#quantization">양자화 비교: 같은 모델, 다른 정밀도</a>, <a href="/projects/#voice-led">말로 LED 켜기 (도구 호출)</a></p>
           <p class="small">출처: <a href="https://huggingface.co/blog/nvidia/nemotron-3-nano-4b">huggingface.co</a>, <a href="https://ollama.com/library/nemotron-3-nano">ollama.com</a> · <a href="https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-nemotron-open-model-license/">NVIDIA Nemotron Open Model License</a></p>
         </article>
         <article class="mcard" id="m-nemotron-3-nano-30b" data-maker="nvidia" data-total="30" aria-labelledby="m-nemotron-3-nano-30b-t">
@@ -220,7 +220,7 @@
           <h4>눈여겨볼 점</h4><p>'E'는 실효(effective) 파라미터라는 뜻입니다. 큰 임베딩 표는 찾아보기만 하므로 계산은 4.5B급이지만, 파일과 메모리에는 임베딩까지 8B가 올라갑니다.</p>
           <h4>돌리는 법</h4><p><code>ollama run gemma4:e4b</code> <span class="small">받는 크기 9.6GB</span></p><p class="small">기본 태그 파일(9.6GB)이 4비트 어림값(4.8GB)보다 큽니다. 기본 태그가 더 정밀한 형식일 수 있으니 크기를 보고 고르세요.</p>
           <p class="small">관련 용어: <a href="#t-multimodal">멀티모달</a>, <a href="#t-parameter">파라미터</a>, <a href="#t-embedding">임베딩</a>, <a href="#t-quantization">양자화</a></p>
-          <p class="small">쓰는 프로젝트: <a href="/projects/#door-camera">현관 카메라 보고 묻기</a>, <a href="/projects/#ask-the-room">안경으로 방 상태 묻기</a></p>
+          <p class="small">쓰는 프로젝트: <a href="/projects/#door-camera">현관 카메라 보고 묻기</a>, <a href="/projects/#ask-the-room">안경으로 방 상태 묻기</a>, <a href="/projects/#voice-led">말로 LED 켜기 (도구 호출)</a>, <a href="/projects/#ask-the-docs">내 문서에 묻기 (RAG)</a>, <a href="/projects/#model-sizes">작은 모델과 큰 모델 비교하기</a></p>
           <p class="small">출처: <a href="https://ai.google.dev/gemma/docs/core/model_card_4">ai.google.dev</a>, <a href="https://ollama.com/library/gemma4">ollama.com</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></p>
         </article>
         <article class="mcard" id="m-gemma-4-26b-a4b" data-maker="google" data-total="25.2" data-file="18" aria-labelledby="m-gemma-4-26b-a4b-t">
@@ -268,7 +268,7 @@
           <h4>눈여겨볼 점</h4><p>대화 모델과 짝을 이뤄 씁니다. 임베딩이 관련 문단을 찾고, 대화 모델이 그 문단을 읽고 답합니다. 사진·소리까지 같은 공간에 넣는 후속판 EmbeddingGemma 2(740M, Apache 2.0)도 있습니다.</p>
           <h4>돌리는 법</h4><p><code>ollama run embeddinggemma</code> <span class="small">받는 크기 0.6GB</span></p><p class="small">기본 태그 파일(0.6GB)이 4비트 어림값(0.2GB)보다 큽니다. 기본 태그가 더 정밀한 형식일 수 있으니 크기를 보고 고르세요.</p>
           <p class="small">관련 용어: <a href="#t-embedding">임베딩</a>, <a href="#t-rag">RAG(검색 증강 생성)</a>, <a href="#t-context-window">컨텍스트 창</a></p>
-          
+          <p class="small">쓰는 프로젝트: <a href="/projects/#ask-the-docs">내 문서에 묻기 (RAG)</a></p>
           <p class="small">출처: <a href="https://ai.google.dev/gemma/docs/embeddinggemma">ai.google.dev</a>, <a href="https://ollama.com/library/embeddinggemma">ollama.com</a> · Gemma Terms of Use</p>
         </article>
         <article class="mcard" id="m-gpt-oss-20b" data-maker="openai" data-total="21" data-file="14" aria-labelledby="m-gpt-oss-20b-t">
@@ -284,7 +284,7 @@
           <h4>눈여겨볼 점</h4><p>보통 모델은 16비트로 나오고 나중에 양자화하지만, 이 모델은 MoE 가중치를 4비트(MXFP4)로 둔 채 후학습을 마쳤고 성능 평가도 그 상태로 했습니다.</p>
           <h4>돌리는 법</h4><p><code>ollama run gpt-oss:20b</code> <span class="small">받는 크기 14GB</span></p>
           <p class="small">관련 용어: <a href="#t-quantization">양자화</a>, <a href="#t-moe">전문가 혼합(MoE)과 활성 파라미터</a>, <a href="#t-reasoning-mode">추론 모드(생각하기)</a>, <a href="#t-tool-calling">도구 호출</a></p>
-          <p class="small">쓰는 프로젝트: <a href="/projects/#ask-the-room">안경으로 방 상태 묻기</a></p>
+          <p class="small">쓰는 프로젝트: <a href="/projects/#ask-the-room">안경으로 방 상태 묻기</a>, <a href="/projects/#model-sizes">작은 모델과 큰 모델 비교하기</a></p>
           <p class="small">출처: <a href="https://huggingface.co/openai/gpt-oss-20b">huggingface.co</a>, <a href="https://ollama.com/library/gpt-oss">ollama.com</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a></p>
         </article>
         <article class="mcard" id="m-gpt-oss-120b" data-maker="openai" data-total="117" data-file="65" aria-labelledby="m-gpt-oss-120b-t">
@@ -512,7 +512,7 @@
             <p class="small">예: Q4_K_M, Q8_0, MXFP4는 모두 양자화 방식의 이름입니다.</p>
             <p class="small">헷갈리는 짝 <a href="#t-distillation">증류</a>: 증류는 작은 모델을 새로 가르치는 것이고, 양자화는 같은 모델을 덜 정밀하게 저장하는 것입니다.</p>
             <p class="small">함께 보기: <a href="#t-gguf">GGUF</a>, <a href="#t-vram">그래픽 메모리(VRAM)</a>, <a href="#t-parameter">파라미터</a></p>
-            <p class="small">Wavrel에서 해 보기: <a href="#models">모델 도감</a></p>
+            <p class="small">Wavrel에서 해 보기: <a href="/projects/#quantization">양자화 비교: 같은 모델, 다른 정밀도</a></p>
             
           </article>
           <article class="term" id="t-gguf" aria-labelledby="t-gguf-t">
@@ -635,7 +635,7 @@
             
             
             <p class="small">함께 보기: <a href="#t-agent">에이전트</a>, <a href="#t-mqtt">MQTT</a></p>
-            <p class="small">Wavrel에서 해 보기: <a href="/projects/#led-status">LED로 상태 보기</a></p>
+            <p class="small">Wavrel에서 해 보기: <a href="/projects/#voice-led">말로 LED 켜기 (도구 호출)</a></p>
             
           </article>
           <article class="term" id="t-agent" aria-labelledby="t-agent-t">
@@ -654,7 +654,7 @@
             <p>임베딩 모델은 문장을 수백 개의 숫자로 바꿉니다. '현관 문이 열렸다'와 '누가 들어왔다'는 단어가 달라도 숫자가 가깝게 나옵니다. 그래서 낱말이 아니라 뜻으로 찾는 검색과 RAG에 씁니다.</p>
             
             
-            <p class="small">함께 보기: <a href="#t-rag">RAG(검색 증강 생성)</a>, <a href="#t-llm">대형 언어 모델(LLM)</a></p>
+            <p class="small">함께 보기: <a href="#t-rag">RAG(검색 증강 생성)</a>, <a href="#t-cosine-similarity">코사인 유사도</a>, <a href="#t-llm">대형 언어 모델(LLM)</a></p>
             <p class="small">Wavrel에서 해 보기: <a href="#m-embeddinggemma">EmbeddingGemma 300M</a></p>
             
           </article>
@@ -664,8 +664,28 @@
             <p>모델은 내 문서를 모르니, 임베딩으로 질문과 가까운 문단을 찾아 프롬프트에 붙여 줍니다. 모델은 그 문단을 읽고 답하므로 지어낸 답(환각)이 줄어듭니다. 보드 데이터시트나 Wavrel 문서에 질문하는 데 쓸 수 있습니다.</p>
             
             <p class="small">헷갈리는 짝 <a href="#t-fine-tuning">미세 조정과 LoRA</a>: 미세 조정은 모델 자체를 다시 가르치고, RAG는 모델은 그대로 두고 자료만 붙입니다.</p>
-            <p class="small">함께 보기: <a href="#t-embedding">임베딩</a>, <a href="#t-context-window">컨텍스트 창</a>, <a href="#t-hallucination">환각</a></p>
-            <p class="small">Wavrel에서 해 보기: <a href="#m-embeddinggemma">EmbeddingGemma 300M</a></p>
+            <p class="small">함께 보기: <a href="#t-embedding">임베딩</a>, <a href="#t-chunking">조각 나누기(청킹)</a>, <a href="#t-context-window">컨텍스트 창</a>, <a href="#t-hallucination">환각</a></p>
+            <p class="small">Wavrel에서 해 보기: <a href="/projects/#ask-the-docs">내 문서에 묻기 (RAG)</a></p>
+            
+          </article>
+          <article class="term" id="t-chunking" aria-labelledby="t-chunking-t">
+            <h4 id="t-chunking-t">조각 나누기(청킹) <span lang="en">Chunking</span> <span class="state">심화</span></h4>
+            <p class="short">긴 글을 검색과 모델에 맞는 크기의 조각으로 자르는 것입니다.</p>
+            <p>임베딩은 조각 하나를 숫자 목록 하나로 바꾸므로, 조각이 너무 크면 뜻이 흐려지고 너무 작으면 앞뒤 맥락이 끊깁니다. Wavrel은 문단을 묶어 700자 안팎으로 나누고, 긴 문단은 120자씩 겹쳐 자릅니다. 조각 크기를 바꿔 보며 답이 어떻게 달라지는지 보는 것이 RAG 공부의 좋은 시작입니다.</p>
+            
+            
+            <p class="small">함께 보기: <a href="#t-rag">RAG(검색 증강 생성)</a>, <a href="#t-embedding">임베딩</a>, <a href="#t-context-window">컨텍스트 창</a></p>
+            <p class="small">Wavrel에서 해 보기: <a href="/projects/#ask-the-docs">내 문서에 묻기 (RAG)</a></p>
+            
+          </article>
+          <article class="term" id="t-cosine-similarity" aria-labelledby="t-cosine-similarity-t">
+            <h4 id="t-cosine-similarity-t">코사인 유사도 <span lang="en">Cosine similarity</span> <span class="state">심화</span></h4>
+            <p class="short">두 벡터가 같은 방향을 가리키는 정도로 뜻이 얼마나 가까운지 재는 값입니다.</p>
+            <p>1에 가까우면 뜻이 비슷하고 0에 가까우면 관계가 없습니다. 길이가 아니라 방향만 보므로 글 길이가 달라도 비교할 수 있습니다. Wavrel의 '내 문서에 묻기'는 질문과 각 조각의 코사인 유사도를 계산해 가장 높은 세 조각을 고릅니다.</p>
+            <p class="small">예: '현관 문이 열렸다'와 '누가 들어왔다'는 높게, '현관 문이 열렸다'와 '양자화'는 훨씬 낮게 나옵니다.</p>
+            
+            <p class="small">함께 보기: <a href="#t-embedding">임베딩</a>, <a href="#t-rag">RAG(검색 증강 생성)</a></p>
+            <p class="small">Wavrel에서 해 보기: <a href="/projects/#ask-the-docs">내 문서에 묻기 (RAG)</a></p>
             
           </article>
           <article class="term" id="t-hallucination" aria-labelledby="t-hallucination-t">
@@ -685,7 +705,7 @@
             
             
             <p class="small">함께 보기: <a href="#t-tokens-per-second">초당 토큰과 첫 토큰 시간</a>, <a href="#t-hallucination">환각</a></p>
-            <p class="small">Wavrel에서 해 보기: <a href="/demo/?lang=ko#models">앱의 모델 화면</a></p>
+            <p class="small">Wavrel에서 해 보기: <a href="/projects/#model-sizes">작은 모델과 큰 모델 비교하기</a></p>
             <p class="small">더 읽기: <a href="https://arena.ai/blog/arena/">Arena: pairwise human comparison</a></p>
           </article>
           <article class="term" id="t-fine-tuning" aria-labelledby="t-fine-tuning-t">

@@ -232,9 +232,11 @@
             <form class="pb" id="md-form">
               <label for="md-prompt">질문<textarea id="md-prompt" rows="4" maxlength="8000"></textarea></label>
               <div class="row"><button class="btn" type="button" id="md-sensors">센서 기록으로 질문 만들기</button><label for="md-len">답 길이<select id="md-len"><option value="128">짧게</option><option value="512">보통</option><option value="1024">길게</option></select></label><button class="btn primary" type="submit" id="md-run">고른 모델에 묻기</button></div>
+              <label class="inl" for="md-blind"><input type="checkbox" id="md-blind">이름 가리고 비교하기 (블라인드)</label>
             </form>
           </div>
           <div class="md-out" id="md-out" aria-live="polite"></div>
+          <p class="kv" id="md-votes"></p>
           <div class="panel" id="lk-panel">
             <div class="ph"><h2>카메라에게 묻기</h2><span class="chip" id="lk-state">카메라 없음</span></div>
             <form class="pb" id="lk-form" autocomplete="off">
@@ -246,6 +248,36 @@
               <p class="muted" id="lk-note"></p>
             </form>
             <div class="lk-out" id="lk-out" aria-live="polite" hidden><img id="lk-img" alt=""><div><p class="md-text" id="lk-text"></p><p class="kv" id="lk-meta"></p></div></div>
+          </div>
+          <div class="panel" id="dq-panel">
+            <div class="ph"><h2>내 문서에 묻기 (RAG)</h2></div>
+            <div class="pb">
+              <p class="muted">글을 조각으로 나눠 임베딩 모델로 색인하고, 질문과 가까운 조각 세 개만 대화 모델에게 보여 줍니다. 답에는 근거 조각 번호가 붙고, 자료에 없으면 없다고 답하게 합니다.</p>
+              <div class="dq-grid">
+                <label for="dq-src">자료<select id="dq-src"><option value="wavrel">Wavrel 프로젝트와 용어</option><option value="file">파일(.txt, .md)</option><option value="paste">붙여 넣기</option></select></label>
+                <label for="dq-embed">임베딩 모델<select id="dq-embed"></select></label>
+                <label for="dq-model">답할 모델<select id="dq-model"></select></label>
+              </div>
+              <div id="dq-file-row" hidden><label for="dq-file">파일<input type="file" id="dq-file" accept=".txt,.md,text/plain,text/markdown"></label></div>
+              <div id="dq-paste" hidden><label for="dq-text">글<textarea id="dq-text" rows="5" maxlength="300000"></textarea></label></div>
+              <div class="row"><button class="btn" type="button" id="dq-build">색인 만들기</button></div>
+              <p class="muted" id="dq-note" aria-live="polite"></p>
+              <form id="dq-form" autocomplete="off"><label for="dq-q">질문<input id="dq-q" maxlength="500" spellcheck="false"></label>
+                <div class="row"><button class="btn primary" type="submit" id="dq-go">자료로 답하기</button></div></form>
+              <div class="dq-out" id="dq-out" aria-live="polite" hidden><p class="md-text" id="dq-answer"></p><h3>근거로 쓴 조각</h3><ol class="dq-hits" id="dq-hits"></ol></div>
+            </div>
+          </div>
+          <div class="panel" id="tl-panel">
+            <div class="ph"><h2>말로 기기 다루기 (도구 호출)</h2></div>
+            <form class="pb" id="tl-form" autocomplete="off">
+              <p class="muted">모델에게 LED 켜기(set_led)와 방 상태 읽기(read_room) 두 도구를 알려 줍니다. 모델은 직접 아무것도 못 하고, 앱이 이름과 값을 확인한 뒤에만 실행합니다.</p>
+              <label for="tl-model">도구를 쓰는 모델<select id="tl-model"></select></label>
+              <label for="tl-q">시킬 일<input id="tl-q" maxlength="300" spellcheck="false" placeholder="예: LED를 파랗게 10초 켜 줘"></label>
+              <label class="inl" for="tl-confirm"><input type="checkbox" id="tl-confirm" checked>LED를 바꾸기 전에 묻기</label>
+              <div class="row"><button class="btn primary" type="submit" id="tl-go">시키기</button></div>
+              <p class="muted" id="tl-note"></p>
+              <ol class="tl-log" id="tl-log" aria-live="polite"></ol>
+            </form>
           </div>
         </div>
         <div class="stack w360">
@@ -389,6 +421,8 @@
 <script src="js/learn.js"></script>
 <script src="js/models.js"></script>
 <script src="js/look.js"></script>
+<script src="js/docs.js"></script>
+<script src="js/tools.js"></script>
 <script src="js/remote.js"></script>
 <script src="js/app.js"></script>
 <script src="js/desktop.js"></script>

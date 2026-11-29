@@ -131,6 +131,8 @@ function wireIpc() {
     const r = await models.ask({ model: a.model, prompt: a.prompt, system: a.system, maxTokens: a.maxTokens, images: [shot.b64] });
     return { ...r, image: 'data:image/jpeg;base64,' + shot.b64, imageBytes: shot.bytes };
   });
+  handle('models:chat', arg => models.chat(arg && typeof arg === 'object' ? { model: arg.model, messages: arg.messages, tools: arg.tools, maxTokens: arg.maxTokens } : {}));
+  handle('models:embed', arg => models.embed(arg && typeof arg === 'object' ? { model: arg.model, input: arg.input } : {}));
   handle('models:url', raw => { if (!models.setUrl(raw)) return { ok: false, url: models.url }; store.setModelUrl(models.url); return { ok: true, url: models.url }; });
   handle('link:status', () => linkStatus());
   handle('link:set', arg => {

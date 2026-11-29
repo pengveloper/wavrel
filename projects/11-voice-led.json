@@ -1,0 +1,140 @@
+{
+  "id": "voice-led",
+  "order": 11,
+  "level": 2,
+  "minutes": 30,
+  "demo": false,
+  "status": "OPERATOR_REQUIRED",
+  "title": {
+    "ko": "말로 LED 켜기 (도구 호출)",
+    "en": "Turn on the LED in words (tool calling)"
+  },
+  "summary": {
+    "ko": "도구 호출을 지원하는 모델에게 'LED를 파랗게 10초 켜 줘'라고 시키면, 모델이 set_led를 부르고 앱이 값을 확인해 사람이 승인한 뒤에만 LED를 바꿉니다. 방 상태를 읽는 read_room도 함께 써 봅니다.",
+    "en": "Tell a model that supports tool calling 'Turn the LED blue for 10 seconds': it calls set_led, and the app checks the values and changes the LED only after you approve. Try read_room, which reads the state of the room, as well."
+  },
+  "learn": {
+    "ko": [
+      "모델이 도구를 부르는 흐름",
+      "허용 목록과 승인으로 안전하게 실행하기"
+    ],
+    "en": [
+      "How a model calls tools",
+      "Running calls safely with an allow-list and approval"
+    ]
+  },
+  "about": {
+    "why": {
+      "ko": "말로 기기를 움직이는 AI 비서와 에이전트는 모두 도구 호출로 동작합니다. 모델이 무엇을 '요청'하고 앱이 무엇을 '실행'하는지 나눠 보는 것이 안전한 AI 제품을 만드는 첫걸음입니다.",
+      "en": "Every AI assistant or agent that moves devices by voice works through tool calling. Seeing what the model asks for apart from what the app actually runs is the first step to building safe AI products."
+    },
+    "uses": {
+      "ko": [
+        "말이나 안경으로 조명 다루기",
+        "상태를 묻고 필요한 기기만 움직이는 비서",
+        "정해진 범위 안에서만 기기를 다루는 작업장 도우미"
+      ],
+      "en": [
+        "Controlling lights by voice or from the glasses",
+        "An assistant that checks the state and moves only the devices needed",
+        "A workshop helper that handles devices only within set limits"
+      ]
+    },
+    "combine": [
+      {
+        "with": "led-status",
+        "ko": "규칙 대신 말로 같은 LED를 다룹니다.",
+        "en": "Control the same LED in words instead of with rules."
+      },
+      {
+        "with": "ask-the-room",
+        "ko": "안경 질문에서도 도구를 쓰면 렌즈에서 말로 기기를 다룰 수 있습니다.",
+        "en": "With tools in questions from the glasses, you can control devices by voice from the lens."
+      },
+      {
+        "with": "door-camera",
+        "ko": "사진을 본 모델이 '사람이 보이면 빨간불'처럼 조건에 따라 도구를 부르게 합니다.",
+        "en": "Have a model that sees the camera call a tool on a condition, such as 'red light if someone is there'."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "LED 도구 하나 (이 프로젝트)",
+        "도구 늘리기: 알림 보내기, 규칙 켜고 끄기",
+        "안경 음성 질문에서 도구 쓰기",
+        "여러 단계를 스스로 계획하는 에이전트 (허용 목록과 승인은 그대로)",
+        "위험한 동작은 두 번 확인하고 실행 기록 남기기"
+      ],
+      "en": [
+        "One LED tool (this project)",
+        "More tools: send a notice, switch rules on and off",
+        "Tools in voice questions from the glasses",
+        "An agent that plans several steps itself (keeping the allow-list and approval)",
+        "Double confirmation and a run log for risky actions"
+      ]
+    },
+    "terms": [
+      "tool-calling",
+      "agent",
+      "prompt",
+      "addressable-led",
+      "mqtt"
+    ]
+  },
+  "parts": [
+    "ollama",
+    "esp32-s3",
+    "ws2812b",
+    "usb"
+  ],
+  "firmware": [
+    {
+      "name": "Ollama",
+      "url": "https://ollama.com/download"
+    },
+    {
+      "name": "WLED",
+      "url": "https://install.wled.me/"
+    }
+  ],
+  "steps": [
+    {
+      "ko": "7번 프로젝트처럼 WLED 보드를 허브에 연결합니다. 보드가 없어도 공간 화면의 상태 LED가 같은 명령으로 켜집니다.",
+      "en": "Connect a WLED board to the hub as in project 7. Without a board, the status LED in the Space view still lights from the same command.",
+      "view": "nodes"
+    },
+    {
+      "ko": "도구 호출을 지원하는 모델(예: gemma4:e4b, nemotron-3-nano:4b)을 받고 '말로 기기 다루기'에서 고릅니다.",
+      "en": "Download a model that supports tool calling (e.g. gemma4:e4b or nemotron-3-nano:4b) and pick it in 'Control devices in words'.",
+      "view": "models"
+    },
+    {
+      "ko": "'LED를 파랗게 10초 켜 줘'라고 시키고, 모델이 요청한 set_led의 값을 확인한 뒤 실행을 누릅니다.",
+      "en": "Say 'Turn the LED blue for 10 seconds', check the values of the set_led call, then press Run.",
+      "view": "models"
+    },
+    {
+      "ko": "'보라색으로 100초'처럼 허용 범위를 벗어난 값을 시켜 앱이 막는지 봅니다.",
+      "en": "Ask for something outside the limits, such as 'purple for 100 seconds', and check that the app blocks it.",
+      "view": "models"
+    },
+    {
+      "ko": "'지금 방 상태 어때?'로 read_room을 부르게 하고 답이 기록과 맞는지 봅니다.",
+      "en": "Ask 'How is the room right now?' so it calls read_room, and check the answer against the records.",
+      "view": "models"
+    }
+  ],
+  "setup": {
+    "open": "models"
+  },
+  "success": {
+    "ko": [
+      "승인한 뒤에만 LED가 바뀐다",
+      "허용 범위를 벗어난 값은 실행되지 않고 이유가 보인다"
+    ],
+    "en": [
+      "The LED changes only after you approve",
+      "Values outside the limits are not run, and the reason is shown"
+    ]
+  }
+}

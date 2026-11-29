@@ -1,0 +1,120 @@
+{
+  "id": "quantization",
+  "order": 9,
+  "level": 2,
+  "minutes": 40,
+  "demo": false,
+  "status": "OPERATOR_REQUIRED",
+  "title": {
+    "ko": "양자화 비교: 같은 모델, 다른 정밀도",
+    "en": "Quantization: one model, different precision"
+  },
+  "summary": {
+    "ko": "같은 Nemotron 3 Nano 4B를 4비트, 8비트, 16비트로 받아 크기, 속도, 답을 비교합니다. 모델 도감의 메모리 어림값과 실제 크기도 맞춰 봅니다.",
+    "en": "Download the same Nemotron 3 Nano 4B in 4, 8 and 16 bits and compare size, speed and answers. Check the model atlas's memory estimate against the real sizes too."
+  },
+  "learn": {
+    "ko": [
+      "양자화가 크기와 속도에 주는 영향",
+      "어림값과 실제 파일 크기 맞춰 보기"
+    ],
+    "en": [
+      "What quantization does to size and speed",
+      "Checking the estimate against real file sizes"
+    ]
+  },
+  "about": {
+    "why": {
+      "ko": "같은 모델도 숫자를 얼마나 정밀하게 저장하느냐에 따라 크기가 네 배까지 달라집니다. 양자화를 알면 이 모델이 내 PC에 들어가는지 스스로 판단할 수 있고, 휴대폰이나 보드 위 AI(TinyML)로 갈 때도 같은 원리를 씁니다.",
+      "en": "The same model can differ in size by up to four times depending on how precisely its numbers are stored. Knowing quantization lets you judge for yourself whether a model fits your PC, and the same idea carries over to phones and AI on boards (TinyML)."
+    },
+    "uses": {
+      "ko": [
+        "그래픽 메모리에 맞는 형식 고르기",
+        "품질이 중요한 일과 속도가 중요한 일에 다른 정밀도 쓰기",
+        "새 모델에서 어떤 태그를 받을지 정하기"
+      ],
+      "en": [
+        "Choosing a format that fits your graphics memory",
+        "Using different precision for quality-critical and speed-critical work",
+        "Deciding which tag of a new model to download"
+      ]
+    },
+    "combine": [
+      {
+        "with": "model-sizes",
+        "ko": "큰 모델의 4비트판과 작은 모델의 16비트판 중 무엇이 나은지 비교합니다.",
+        "en": "Compare a larger model at 4 bits with a smaller one at 16 bits."
+      },
+      {
+        "ko": "모델 도감의 계산식을 실제 결과와 맞춰 보고 어디서 차이가 나는지 봅니다.",
+        "en": "Hold the model atlas formula against real results and see where they differ."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "세 정밀도 비교 (이 프로젝트)",
+        "같은 질문 묶음으로 품질 차이를 점수로 매기기",
+        "2~3비트처럼 더 작은 형식에서 품질이 무너지는 지점 찾기",
+        "보드 위에서 도는 8비트 모델(TinyML)로 이어 가기"
+      ],
+      "en": [
+        "Three precisions compared (this project)",
+        "Scoring the quality difference on a fixed question set",
+        "Finding where quality collapses at 2 or 3 bits",
+        "Moving on to 8-bit models that run on a board (TinyML)"
+      ]
+    },
+    "terms": [
+      "quantization",
+      "gguf",
+      "vram",
+      "parameter",
+      "tinyml"
+    ]
+  },
+  "parts": [
+    "ollama"
+  ],
+  "firmware": [
+    {
+      "name": "Ollama",
+      "url": "https://ollama.com/download"
+    }
+  ],
+  "steps": [
+    {
+      "ko": "터미널에서 nemotron-3-nano:4b(4비트), nemotron-3-nano:4b-q8_0(8비트), nemotron-3-nano:4b-bf16(16비트)을 받습니다.",
+      "en": "In a terminal, download nemotron-3-nano:4b (4-bit), nemotron-3-nano:4b-q8_0 (8-bit) and nemotron-3-nano:4b-bf16 (16-bit).",
+      "view": "models"
+    },
+    {
+      "ko": "모델 화면 목록에서 세 모델의 크기와 양자화 표시(Q4_K_M, Q8_0, BF16)를 확인합니다.",
+      "en": "In the Models view list, check each model's size and quantization label (Q4_K_M, Q8_0, BF16).",
+      "view": "models"
+    },
+    {
+      "ko": "모델 도감에서 정밀도를 4·8·16비트로 바꿔 어림값과 실제 크기를 비교합니다.",
+      "en": "In the model atlas, switch precision between 4, 8 and 16 bits and compare the estimate with the real size.",
+      "view": "learn"
+    },
+    {
+      "ko": "같은 질문을 세 모델에 던져 초당 토큰과 답을 비교하고, 블라인드로도 해 봅니다.",
+      "en": "Ask all three the same question, compare tokens per second and answers, and try it blind too.",
+      "view": "models"
+    }
+  ],
+  "setup": {
+    "open": "models"
+  },
+  "success": {
+    "ko": [
+      "정밀도마다 파일 크기와 초당 토큰을 표로 적을 수 있다",
+      "답의 차이를 한 문장으로 설명할 수 있다"
+    ],
+    "en": [
+      "You can tabulate file size and tokens per second for each precision",
+      "You can describe the difference in answers in one sentence"
+    ]
+  }
+}
