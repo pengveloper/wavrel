@@ -1,7 +1,7 @@
 {
   "name": "wavrel",
   "productName": "Wavrel",
-  "version": "0.6.2",
+  "version": "0.7.0",
   "description": "Desktop console and MQTT hub for trying ESP32 sensing firmware side by side",
   "author": "pengveloper",
   "license": "MIT",

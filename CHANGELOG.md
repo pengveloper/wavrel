@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 (2026-11-29)
 
 - **Learn view and wavrel.com/learn.** A model atlas of 18 open models from NVIDIA, Meta, xAI, Google, OpenAI, Alibaba and Mistral: size (total and active parameters), what each can do, license (free, with conditions, or limited commercial use), how to run it, what makes it different, and sources with the date they were checked. Enter your graphics memory, system memory and precision to see whether each model fits, runs split with system memory, or is too big; the estimate shows its formula.
 - **Glossary.** 54 terms about models, running them, using them, boards and sensors, and the hub, each with a short and a longer explanation, an example, the term it is easily confused with, and a link to try it in Wavrel.
