@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { Models, serverUrl, validModelName, describeModel, readAnswer } from '../desktop/main/models.mjs';
+import { Models, serverUrl, validModelName, describeModel, readAnswer, readCall, checkMessages, TOOLS } from '../desktop/main/models.mjs';
 
 /** Ollama의 /api/tags, /api/chat만 흉내 내는 서버. handler로 응답을 바꿉니다. */
 async function fakeOllama(handler) {
@@ -55,7 +55,7 @@ test('T-MOD-004 질문을 보내고 답, 걸린 시간, 초당 토큰을 돌려�
   const s = await fakeOllama((req, j) => (req.url === '/api/chat' ? chat('  거실에 움직임이 있습니다.  ') : null));
   let t = 1000; const m = new Models({ url: s.url, now: () => (t += 250) });
   const r = await m.ask({ model: 'nemotron-mini:4b', prompt: '요약해 줘', system: '짧게', maxTokens: 64 });
-  assert.deepEqual(r, { ok: true, text: '거실에 움직임이 있습니다.', ms: 250, tokens: 40, tokensPerSec: 20, loadMs: 500 });
+  assert.deepEqual(r, { ok: true, text: '거실에 움직임이 있습니다.', ms: 250, tokens: 40, tokensPerSec: 20, loadMs: 500, firstMs: null });
   const sent = s.seen[0].body;
   assert.equal(sent.stream, false); assert.equal(sent.model, 'nemotron-mini:4b'); assert.equal(sent.options.num_predict, 64);
   assert.deepEqual(sent.messages, [{ role: 'system', content: '짧게' }, { role: 'user', content: '요약해 줘' }]);
@@ -113,4 +113,58 @@ test('T-MOD-008 사진 한 장을 함께 보내고, 사진 모양이 아닌 것�
   assert.equal(d({ name: 'gemma3:4b', f: ['gemma3'] }).vision, true);
   assert.equal(d({ name: 'qwen2.5vl:7b', f: ['qwen25vl'] }).vision, true);
   assert.equal(d({ name: 'nemotron-mini:4b', f: ['nemotron'] }).vision, false);
+});
+
+test('T-MOD-009 도구 호출: 정해진 도구의 설명만 보내고, 모델의 호출은 아는 이름과 작은 값으로 줄여 돌려준다', async () => {
+  const s = await fakeOllama((req, j) => req.url === '/api/chat' ? { body: { message: { role: 'assistant', content: '',
+    tool_calls: [{ function: { name: 'set_led', arguments: { color: 'blue', seconds: 10 } } }, { function: { name: 'rm_rf', arguments: {} } },
+      { function: { name: 'read_room', arguments: '{}' } }, { function: { name: 'set_led', arguments: { color: { nested: true } } } }] },
+    eval_count: 5, eval_duration: 1e8, load_duration: 2e8, prompt_eval_duration: 3e8 } } : null);
+  const m = new Models({ url: s.url });
+  const r = await m.chat({ model: 'gemma4:e4b', messages: [{ role: 'system', content: 'help' }, { role: 'user', content: 'LED 파랗게' }], tools: ['set_led', 'read_room'] });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.calls, [{ name: 'set_led', args: { color: 'blue', seconds: 10 } }, { name: 'read_room', args: {} }, { name: 'set_led', args: null }], 'unknown names are dropped, odd values become null');
+  assert.equal(r.firstMs, 500, 'first word = loading + reading the question');
+  const sent = s.seen.at(-1).body;
+  assert.deepEqual(sent.tools, [TOOLS.set_led, TOOLS.read_room], 'only the fixed tool descriptions are sent');
+  // 이어 가는 대화: 모델의 호출과 도구 결과
+  const r2 = await m.chat({ model: 'gemma4:e4b', tools: ['set_led'], messages: [{ role: 'user', content: 'x' },
+    { role: 'assistant', content: '', tool_calls: [{ function: { name: 'set_led', arguments: { color: 'blue' } } }] }, { role: 'tool', tool_name: 'set_led', content: 'done' }] });
+  assert.equal(r2.ok, true);
+  assert.equal(s.seen.at(-1).body.messages[2].tool_name, 'set_led');
+  const before = s.seen.length;
+  for (const bad of [
+    { tools: ['shell'] }, { tools: ['set_led', 'set_led'] },
+    { messages: [{ role: 'root', content: 'x' }] }, { messages: [{ role: 'system', content: 'only system' }] },
+    { messages: [{ role: 'user', content: 'x' }, { role: 'tool', tool_name: 'shell', content: 'x' }] },
+    { messages: [{ role: 'user', content: 'x' }, { role: 'assistant', content: '', tool_calls: [{ function: { name: 'shell', arguments: {} } }] }] },
+    { messages: Array.from({ length: 13 }, () => ({ role: 'user', content: 'x' })) },
+    { messages: [{ role: 'user', content: 'x'.repeat(8001) }] }]) {
+    const x = await m.chat({ model: 'gemma4:e4b', messages: [{ role: 'user', content: 'hi' }], tools: ['set_led'], ...bad });
+    assert.equal(x.ok, false, JSON.stringify(bad).slice(0, 80));
+  }
+  assert.equal(s.seen.length, before, 'refused requests never reach the server');
+  assert.equal(readCall({ function: { name: 'set_led', arguments: '{bad json' } }, ['set_led']).args, null);
+  assert.equal(checkMessages([{ role: 'user', content: 'x', extra: 1 }], []).length, 1, 'extra keys are dropped, not passed on');
+  await s.close();
+});
+
+test('T-MOD-010 임베딩: 16개까지 짧은 글을 보내고, 응답 모양이 맞을 때만 벡터를 돌려준다', async () => {
+  let reply = j => ({ body: { embeddings: j.input.map((t, i) => [i, t.length, 1]) } });
+  const s = await fakeOllama((req, j) => req.url === '/api/embed' ? reply(j) : null);
+  const m = new Models({ url: s.url });
+  const r = await m.embed({ model: 'embeddinggemma', input: ['가', '나다'] });
+  assert.deepEqual({ ok: r.ok, dims: r.dims, vectors: r.vectors }, { ok: true, dims: 3, vectors: [[0, 1, 1], [1, 2, 1]] });
+  assert.equal(s.seen.at(-1).body.truncate, true);
+  const before = s.seen.length;
+  for (const input of [[], Array(17).fill('x'), ['x'.repeat(4001)], [''], ['ok', 3], 'not a list']) assert.equal((await m.embed({ model: 'embeddinggemma', input })).ok, false);
+  assert.equal((await m.embed({ model: '../x', input: ['a'] })).ok, false);
+  assert.equal(s.seen.length, before);
+  reply = () => ({ body: { embeddings: [[1, 2]] } });
+  assert.equal((await m.embed({ model: 'e', input: ['a', 'b'] })).error, 'BAD_RESPONSE', 'one vector for two inputs');
+  reply = () => ({ body: { embeddings: [[1, 'x']] } });
+  assert.equal((await m.embed({ model: 'e', input: ['a'] })).error, 'BAD_RESPONSE');
+  reply = () => ({ body: { embeddings: [[1, 2], [1]] } });
+  assert.equal((await m.embed({ model: 'e', input: ['a', 'b'] })).error, 'BAD_RESPONSE', 'different sizes');
+  await s.close();
 });

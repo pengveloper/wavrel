@@ -383,3 +383,38 @@ test('T-CON-024 배움: 메모리 어림 식이 앱에서도 같고, 받은 모�
   assert.equal(Learn.installed('gemma4:31b'), false);
   assert.equal(Learn.installed('nemotron-3-super'), false);
 });
+
+test('T-CON-025 내 문서에 묻기: 글을 겹쳐 자르고, 가까운 조각을 고르고, 근거 번호를 붙이게 묻는다', () => {
+  const env = boot();
+  vm.runInContext(read('projects-data.js'), env.ctx); vm.runInContext(read('learn-data.js'), env.ctx); vm.runInContext(read('docs.js'), env.ctx);
+  const { Docs } = env.ctx;
+  const parts = Docs.chunk('첫 문단입니다.\n\n둘째 문단입니다.\n\n' + '가'.repeat(1500));
+  assert.equal(parts[0], '첫 문단입니다. 둘째 문단입니다.', 'short paragraphs are grouped');
+  assert.ok(parts.slice(1).every(p => p.length <= 700) && parts.length === 4, 'a long paragraph is cut with overlap');
+  assert.equal(Docs.chunk('').length, 0);
+  assert.equal(Math.round(Docs.cosine([1, 0], [1, 0]) * 100), 100);
+  assert.equal(Docs.cosine([1, 0], [0, 1]), 0);
+  assert.equal(Docs.cosine([0, 0], [1, 1]), 0, 'a zero vector is never close');
+  const index = [{ t: 'LED', v: [0, 1] }, { t: 'motion', v: [1, 0] }, { t: 'both', v: [1, 1] }];
+  assert.deepEqual(Docs.top([1, 0.1], index, 2).map(h => h.i), [1, 2]);
+  const p = Docs.prompt('움직임?', Docs.top([1, 0.1], index, 2), index);
+  assert.match(p, /^\[1\] motion\n\n\[2\] both\n\n질문: 움직임\?$/);
+  const docs = Docs.builtIn();
+  assert.ok(docs.length >= 50 && docs.some(d => d.includes('CSI')), 'the built-in documents are the projects and the glossary');
+});
+
+test('T-CON-026 도구 호출: 허용된 도구와 값만 통과하고, 방 상태에는 가린 기록만 담는다', () => {
+  const env = boot();
+  vm.runInContext(read('tools.js'), env.ctx);
+  const { Tools } = env.ctx;
+  assert.deepEqual(JSON.parse(JSON.stringify(Tools.check({ name: 'set_led', args: { color: 'blue', seconds: 10 } }))), { ok: true, color: '#2f7bff', sec: 10 });
+  assert.equal(Tools.check({ name: 'set_led', args: { color: ' Blue ' } }).sec, 8, 'seconds default to 8, and names are trimmed and lower-cased');
+  assert.equal(Tools.check({ name: 'set_led', args: { color: '#AbCdEf', seconds: 60 } }).color, '#abcdef');
+  for (const bad of [{ color: 'blue', seconds: 100 }, { color: 'blue', seconds: 0 }, { color: 'blue', seconds: 2.5 }, { color: 'ultraviolet' }, { color: 'javascript:alert(1)' }, {}])
+    assert.equal(Tools.check({ name: 'set_led', args: bad }).ok, false, JSON.stringify(bad));
+  assert.equal(Tools.check({ name: 'set_led', args: null }).ok, false);
+  assert.equal(Tools.check({ name: 'shell', args: {} }).ok, false);
+  assert.equal(Tools.check({ name: 'read_room', args: {} }).ok, true);
+  const room = Tools.room();
+  assert.ok(room.length <= 1500 && /^source: /.test(room));
+});

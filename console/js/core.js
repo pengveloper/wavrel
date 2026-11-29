@@ -128,7 +128,9 @@ function trigger(ev){const t=now();for(const r of cfg.rules){if(!r.on||r.when.t!
   if(ev.t==='enter'&&r.when.room!==ev.room)continue;
   if(ev.t==='quiet'&&(ev.rule!==r.id||(r.when.node!=='*'&&r.when.node!==ev.node)))continue;
   if(t-r.last<3000)continue;r.last=t;r.fired++;run(r,ev);const nm=ruleName(r);S.fires.unshift({t,name:nm});if(S.fires.length>30)S.fires.pop();feed(L`자동화 실행: ${nm}`,'rule');}}
-function run(r,ev){const a=r.then;if(a.t==='led'){publish(cfg.led.topic,JSON.stringify({on:true,bri:160,seg:[{col:[hexRgb(a.color)]}],_sec:a.sec}));}
+/** 상태 LED(WLED)를 color(#rrggbb)로 sec초 켭니다. 자동화 규칙과 모델의 도구 호출이 같은 길을 씁니다. */
+function led(color,sec){publish(cfg.led.topic,JSON.stringify({on:true,bri:160,seg:[{col:[hexRgb(color)]}],_sec:sec}));}
+function run(r,ev){const a=r.then;if(a.t==='led'){led(a.color,a.sec);}
   else if(a.t==='notify'){const m=noteOf(r,ev||{t:r.when.t,node:r.when.node,room:r.when.room});note(r.when.t,a.level||'alert',m[0],m[1]);}
   else if(a.t==='publish'){publish(a.topic,a.payload);}}
 /* ---- 알림: 안경·휴대폰처럼 바깥 화면에 띄울 짧은 문장 ----
@@ -192,6 +194,6 @@ function exportLog(){const o=S.log.length?S.log[0].src:S.source==='live'?'live':
   const head={kind:'wavrel-log',exported_at:new Date().toISOString(),data_source:o==='live'?(sim?'broker_with_simulator':'broker'):o==='replay'?'replay':'built_in_simulator',verification:sim?'SIMULATED':'OPERATOR_TO_CONFIRM',messages:S.log.length,
     sessions:S.sessions.map(x=>Object.assign({},x,{node:mask(x.node)})),note:L('식별자는 앞 4자만 남기고 가렸습니다.')};
   return JSON.stringify(head)+'\n'+S.log.map(l=>JSON.stringify(l)).join('\n')+'\n';}
-return{S,get cfg(){return cfg;},canLive,now,clamp,mask,save,reset,node,roomName,ingest,publish,connect,disconnect,demo,on:f=>subs.push(f),feed,
+return{S,get cfg(){return cfg;},canLive,now,clamp,mask,save,reset,node,roomName,ingest,publish,led,connect,disconnect,demo,on:f=>subs.push(f),feed,
   sessionStart,sessionStop,sessionStats,label,exportLog,replay,stopReplay,report,mark,clearBring,hexRgb,ROOM_KO,note,passCheck,NOTIFY,quietTick,ruleName,topicMatch};
 })();

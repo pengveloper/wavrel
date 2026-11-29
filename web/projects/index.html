@@ -214,6 +214,102 @@
           <p class="small">익히는 개념: <a href="/learn/#t-addressable-led">주소 지정 LED(WS2812B)</a>, <a href="/learn/#t-gpio">GPIO 핀</a>, <a href="/learn/#t-mqtt">MQTT</a>, <a href="/learn/#t-topic">토픽</a>, <a href="/learn/#t-tool-calling">도구 호출</a></p>
         </div>
       </article>
+      <article class="proj" id="model-sizes" aria-labelledby="model-sizes-t">
+        <header>
+          <p class="num">08</p>
+          <h2 id="model-sizes-t">작은 모델과 큰 모델 비교하기</h2>
+          <p class="meta"><span class="state">쉬움</span><span class="state">약 30분</span><span class="state">실기 검증 전</span></p>
+          <p class="sum">같은 질문을 4B 안팎의 작은 모델과 더 큰 모델에 던져 답, 첫 글자까지 걸린 시간, 초당 토큰을 비교합니다. 이름을 가린 블라인드 비교로 어느 답이 나은지 직접 골라 봅니다.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/learn/</h3><ul class="dots"><li>파라미터 수와 속도·품질의 관계</li><li>첫 글자까지 시간과 초당 토큰 읽기</li><li>블라인드 비교로 이름값 없이 고르기</li></ul>
+            <h3>부품</h3><ul class="dots"><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li></ul>
+            <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li></ul></section>
+          <section><h3>순서</h3><ol class="steps"><li>모델 도감에서 내 PC에 맞는 작은 모델(예: nemotron-3-nano:4b)과 더 큰 모델(예: gemma4:e4b, 메모리가 넉넉하면 gpt-oss:20b)을 고릅니다.</li><li>터미널에서 ollama pull로 두 모델을 받고, 모델 화면에서 다시 찾기를 누릅니다.</li><li>사실 확인, 요약, 간단한 추론 질문을 하나씩 두 모델에 던지고 첫 글자까지 시간과 초당 토큰을 적습니다.</li><li>'이름 가리고 비교하기'를 켜고 다시 물어 더 나은 답을 고릅니다. 세 번 이상 해 봅니다.</li><li>이 PC에서는 어느 모델이 알맞은지 한 문장으로 정리합니다.</li></ol></section>
+          <section><h3>성공 기준</h3><ul class="dots ok"><li>두 모델의 첫 글자까지 시간과 초당 토큰을 숫자로 비교할 수 있다</li><li>블라인드 투표를 세 번 이상 했다</li></ul>
+            <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">큰 모델이 늘 좋은 것은 아닙니다. 노트북에서는 작은 모델이 몇 배 빠르고, 짧은 질문에는 답도 충분할 때가 많습니다. 숫자와 블라인드 비교로 내 용도에 맞는 모델을 고르는 감각은 모델이 바뀌어도 계속 쓸 수 있습니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>안경 답에 쓸 모델 고르기</li><li>요약이나 분류처럼 일마다 알맞은 모델 쓰기</li><li>새 모델이 나오면 내 질문으로 바로 시험하기</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#ask-the-room">안경으로 방 상태 묻기</a>: 고른 모델이 안경 질문에 답하게 합니다.</li><li><a href="#quantization">양자화 비교: 같은 모델, 다른 정밀도</a>: 같은 모델의 정밀도를 바꿔 속도와 품질이 어떻게 변하는지 이어서 봅니다.</li><li>모델 도감의 '내 PC에 맞나'로 시험할 모델을 먼저 고릅니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>질문 세 개로 두 모델 비교 (이 프로젝트)</li><li>질문 묶음을 정해 두고 새 모델마다 같은 시험 반복</li><li>다른 모델이 답을 채점하게 하기 (모델 심판)</li><li>일의 종류에 따라 모델을 자동으로 고르기</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-parameter">파라미터</a>, <a href="/learn/#t-tokens-per-second">초당 토큰과 첫 토큰 시간</a>, <a href="/learn/#t-benchmark">벤치마크와 블라인드 비교</a>, <a href="/learn/#t-moe">전문가 혼합(MoE)과 활성 파라미터</a>, <a href="/learn/#t-vram">그래픽 메모리(VRAM)</a></p>
+        </div>
+      </article>
+      <article class="proj" id="quantization" aria-labelledby="quantization-t">
+        <header>
+          <p class="num">09</p>
+          <h2 id="quantization-t">양자화 비교: 같은 모델, 다른 정밀도</h2>
+          <p class="meta"><span class="state">보통</span><span class="state">약 40분</span><span class="state">실기 검증 전</span></p>
+          <p class="sum">같은 Nemotron 3 Nano 4B를 4비트, 8비트, 16비트로 받아 크기, 속도, 답을 비교합니다. 모델 도감의 메모리 어림값과 실제 크기도 맞춰 봅니다.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/learn/</h3><ul class="dots"><li>양자화가 크기와 속도에 주는 영향</li><li>어림값과 실제 파일 크기 맞춰 보기</li></ul>
+            <h3>부품</h3><ul class="dots"><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li></ul>
+            <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li></ul></section>
+          <section><h3>순서</h3><ol class="steps"><li>터미널에서 nemotron-3-nano:4b(4비트), nemotron-3-nano:4b-q8_0(8비트), nemotron-3-nano:4b-bf16(16비트)을 받습니다.</li><li>모델 화면 목록에서 세 모델의 크기와 양자화 표시(Q4_K_M, Q8_0, BF16)를 확인합니다.</li><li>모델 도감에서 정밀도를 4·8·16비트로 바꿔 어림값과 실제 크기를 비교합니다.</li><li>같은 질문을 세 모델에 던져 초당 토큰과 답을 비교하고, 블라인드로도 해 봅니다.</li></ol></section>
+          <section><h3>성공 기준</h3><ul class="dots ok"><li>정밀도마다 파일 크기와 초당 토큰을 표로 적을 수 있다</li><li>답의 차이를 한 문장으로 설명할 수 있다</li></ul>
+            <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">같은 모델도 숫자를 얼마나 정밀하게 저장하느냐에 따라 크기가 네 배까지 달라집니다. 양자화를 알면 이 모델이 내 PC에 들어가는지 스스로 판단할 수 있고, 휴대폰이나 보드 위 AI(TinyML)로 갈 때도 같은 원리를 씁니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>그래픽 메모리에 맞는 형식 고르기</li><li>품질이 중요한 일과 속도가 중요한 일에 다른 정밀도 쓰기</li><li>새 모델에서 어떤 태그를 받을지 정하기</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#model-sizes">작은 모델과 큰 모델 비교하기</a>: 큰 모델의 4비트판과 작은 모델의 16비트판 중 무엇이 나은지 비교합니다.</li><li>모델 도감의 계산식을 실제 결과와 맞춰 보고 어디서 차이가 나는지 봅니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>세 정밀도 비교 (이 프로젝트)</li><li>같은 질문 묶음으로 품질 차이를 점수로 매기기</li><li>2~3비트처럼 더 작은 형식에서 품질이 무너지는 지점 찾기</li><li>보드 위에서 도는 8비트 모델(TinyML)로 이어 가기</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-quantization">양자화</a>, <a href="/learn/#t-gguf">GGUF</a>, <a href="/learn/#t-vram">그래픽 메모리(VRAM)</a>, <a href="/learn/#t-parameter">파라미터</a>, <a href="/learn/#t-tinyml">TinyML(보드 위 AI)</a></p>
+        </div>
+      </article>
+      <article class="proj" id="ask-the-docs" aria-labelledby="ask-the-docs-t">
+        <header>
+          <p class="num">10</p>
+          <h2 id="ask-the-docs-t">내 문서에 묻기 (RAG)</h2>
+          <p class="meta"><span class="state">보통</span><span class="state">약 30분</span><span class="state">실기 검증 전</span></p>
+          <p class="sum">임베딩 모델로 글을 조각마다 색인하고, 질문과 가까운 조각만 대화 모델에게 보여 줘 근거 번호가 붙은 답을 받습니다. Wavrel 프로젝트와 용어 사전으로 바로 해 보고, 보드 설명서 같은 내 파일로 넓힙니다.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/learn/</h3><ul class="dots"><li>임베딩으로 뜻이 가까운 글 찾기</li><li>근거를 붙여 답하게 해 환각 줄이기</li></ul>
+            <h3>부품</h3><ul class="dots"><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li></ul>
+            <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li></ul></section>
+          <section><h3>순서</h3><ol class="steps"><li>터미널에서 ollama pull embeddinggemma와 대화 모델 하나(예: gemma4:e4b)를 받습니다.</li><li>모델 화면의 '내 문서에 묻기'에서 자료를 'Wavrel 프로젝트와 용어'로 두고 색인을 만듭니다.</li><li>'양자화가 뭐야?'처럼 자료에 있는 질문을 하고, 답의 [번호]가 근거 조각과 맞는지 봅니다.</li><li>자료에 없는 질문(예: 내일 날씨)을 해서 자료에 없다고 답하는지 봅니다.</li><li>보드 설명서 같은 .txt나 .md 파일로 바꿔 다시 해 봅니다.</li></ol></section>
+          <section><h3>성공 기준</h3><ul class="dots ok"><li>답에 근거 조각 번호가 붙고, 그 조각에 실제로 그 내용이 있다</li><li>자료에 없는 질문에는 없다고 답한다</li></ul>
+            <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">모델은 내 문서를 모릅니다. 미세 조정 없이도 관련 조각을 찾아 보여 주기만 하면 내 자료로 답하게 할 수 있고, 근거 번호로 답을 확인할 수 있습니다. 문서 검색, 상담 도우미, 개인 메모 비서가 대부분 이 구조입니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>보드 데이터시트나 설명서에 묻기</li><li>내 메모와 회의록에서 찾기</li><li>Wavrel 기록과 안내를 묻는 도우미</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#ask-the-room">안경으로 방 상태 묻기</a>: 안경 질문에도 문서를 붙이면 렌즈에서 설명서를 묻는 비서가 됩니다.</li><li><a href="#ask-from-anywhere">밖에서 집 PC에 묻기</a>: 밖에서도 집 PC의 문서 비서에 묻습니다.</li><li>모델 도감에서 임베딩 모델(EmbeddingGemma)과 대화 모델의 크기를 고릅니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>Wavrel 문서로 RAG 해 보기 (이 프로젝트)</li><li>내 파일로 바꾸고 조각 크기를 바꿔 결과 비교</li><li>색인을 저장해 다시 만들지 않기</li><li>질문을 고쳐 쓰고 여러 번 찾는 고급 검색</li><li>사진과 소리까지 같은 공간에 넣는 멀티모달 검색</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-embedding">임베딩</a>, <a href="/learn/#t-rag">RAG(검색 증강 생성)</a>, <a href="/learn/#t-chunking">조각 나누기(청킹)</a>, <a href="/learn/#t-cosine-similarity">코사인 유사도</a>, <a href="/learn/#t-hallucination">환각</a>, <a href="/learn/#t-context-window">컨텍스트 창</a></p>
+        </div>
+      </article>
+      <article class="proj" id="voice-led" aria-labelledby="voice-led-t">
+        <header>
+          <p class="num">11</p>
+          <h2 id="voice-led-t">말로 LED 켜기 (도구 호출)</h2>
+          <p class="meta"><span class="state">보통</span><span class="state">약 30분</span><span class="state">실기 검증 전</span></p>
+          <p class="sum">도구 호출을 지원하는 모델에게 'LED를 파랗게 10초 켜 줘'라고 시키면, 모델이 set_led를 부르고 앱이 값을 확인해 사람이 승인한 뒤에만 LED를 바꿉니다. 방 상태를 읽는 read_room도 함께 써 봅니다.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/learn/</h3><ul class="dots"><li>모델이 도구를 부르는 흐름</li><li>허용 목록과 승인으로 안전하게 실행하기</li></ul>
+            <h3>부품</h3><ul class="dots"><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li><li>ESP32-S3 개발 보드 (DevKitC-1, N16R8)</li><li>WS2812B LED 띠 (5V)</li><li>데이터용 USB 케이블</li></ul>
+            <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li><li><a href="https://install.wled.me/">WLED</a></li></ul></section>
+          <section><h3>순서</h3><ol class="steps"><li>7번 프로젝트처럼 WLED 보드를 허브에 연결합니다. 보드가 없어도 공간 화면의 상태 LED가 같은 명령으로 켜집니다.</li><li>도구 호출을 지원하는 모델(예: gemma4:e4b, nemotron-3-nano:4b)을 받고 '말로 기기 다루기'에서 고릅니다.</li><li>'LED를 파랗게 10초 켜 줘'라고 시키고, 모델이 요청한 set_led의 값을 확인한 뒤 실행을 누릅니다.</li><li>'보라색으로 100초'처럼 허용 범위를 벗어난 값을 시켜 앱이 막는지 봅니다.</li><li>'지금 방 상태 어때?'로 read_room을 부르게 하고 답이 기록과 맞는지 봅니다.</li></ol></section>
+          <section><h3>성공 기준</h3><ul class="dots ok"><li>승인한 뒤에만 LED가 바뀐다</li><li>허용 범위를 벗어난 값은 실행되지 않고 이유가 보인다</li></ul>
+            <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">말로 기기를 움직이는 AI 비서와 에이전트는 모두 도구 호출로 동작합니다. 모델이 무엇을 '요청'하고 앱이 무엇을 '실행'하는지 나눠 보는 것이 안전한 AI 제품을 만드는 첫걸음입니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>말이나 안경으로 조명 다루기</li><li>상태를 묻고 필요한 기기만 움직이는 비서</li><li>정해진 범위 안에서만 기기를 다루는 작업장 도우미</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#led-status">LED로 상태 보기</a>: 규칙 대신 말로 같은 LED를 다룹니다.</li><li><a href="#ask-the-room">안경으로 방 상태 묻기</a>: 안경 질문에서도 도구를 쓰면 렌즈에서 말로 기기를 다룰 수 있습니다.</li><li><a href="#door-camera">현관 카메라 보고 묻기</a>: 사진을 본 모델이 '사람이 보이면 빨간불'처럼 조건에 따라 도구를 부르게 합니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>LED 도구 하나 (이 프로젝트)</li><li>도구 늘리기: 알림 보내기, 규칙 켜고 끄기</li><li>안경 음성 질문에서 도구 쓰기</li><li>여러 단계를 스스로 계획하는 에이전트 (허용 목록과 승인은 그대로)</li><li>위험한 동작은 두 번 확인하고 실행 기록 남기기</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-tool-calling">도구 호출</a>, <a href="/learn/#t-agent">에이전트</a>, <a href="/learn/#t-prompt">프롬프트와 시스템 프롬프트</a>, <a href="/learn/#t-addressable-led">주소 지정 LED(WS2812B)</a>, <a href="/learn/#t-mqtt">MQTT</a></p>
+        </div>
+      </article>
   </div>
   <section class="sec" aria-labelledby="add-title">
     <div class="wrap">

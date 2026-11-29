@@ -33,7 +33,7 @@
         "en": "A hybrid: some layers are Mamba2 (a state space model) and the rest are Transformer layers. Its cache grows less with long chats than a model made only of attention layers."
       },
       "terms": ["parameter", "distillation", "hybrid", "reasoning-mode", "tool-calling"],
-      "projects": ["ask-the-room"],
+      "projects": ["ask-the-room", "model-sizes", "quantization", "voice-led"],
       "sources": ["https://huggingface.co/blog/nvidia/nemotron-3-nano-4b", "https://ollama.com/library/nemotron-3-nano"]
     },
     {
@@ -270,7 +270,7 @@
         "en": "The E stands for effective parameters. Its large embedding tables are only looked up, so it computes like 4.5B, but the file and memory hold all 8B including embeddings."
       },
       "terms": ["multimodal", "parameter", "embedding", "quantization"],
-      "projects": ["door-camera", "ask-the-room"],
+      "projects": ["door-camera", "ask-the-room", "voice-led", "ask-the-docs", "model-sizes"],
       "sources": ["https://ai.google.dev/gemma/docs/core/model_card_4", "https://ollama.com/library/gemma4"]
     },
     {
@@ -351,7 +351,7 @@
         "en": "It works alongside a chat model: the embedding finds the relevant passages and the chat model reads them and answers. A successor, EmbeddingGemma 2 (740M, Apache 2.0), also puts pictures and sound in the same space."
       },
       "terms": ["embedding", "rag", "context-window"],
-      "projects": [],
+      "projects": ["ask-the-docs"],
       "sources": ["https://ai.google.dev/gemma/docs/embeddinggemma", "https://ollama.com/library/embeddinggemma"]
     },
     {
@@ -378,7 +378,7 @@
         "en": "Most models ship in 16-bit and are quantized later; this one was post-trained with its MoE weights already in 4-bit MXFP4, and its evaluations were run that way."
       },
       "terms": ["quantization", "moe", "reasoning-mode", "tool-calling"],
-      "projects": ["ask-the-room"],
+      "projects": ["ask-the-room", "model-sizes"],
       "sources": ["https://huggingface.co/openai/gpt-oss-20b", "https://ollama.com/library/gpt-oss"]
     },
     {
