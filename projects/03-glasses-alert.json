@@ -103,8 +103,8 @@
       "view": "nodes"
     },
     {
-      "ko": "Relay에서 안경을 연결하고 '시험 알림'으로 렌즈에 뜨는지 봅니다.",
-      "en": "Connect the glasses in Relay and send a test alert to see it on the lens."
+      "ko": "Hi Rokid 앱에서 안경을 연결하고, Relay의 'Hi Rokid에서 허용하기'를 누른 뒤 '안경에 시험 화면 띄우기'로 렌즈에 뜨는지 봅니다.",
+      "en": "Pair the glasses in the Hi Rokid app, press 'Allow in Hi Rokid' in Relay, then 'Show a test on the glasses' to see it on the lens."
     },
     {
       "ko": "자동화에서 '움직임이 있으면 알림' 규칙을 켭니다.",

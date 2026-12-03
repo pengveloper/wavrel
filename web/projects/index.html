@@ -104,9 +104,9 @@
         </header>
         <div class="cols3">
           <section><h3>/learn/</h3><ul class="dots"><li>허브의 알림 토픽(lab/out/notify) 구조</li><li>휴대폰이 안경으로 알림을 넘기는 방식</li></ul>
-            <h3>부품</h3><ul class="dots"><li>ESP32-S3 개발 보드 (DevKitC-1, N16R8)</li><li>2.4GHz 와이파이 공유기 (집 공유기)</li><li>Android 휴대폰 (Android 9 이상)</li><li>로키드 안경</li></ul>
+            <h3>부품</h3><ul class="dots"><li>ESP32-S3 개발 보드 (DevKitC-1, N16R8)</li><li>2.4GHz 와이파이 공유기 (집 공유기)</li><li>Android 휴대폰 (Android 12 이상)</li><li>로키드 안경</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://espectre.dev/tools/flash/">ESPectre</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
-          <section><h3>순서</h3><ol class="steps"><li>휴대폰에 Wavrel Relay를 설치하고, 허브 창의 Host 주소와 비밀번호를 넣습니다.</li><li>Relay에서 안경을 연결하고 '시험 알림'으로 렌즈에 뜨는지 봅니다.</li><li>자동화에서 '움직임이 있으면 알림' 규칙을 켭니다.</li><li>안경 화면 미리보기로 렌즈에 어떻게 보일지 확인합니다.</li></ol></section>
+          <section><h3>순서</h3><ol class="steps"><li>휴대폰에 Wavrel Relay를 설치하고, 허브 창의 Host 주소와 비밀번호를 넣습니다.</li><li>Hi Rokid 앱에서 안경을 연결하고, Relay의 'Hi Rokid에서 허용하기'를 누른 뒤 '안경에 시험 화면 띄우기'로 렌즈에 뜨는지 봅니다.</li><li>자동화에서 '움직임이 있으면 알림' 규칙을 켭니다.</li><li>안경 화면 미리보기로 렌즈에 어떻게 보일지 확인합니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>움직임 후 몇 초 안에 렌즈에 알림이 뜬다</li><li>시뮬레이터 알림에는 '시뮬레이션'이 붙는다</li></ul>
             <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>규칙 켜기: 어느 노드든 움직임이 있으면 → 경고 알림</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
         </div>
@@ -128,7 +128,7 @@
         </header>
         <div class="cols3">
           <section><h3>/learn/</h3><ul class="dots"><li>로컬 모델의 속도와 품질 비교</li><li>짧은 렌즈용 답을 만드는 지시문</li></ul>
-            <h3>부품</h3><ul class="dots"><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li><li>Android 휴대폰 (Android 9 이상)</li><li>로키드 안경</li></ul>
+            <h3>부품</h3><ul class="dots"><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li><li>Android 휴대폰 (Android 12 이상)</li><li>로키드 안경</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
           <section><h3>순서</h3><ol class="steps"><li>Ollama를 설치하고 작은 모델 하나를 받습니다(예: 4B 안팎).</li><li>모델 화면에서 같은 질문을 두세 모델에 던져 답과 속도를 비교합니다.</li><li>'휴대폰·안경 질문에 답하기'를 켜고 답할 모델을 고릅니다.</li><li>Relay의 '소리 내어 PC에 묻기'로 물어봅니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>10초 안에 렌즈에 답이 뜬다</li><li>답이 두 줄을 넘지 않는다</li></ul>
@@ -308,6 +308,78 @@
           <h3>함께 쓰면</h3><ul class="dots"><li><a href="#led-status">LED로 상태 보기</a>: 규칙 대신 말로 같은 LED를 다룹니다.</li><li><a href="#ask-the-room">안경으로 방 상태 묻기</a>: 안경 질문에서도 도구를 쓰면 렌즈에서 말로 기기를 다룰 수 있습니다.</li><li><a href="#door-camera">현관 카메라 보고 묻기</a>: 사진을 본 모델이 '사람이 보이면 빨간불'처럼 조건에 따라 도구를 부르게 합니다.</li></ul>
           <h3>더 발전시키면</h3><ol class="grow"><li>LED 도구 하나 (이 프로젝트)</li><li>도구 늘리기: 알림 보내기, 규칙 켜고 끄기</li><li>안경 음성 질문에서 도구 쓰기</li><li>여러 단계를 스스로 계획하는 에이전트 (허용 목록과 승인은 그대로)</li><li>위험한 동작은 두 번 확인하고 실행 기록 남기기</li></ol>
           <p class="small">익히는 개념: <a href="/learn/#t-tool-calling">도구 호출</a>, <a href="/learn/#t-agent">에이전트</a>, <a href="/learn/#t-prompt">프롬프트와 시스템 프롬프트</a>, <a href="/learn/#t-addressable-led">주소 지정 LED(WS2812B)</a>, <a href="/learn/#t-mqtt">MQTT</a></p>
+        </div>
+      </article>
+      <article class="proj" id="glasses-board" aria-labelledby="glasses-board-t">
+        <header>
+          <p class="num">12</p>
+          <h2 id="glasses-board-t">안경에 집 상황판 띄우기</h2>
+          <p class="meta"><span class="state">보통</span><span class="state">약 30분</span><span class="state">실기 검증 전</span></p>
+          <p class="sum">Wi‑Fi 링크의 움직임, 고정한 기기가 있는 방, LED, 링크 상태를 로키드 렌즈에 한 장으로 띄우고, 바뀔 때만 고칩니다. 알림은 그 위에 잠깐 떴다가 상황판을 돌려줍니다.</p>
+          <p><a href="/demo/?lang=ko#projects">데모로 먼저 보기</a></p>
+        </header>
+        <div class="cols3">
+          <section><h3>/learn/</h3><ul class="dots"><li>렌즈 카드(lab/out/hud)와 바뀐 글자만 보내기</li><li>한 색 화면에서 밝기와 굵기로 구분하기</li></ul>
+            <h3>부품</h3><ul class="dots"><li>ESP32-S3 개발 보드 (DevKitC-1, N16R8)</li><li>2.4GHz 와이파이 공유기 (집 공유기)</li><li>Android 휴대폰 (Android 12 이상)</li><li>로키드 안경</li></ul>
+            <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://espectre.dev/tools/flash/">ESPectre</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
+          <section><h3>순서</h3><ol class="steps"><li>휴대폰에 Wavrel Relay를 설치하고, Hi Rokid 앱에서 안경을 연결한 뒤 Relay의 'Hi Rokid에서 허용하기'를 누릅니다.</li><li>Relay에 허브 창의 Host 주소와 비밀번호를 넣고 릴레이를 시작합니다.</li><li>안경 화면에서 '방 상황판'을 켜고, 보여 줄 줄을 고릅니다.</li><li>링크 사이를 걸어 지나가며 렌즈의 '움직임'이 몇 초 안에 바뀌는지 봅니다.</li></ol></section>
+          <section><h3>성공 기준</h3><ul class="dots ok"><li>움직임이 생기면 몇 초 안에 렌즈의 줄이 바뀐다</li><li>알림이 지나간 뒤 상황판이 다시 뜬다</li><li>시뮬레이터 값이면 렌즈 아랫줄에 그렇게 적힌다</li></ul>
+            <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>안경 화면의 렌즈 앱 '방 상황판' 켜기</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">알림은 일이 생겼을 때만 오지만, 상황판은 지금 상태를 계속 보여 줍니다. 눈앞에 늘 떠 있는 작은 화면은 손과 시선을 묶지 않고 상황을 알게 해 주는 헤드업 디스플레이의 기본이고, 센서 값을 사람이 한눈에 읽는 모양으로 줄이는 연습이 됩니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>거실에 사람이 있는지 집안일하며 보기</li><li>작업실 장비와 링크가 살아 있는지 확인</li><li>손님이 오기 전 현관과 조명 상태 확인</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#glasses-alert">움직임 알림을 안경으로 받기</a>: 상황판을 띄워 둔 채 움직임 알림을 받으면, 알림이 지나간 뒤 상황판이 돌아옵니다.</li><li><a href="#ble-rooms">블루투스로 어느 방에 있는지 알기</a>: 고정한 태그가 있는 방을 상황판 한 줄로 띄웁니다.</li><li><a href="#led-status">LED로 상태 보기</a>: LED 색이 무엇을 뜻하는지 상황판에서 함께 봅니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>방 상황 한 장 (이 프로젝트)</li><li>방마다 쪽을 넘기는 여러 장 상황판</li><li>오래 조용하거나 이상한 패턴만 강조하는 상황판</li><li>모델이 하루를 세 줄로 요약해 아침에 띄우기</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-hud">헤드업 디스플레이(HUD)</a>, <a href="/learn/#t-waveguide">웨이브가이드 디스플레이</a>, <a href="/learn/#t-topic">토픽</a>, <a href="/learn/#t-edge">엣지 처리</a></p>
+        </div>
+      </article>
+      <article class="proj" id="glasses-captions" aria-labelledby="glasses-captions-t">
+        <header>
+          <p class="num">13</p>
+          <h2 id="glasses-captions-t">안경에 실시간 자막·번역 띄우기</h2>
+          <p class="meta"><span class="state">보통</span><span class="state">약 30분</span><span class="state">실기 검증 전</span></p>
+          <p class="sum">휴대폰이 들은 말을 문장마다 로키드 렌즈에 자막으로 띄우고, 이 PC의 공개 모델이 끝난 문장을 다른 언어로 옮겨 아래에 붙입니다. 말소리는 휴대폰의 음성 인식이 글자로 바꾸고, 소리는 남기지 않습니다.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/learn/</h3><ul class="dots"><li>음성 인식의 중간 결과와 최종 결과</li><li>작은 모델로 짧은 문장 번역하기</li></ul>
+            <h3>부품</h3><ul class="dots"><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li><li>Android 휴대폰 (Android 12 이상)</li><li>로키드 안경</li></ul>
+            <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
+          <section><h3>순서</h3><ol class="steps"><li>Ollama를 설치하고 모델 화면에서 번역에 쓸 작은 모델(예: gemma3:4b)을 받습니다.</li><li>안경 화면에서 '자막·번역'을 켜고, 번역 언어와 모델을 고릅니다.</li><li>휴대폰 Relay에서 '자막 켜기'를 누르고 마이크 권한을 줍니다.</li><li>한두 문장을 말하고, 렌즈에 원문과 번역이 뜨기까지 걸린 시간을 재 봅니다.</li></ol></section>
+          <section><h3>성공 기준</h3><ul class="dots ok"><li>말한 문장이 2초 안에 렌즈에 뜬다</li><li>번역을 켜면 끝난 문장 아래에 번역이 붙는다</li></ul>
+            <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>안경 화면의 렌즈 앱 '자막·번역' 켜기</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">자막은 듣기 어려운 사람에게, 번역은 말이 다른 사람과 이야기할 때 가장 바로 쓸모 있는 안경 기능입니다. 음성 인식, 작은 언어 모델, 눈앞 화면을 잇는 구조를 직접 만들어 보면 소리와 글자, 모델 사이에서 무엇이 느리고 무엇이 틀리는지 몸으로 압니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>외국어 강의나 회의를 자막과 번역으로 따라가기</li><li>소음이 큰 곳에서 상대의 말을 글자로 보기</li><li>외국인 손님과 짧은 대화</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#model-sizes">작은 모델과 큰 모델 비교하기</a>: 작은 모델과 큰 모델의 번역 속도와 품질을 비교합니다.</li><li><a href="#ask-the-docs">내 문서에 묻기 (RAG)</a>: 회의 자막을 모아 두었다가 문서처럼 묻습니다.</li><li><a href="#glasses-look">안경 카메라로 보고 묻기</a>: 글자를 보며 '이 메뉴판에 뭐라고 써 있어?'를 안경 카메라로 묻습니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>휴대폰 마이크로 자막 (이 프로젝트)</li><li>말한 사람 구분과 문장 요약</li><li>안경 마이크로 상대 목소리만 듣기</li><li>PC의 음성 인식 모델로 바꿔 인터넷 없이 하기</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-speech-recognition">음성 인식</a>, <a href="/learn/#t-hud">헤드업 디스플레이(HUD)</a>, <a href="/learn/#t-tokens-per-second">초당 토큰과 첫 토큰 시간</a>, <a href="/learn/#t-hallucination">환각</a></p>
+        </div>
+      </article>
+      <article class="proj" id="glasses-look" aria-labelledby="glasses-look-t">
+        <header>
+          <p class="num">14</p>
+          <h2 id="glasses-look-t">안경 카메라로 보고 묻기</h2>
+          <p class="meta"><span class="state">보통</span><span class="state">약 25분</span><span class="state">실기 검증 전</span></p>
+          <p class="sum">안경 카메라로 사진 한 장을 찍어 질문과 함께 이 PC의 사진 읽는 모델에 보내고, 답을 렌즈에 띄웁니다. 사진은 휴대폰에서 줄인 뒤 집 안 허브와 이 PC의 모델에게만 갑니다.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/learn/</h3><ul class="dots"><li>사진 읽는 모델(멀티모달)이 하는 일과 못 하는 일</li><li>64KB 메시지 한도에 맞춰 사진 줄이기</li></ul>
+            <h3>부품</h3><ul class="dots"><li>Ollama를 설치한 PC (그래픽카드 있으면 빠름)</li><li>Android 휴대폰 (Android 12 이상)</li><li>로키드 안경</li></ul>
+            <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
+          <section><h3>순서</h3><ol class="steps"><li>Ollama를 설치하고 모델 화면에서 사진 읽는 모델(예: gemma3:4b)을 받습니다.</li><li>안경 화면에서 '보고 묻기'를 켜고 사진 읽는 모델을 고릅니다.</li><li>휴대폰 Relay에서 '안경 카메라로 묻기'를 누르고 질문을 말합니다.</li><li>렌즈의 답과 안경 화면에 뜬 사진을 비교해, 모델이 실제로 본 것을 말했는지 확인합니다.</li></ol></section>
+          <section><h3>성공 기준</h3><ul class="dots ok"><li>질문 후 10초 안에 렌즈에 답이 뜬다</li><li>사진은 이 PC의 모델에게만 가고 다른 곳에 남지 않는다</li></ul>
+            <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>안경 화면의 렌즈 앱 '보고 묻기' 켜기</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>왜 중요한가</h3><p class="why">눈앞에 보이는 것을 바로 물을 수 있으면, 표지판과 설명서, 부품, 메뉴판이 모두 질문거리가 됩니다. 사진을 클라우드가 아닌 내 PC의 공개 모델에만 보내는 구조는 개인정보를 지키며 멀티모달 모델을 써 보는 좋은 연습입니다.</p>
+          <h3>이걸로 할 수 있는 것</h3><ul class="dots"><li>부품 이름이나 핀 배치 묻기</li><li>표지판과 메뉴판 읽고 옮기기</li><li>찾는 물건이 앞에 있는지 확인</li></ul>
+          <h3>함께 쓰면</h3><ul class="dots"><li><a href="#door-camera">현관 카메라 보고 묻기</a>: 집 카메라와 안경 카메라 중 어느 쪽이 더 잘 보는지 비교합니다.</li><li><a href="#glasses-captions">안경에 실시간 자막·번역 띄우기</a>: 읽어 준 글을 번역 자막처럼 이어서 띄웁니다.</li><li><a href="#voice-led">말로 LED 켜기 (도구 호출)</a>: '이게 켜져 있어?' 같은 질문 뒤에 LED로 답하게 합니다.</li></ul>
+          <h3>더 발전시키면</h3><ol class="grow"><li>사진 한 장에 질문 하나 (이 프로젝트)</li><li>몇 초마다 찍어 바뀐 것만 알려 주기</li><li>문서와 설명서를 함께 찾아 근거를 붙이기(RAG)</li><li>보고 판단해 장치를 움직이는 도구 호출</li></ol>
+          <p class="small">익히는 개념: <a href="/learn/#t-multimodal">멀티모달</a>, <a href="/learn/#t-hud">헤드업 디스플레이(HUD)</a>, <a href="/learn/#t-rag">RAG(검색 증강 생성)</a>, <a href="/learn/#t-tool-calling">도구 호출</a></p>
         </div>
       </article>
   </div>

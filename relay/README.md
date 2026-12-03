@@ -2,13 +2,16 @@
 
 [한국어](README.ko.md)
 
-Wavrel Relay carries Wavrel's alerts from your PC to an Android phone and on to Rokid
-glasses. When something happens, you read it on the lens without going back to the PC: motion
-starting on a link, a device entering a room, or the outcome of each pass in a validation walk.
+Wavrel Relay carries Wavrel's alerts and lens apps from your PC to an Android phone and on to
+Rokid glasses. When something happens, you read it on the lens without going back to the PC:
+motion starting on a link, a device entering a room, the outcome of each pass in a validation walk.
+Lens apps on the PC keep a card up between alerts: a board of the rooms, a focus timer, a
+teleprompter, a model's answer.
 
 ```
- PC: Wavrel ── Wi-Fi, MQTT ──▶ Phone: Wavrel Relay ── Bluetooth, Rokid CXR-M ──▶ Rokid glasses
-   lab/out/notify                        phone notification                         green text on black
+ PC: Wavrel ── Wi-Fi, MQTT ──▶ Phone: Wavrel Relay ── Rokid CXR-L ──▶ Hi Rokid app ── Bluetooth ──▶ Rokid glasses
+   lab/out/notify (alerts)          phone notification                                    green on black
+   lab/out/hud (lens cards)
 ```
 
 The phone only listens. It never publishes to the broker, and the desktop app refuses alerts from
@@ -24,12 +27,14 @@ Screenshots from the CI emulator run against the desktop app's broker.
 
 | | |
 |---|---|
-| Built and unit tested | Every push, in the `relay` workflow (T-REL-001 to T-REL-009) |
+| Built and unit tested | Every push, in the `relay` workflow (T-REL-001 to T-REL-013) |
 | Against the desktop app's broker | Every push, in an Android 15 emulator: wrong password, connect, alert on screen and as a notification, simulated values labelled, Korean, unfolded layout |
 | On a real phone with the PC app | Not run yet (OPERATOR_REQUIRED) |
-| On Rokid glasses | Not run yet (OPERATOR_REQUIRED). Rokid's CXR-M SDK documents the first generation of Rokid Glasses. Whether it drives Rokid Glasses 2 is not confirmed |
+| On Rokid glasses | Not run yet (OPERATOR_REQUIRED). The relay uses Rokid's public CXR-L SDK through the Rokid companion app, the path Rokid offers phone apps for Rokid Glasses and Rokid Glasses 2. Its API has no stable reference yet, so the relay reaches it by name and says which call is missing if a release differs |
 
 ## Install
+
+Android 12 or later (Rokid's CXR-L SDK needs it).
 
 1. On the phone, open
    [Wavrel-Relay.apk](https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk)
@@ -54,16 +59,41 @@ address for a minute after five failed logins.
 
 ## Connect the glasses
 
-1. Turn the glasses on and keep them close. Press **Find glasses** and pick them from the list.
-2. Rokid's SDK checks a client secret and a licence file (`.lc`) issued for your glasses through
-   Rokid's developer program before it reconnects. Enter the secret and choose the file. Without
-   them the relay still tries the first connection, which Rokid's SDK does not check.
-   When Rokid's developer console asks for the app's package name, it is `com.wavrel.relay`.
+1. Install **Hi Rokid** (outside mainland China) or **Rokid AI** (inside it) and pair your glasses in
+   that app, as Rokid describes. That app keeps the Bluetooth link to the glasses.
+2. In the relay, press **Allow in Hi Rokid**. The Rokid app asks once whether Wavrel Relay may use
+   the glasses; answer yes. No Rokid developer account or licence file is needed on this path.
 3. Press **Show a test on the glasses**.
 
-The relay shows one screen at a time: a line saying whether it is an alert and where the values
-came from, the title, the body and the time, in green on black (black is clear on the lens). The
-screen closes after the alert's `ttl`. A newer alert replaces it.
+The approval is kept (sealed) on the phone and reused when the relay starts. **Forget approval**
+removes it; the next connection asks again.
+
+Even before that, Hi Rokid can show phone notifications on the lens. Turn on notifications for
+Wavrel Relay in Hi Rokid and every Wavrel alert the phone shows also appears on the lens as about
+two lines of text.
+
+Relay 0.9 and earlier used Rokid's CXR-M SDK, which needs a per-device licence file that Rokid
+issues only to business accounts. Relay 0.10 drops that path and removes the saved licence, client
+secret and Bluetooth details on first start.
+
+### What the lens shows
+
+One card at a time, green on black (black is clear on a waveguide display), laid out for Rokid's
+480 × 380 display: a top line with a marker, the app and the time, a thin rule, the card, another
+rule and a footer.
+
+| Card | Used by | Looks like |
+|---|---|---|
+| `status` | Room board | Up to five label and value rows |
+| `text` | Teleprompter, captions, a model's answer | Up to six lines |
+| `big` | Focus timer | One large value and a bar of 20 cells |
+| alert | Every alert | `▲` for attention, title, body, where the values came from |
+
+A lens app's card stays up until the app replaces or clears it. An alert is shown over it for the
+alert's `ttl` and then the card comes back. When a card keeps its shape (a timer counting down, a
+room changing state), only the texts that changed are sent. Rokid's own assistant can take the
+screen; the relay puts its card back when the screen is free again. Format:
+[docs/NOTIFY.md](../docs/NOTIFY.md#lens-cards-labouthud).
 
 ## Ask the PC out loud
 
@@ -74,6 +104,20 @@ characters, and the answer comes back as an alert: on the phone and on the glass
 "PC model". The relay records nothing itself; the phone's voice input does the listening.
 Format: [docs/NOTIFY.md](../docs/NOTIFY.md).
 
+## Captions and the glasses camera
+
+Two buttons work with lens apps in the desktop app's 안경 (Glasses) view:
+
+- **Turn on captions** runs the phone's own speech recognition, sentence after sentence, and sends
+  what it hears to the Captions app on `lab/in/caption`. The PC shows it on the lens and, with
+  translation on, adds the chosen model's translation under each sentence. The relay needs the
+  microphone permission for this, keeps the screen on while captions run, and stops them when the
+  screen closes (Android allows the microphone only in the foreground). No audio is kept.
+- **Ask with the glasses camera** asks for a spoken question, takes one picture with the glasses
+  camera through Rokid's SDK, shrinks it to fit the hub's 64 KB message limit, and sends both on
+  `lab/in/look` to the Look and ask app, which hands them to a picture-reading model on the PC.
+  The answer appears on the lens.
+
 ## What to check on the device
 
 These are open until someone runs them and records the result in
@@ -81,11 +125,13 @@ These are open until someone runs them and records the result in
 
 1. Phone and PC: the test alert arrives within a second and the phone notification appears.
 2. Wrong password: the relay says so and does not lock itself out.
-3. Glasses, first pairing, with and without the licence file.
-4. The alert screen appears, Korean text renders, and nothing is cut at the edges.
-5. A second alert inside the first one's `ttl` replaces the text (update) rather than flashing.
+3. Glasses: the Rokid app asks once, and the relay connects with the approval after a restart.
+4. Each card (status, text, big, alert) appears, Korean text and the `■□` bar render, and nothing is cut at the edges of Rokid Glasses 2's 480 × 380 display.
+5. A timer counting down updates in place rather than flashing; an alert shows over a card and the card comes back.
 6. With the phone locked for 30 minutes, alerts still reach the glasses.
-7. Rokid's own phone app: does it need to be closed while the relay holds the glasses?
+7. Rokid's assistant ("Hi Rokid"): the relay's card comes back after the assistant closes.
+9. Without approval, Hi Rokid's notification forwarding shows the relay's phone notifications on the lens.
+10. Captions reach the PC within a second of each sentence; a glasses picture arrives and is answered on the lens.
 8. Ask the PC out loud with a model running in the desktop app: the answer reaches the phone and the glasses, labelled "PC model".
 
 ## Privacy and security
@@ -93,10 +139,10 @@ These are open until someone runs them and records the result in
 - Everything stays on the local network. The relay refuses public addresses before it tries
   them, matching the broker's own rule. A host name is resolved first and the password goes
   only to a local address it resolves to.
-- The broker password, the Rokid secret and licence, and the glasses' link details are sealed
-  with an AES-GCM key held in the Android Keystore. Backups are off for this app.
-- The relay writes no logs. The glasses' Bluetooth address is never shown; the list of glasses
-  shows the last two characters only.
+- The broker password and the Rokid app's approval token are sealed with an AES-GCM key held in
+  the Android Keystore. Backups are off for this app.
+- The relay asks for no Bluetooth or location permission: the Rokid app owns the link to the
+  glasses. The relay writes no logs.
 - Simulated or replayed values are labelled on the phone and on the lens, as the alert format
   requires.
 
@@ -109,15 +155,17 @@ cd relay/android
 gradle testDebugUnitTest assembleDebug
 ```
 
-The Rokid SDK version is `rokidCxrVersion` in `gradle.properties`. The workflow log lists the
-versions Rokid's repository offers. Rokid has changed the parameters of `connectBluetooth`
-between releases, so the relay fills whichever form the SDK in use has
-([ConnectArgs.kt](android/app/src/main/java/com/wavrel/relay/ConnectArgs.kt)).
+The Rokid SDK version is `rokidCxrLinkVersion` in `gradle.properties`. The workflow log lists the
+versions Rokid's repository offers. Rokid has not published a stable reference for CXR-L, and
+community notes reconstructed from its AARs show calls renamed and parameters added between
+releases, so the relay calls it by name ([Sdk.kt](android/app/src/main/java/com/wavrel/relay/Sdk.kt),
+[RokidLink.kt](android/app/src/main/java/com/wavrel/relay/RokidLink.kt)) and reports which call is
+missing instead of crashing.
 
 ## Third-party code
 
 | Component | Licence |
 |---|---|
 | Eclipse Paho MQTT client 1.2.5 | EPL-2.0 or EDL-1.0 |
-| Gson, Retrofit, OkHttp, Okio | Apache-2.0 |
-| Rokid CXR-M SDK | Rokid's terms. Downloaded from Rokid's Maven repository at build time and not stored in this repository |
+| Gson | Apache-2.0 |
+| Rokid CXR-L SDK | Rokid's terms. Downloaded from Rokid's Maven repository at build time and not stored in this repository |

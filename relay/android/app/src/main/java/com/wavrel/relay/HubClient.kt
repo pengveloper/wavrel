@@ -17,7 +17,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
- * Subscribes to the PC hub's alert topic. Callbacks arrive on a background thread.
+ * Subscribes to the PC hub's alert topic and its lens-card topic. Callbacks arrive on a background thread.
  *
  * A wrong password is not retried: the hub blocks an address for a minute after five failed
  * logins, and retrying would lock the phone out while the user fixes the password.
@@ -27,6 +27,7 @@ class HubClient(
     private val password: String,
     private val onState: (Relay.Hub) -> Unit,
     private val onAlert: (Alert) -> Unit,
+    private val onHud: (HudCard) -> Unit = {},
 ) {
     private val worker = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "hub").apply { isDaemon = true } }
     @Volatile private var client: MqttAsyncClient? = null
@@ -64,7 +65,7 @@ class HubClient(
             if (closed) return
             attempt = 0
             try {
-                client?.subscribe(Alert.TOPIC, 0)
+                client?.subscribe(arrayOf(Alert.TOPIC, HudCard.TOPIC), intArrayOf(0, 0))
                 onState(Relay.Hub.ON)
             } catch (e: MqttException) {
                 onState(Relay.Hub.UNREACHABLE)
@@ -76,8 +77,14 @@ class HubClient(
         }
 
         override fun messageArrived(topic: String?, message: MqttMessage?) {
-            if (closed || topic != Alert.TOPIC || message == null) return
-            Alert.parse(String(message.payload, Charsets.UTF_8))?.let(onAlert)
+            if (closed || message == null) return
+            // A retained card is an old screen; the PC sends a fresh one when a lens app starts.
+            if (message.isRetained) return
+            val text = String(message.payload, Charsets.UTF_8)
+            when (topic) {
+                Alert.TOPIC -> Alert.parse(text)?.let(onAlert)
+                HudCard.TOPIC -> HudCard.parse(text)?.let(onHud)
+            }
         }
 
         override fun deliveryComplete(token: IMqttDeliveryToken?) = Unit

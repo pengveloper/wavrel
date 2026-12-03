@@ -32,6 +32,7 @@ claimed in this repository yet. See [Status](#status).
 - **Projects to follow.** The Projects view (and [wavrel.com/projects](https://wavrel.com/projects/)) walks through small experiments, from Wi-Fi motion to answers on the glasses, with parts, firmware, steps and success criteria. Each project is a JSON file in [`projects/`](projects/README.md), so new ones arrive by pull request. Every project also explains why it matters, what it combines with and how far it can grow, and links its concepts to the glossary. The first time the app opens, it offers three of them to start with. A project is marked checked on hardware only when a record from real boards, with every success criterion passed, is in [`evidence/`](evidence/README.md); the Projects view makes that record.
 - **Learn.** The Learn view (and [wavrel.com/learn](https://wavrel.com/learn/)) has a model atlas of open models from NVIDIA, Meta, xAI, Google, OpenAI, Alibaba and Mistral, with size, abilities, license and an estimate of whether each one fits your PC's graphics memory, plus a glossary of model and ESP32 terms in plain words. Both are JSON in [`learn/`](learn/README.md) with sources and a checked date.
 - **Alerts for glasses and phones.** Rules and validation sessions publish one short sentence at a time on a single topic that only the app can write to, so a wearable app needs nothing but an MQTT subscription. A full-screen black page previews what the glasses would show. [Wavrel Relay](relay/README.md), an Android app, receives them as phone notifications and puts them on Rokid glasses. It is built, unit tested and run in an emulator against the app's broker in CI; it has not run on real glasses yet. Format: [docs/NOTIFY.md](docs/NOTIFY.md).
+- **Lens apps for Rokid glasses.** The Glasses view keeps one card on the lens: a room board, a focus timer, a teleprompter, the last answer from the PC's model, live captions with translation by a local model, or "look and ask", which sends one picture from the glasses camera to a picture-reading model on this PC. Cards go out on `lab/out/hud` only when something changed, alerts appear over them and hand them back, and a preview draws exactly what the 480 × 380 green lens shows. Wavrel Relay reaches Rokid Glasses and Rokid Glasses 2 through Rokid's public CXR-L SDK and the Hi Rokid app, after one approval and with no developer licence file. Not yet run on real glasses.
 
 | First run | Hub panel |
 |---|---|
@@ -79,7 +80,7 @@ central view is needed. That relay is on the roadmap, not in this version.
 ## Security
 
 The app listens on your LAN, so it is built defensively. The window is sandboxed, loads
-only files shipped with the app, and reaches the system through twenty validated calls.
+only files shipped with the app, and reaches the system through 21 validated calls.
 The hub requires a password, accepts only private-range addresses, limits failed logins,
 connection count and message size, and stores the password with Windows credential
 protection. The executable is hardened with Electron fuses, and CI audits dependencies and
@@ -157,7 +158,7 @@ The evidence table is in [evidence/EVIDENCE-P1.md](evidence/EVIDENCE-P1.md).
 ## Tests
 
 ```sh
-npm test            # data layer (T-CON-001..027), hub (T-HUB-001..010), models (T-MOD-001..010), camera (T-CAM-001..002), relay server and link (T-SRV-001..010, T-LNK-001), projects (T-PRJ-001..007), eval sets (T-BEN-001..002), model atlas and glossary (T-LRN-001..004), language (T-I18N-001..004)
+npm test            # data layer (T-CON-001..029), hub (T-HUB-001..010), models (T-MOD-001..010), camera (T-CAM-001..002), relay server and link (T-SRV-001..010, T-LNK-001), projects (T-PRJ-001..007), eval sets (T-BEN-001..002), model atlas and glossary (T-LRN-001..004), language (T-I18N-001..004)
 npm run test:app    # starts the real app: isolation, first run, auth, message flow, alerts, English
 ```
 

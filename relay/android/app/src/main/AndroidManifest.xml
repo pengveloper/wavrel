@@ -9,26 +9,22 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
 
-    <!-- Rokid glasses, over Bluetooth. Location is only asked for on Android 11 and older,
-         where Bluetooth scanning needs it. -->
-    <uses-permission android:name="android.permission.BLUETOOTH" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
-    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
-        android:usesPermissionFlags="neverForLocation"
-        tools:targetApi="31" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- The glasses are reached through the Rokid companion app (Hi Rokid or Rokid AI), which owns
+         Bluetooth, so the relay asks for no Bluetooth or location permission of its own. -->
+
+    <!-- Captions: the phone's own speech recognition, only while the relay's screen is open. No audio is kept. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- Running with the screen off, and alerts on the phone -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
-
-    <!-- The Ask button hands speech to the phone's own voice input. -->
+    <!-- The companion apps, and the phone's own voice input for the Ask button. -->
     <queries>
+        <!-- The Rokid companion apps: Hi Rokid outside mainland China, Rokid AI inside it. -->
+        <package android:name="com.rokid.sprite.global.aiapp" />
+        <package android:name="com.rokid.sprite.aiapp" />
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>

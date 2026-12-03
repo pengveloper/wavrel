@@ -107,6 +107,7 @@ test('T-HUB-010 알림 토픽은 앱만 낼 수 있고, 기기는 받기만 한�
   rogue.publish('lab/out/notify', '{"title":"forged"}'); await wait(200);
   assert.deepEqual(seen, []); assert.deepEqual(toWindow, []); assert.equal(hub.status().counts.publishRejected, 1);
   assert.equal(validTopic('lab/out/notify'), false); assert.equal(validTopic('lab/out/notify', true), true);
+  assert.equal(validTopic('lab/out/hud'), false, 'lens cards are the app\'s alone too'); assert.equal(validTopic('lab/out/hud', true), true);
   assert.equal(hub.publish('lab/out/notify', '{"v":1,"title":"거실: 움직임"}'), true); await wait(200);
   assert.deepEqual(seen, ['{"v":1,"title":"거실: 움직임"}']);
   glasses.end(true); rogue.end(true); await hub.stop();

@@ -136,24 +136,35 @@
   <section class="sec" aria-labelledby="glass-title">
     <div class="wrap split">
       <div>
-        <h2 id="glass-title">Alerts on your phone, then on your glasses</h2>
-        <p class="intro">Rules and validation sessions turn what happened into one short sentence. A receiver needs nothing but an MQTT subscription to show it.</p>
+        <h2 id="glass-title">Lens apps for Rokid glasses</h2>
+        <p class="intro">Wavrel on your PC keeps one card on the lens. Wavrel Relay on your phone draws it on the 480 × 380 green display of Rokid Glasses 2 through the Hi Rokid app.</p>
         <ol class="steps">
-          <li><strong>The app writes a sentence</strong><span>When motion starts on a link, a device enters a room, or a validation session counts a crossing.</span></li>
-          <li><strong>It goes out on one topic</strong><span>Only the app can write to <code>lab/out/notify</code>; boards can only read it.</span></li>
-          <li><strong>Your phone receives it</strong><span>Wavrel Relay, an Android app on the same Wi-Fi, shows it as a notification.</span></li>
-          <li><strong>Your Rokid glasses show it</strong><span>Green on black, closed again after the alert's set time.</span></li>
+          <li><strong>Allow it once in Hi Rokid</strong><span>It uses CXR-L, the path Rokid publishes for phone apps, so no developer licence file is needed. Before that, Hi Rokid's notification forwarding already puts Wavrel alerts on the lens.</span></li>
+          <li><strong>Pick a lens app in the Glasses view</strong><span>One app uses the lens at a time, and cards go out on <code>lab/out/hud</code>, which only the app can write to.</span></li>
+          <li><strong>Only what changed is sent</strong><span>A card that keeps its shape is updated in place, so even a timer counting down does not flicker.</span></li>
+          <li><strong>Alerts appear over it and hand it back</strong><span>After a motion alert, the board or the teleprompter comes straight back.</span></li>
         </ol>
+        <ul class="apps" aria-label="Lens apps">
+          <li><b>Room board</b><span>Motion on each link, the room of your pinned devices, the LED, link health</span></li>
+          <li><b>Focus timer</b><span>Large digits, a shrinking bar, an alert at the end</span></li>
+          <li><b>Teleprompter</b><span>Your script split to fit the lens, at your pace</span></li>
+          <li><b>Ask the PC</b><span>A spoken question and the answer from the model on this PC</span></li>
+          <li><b>Captions</b><span>What the phone hears, translated by the model on this PC</span></li>
+          <li><b>Look and ask</b><span>One glasses picture, to the picture-reading model on this PC only</span></li>
+        </ul>
       </div>
       <div class="lens-wrap">
-        <div class="lens" role="img" aria-label="Example of the lens screen. Attention, simulated. Living room CSI: motion. Score 1.16, threshold 0.5.">
-          <p class="l-tag">Attention · Simulated</p>
-          <p class="l-title">Living room CSI: motion</p>
-          <p class="l-body">Score 1.16 · threshold 0.5</p>
-          <p class="l-time">9:41 PM</p>
+        <div class="hud">
+          <div class="hud-lens" role="img" aria-label="Example of the lens screen. Rooms, 9:41 PM. Movement. Living room link movement, pinned devices in the workshop, LED sky blue, links 2 of 2 answering. 2 links, 3 devices.">
+            <p class="h-head">◆ ROOMS · 9:41 PM</p><i class="h-rule"></i>
+            <p class="h-title">Movement</p>
+            <dl class="h-rows"><div><dt>Living room</dt><dd>Movement</dd></div><div><dt>Pinned devices</dt><dd>Workshop</dd></div><div><dt>LED</dt><dd>Sky blue</dd></div><div><dt>Links</dt><dd>2/2 answering</dd></div></dl>
+            <i class="h-rule"></i><p class="h-foot">2 links · 3 devices</p>
+          </div>
+          <i class="hc tl"></i><i class="hc tr"></i><i class="hc bl"></i><i class="hc br"></i>
         </div>
-        <p class="cap">A drawing of what the glasses show. On the lens, black is transparent.</p>
-        <p class="status">The phone app has been tested in an Android emulator in CI against Wavrel's own hub. It has not yet run on a real phone or real glasses.</p>
+        <p class="cap">A drawing of the card the PC sends, laid out as on the lens. On the lens, black is transparent. The rings around it are decoration.</p>
+        <p class="status">The phone app has been tested in an Android emulator in CI against Wavrel's own hub. It has not yet run on a real phone or on Rokid Glasses 2.</p>
       </div>
     </div>
   </section>
@@ -193,7 +204,7 @@
           <div class="acts"><a class="btn btn-main" href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-win-x64.zip">Download for Windows</a><a class="btn" href="https://github.com/pengveloper/wavrel/releases/latest">Release notes</a></div>
         </li>
         <li>
-          <div><h3>Wavrel Relay for Android</h3><span class="state">0.9.0 · Android 9 or later</span></div>
+          <div><h3>Wavrel Relay for Android</h3><span class="state">0.9.0 · Android 12 or later</span></div>
           <p>Shows the PC's alerts on Rokid glasses and lets you ask the PC out loud from the glasses. When Android asks, allow installing from this source. Later versions install over this one.</p>
           <div class="acts"><a class="btn btn-main" href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Download the APK</a><a class="btn" href="https://github.com/pengveloper/wavrel/blob/main/relay/README.md">How to install it</a></div>
         </li>

@@ -1,0 +1,133 @@
+{
+  "id": "glasses-board",
+  "order": 12,
+  "level": 2,
+  "minutes": 30,
+  "demo": true,
+  "status": "OPERATOR_REQUIRED",
+  "title": {
+    "ko": "안경에 집 상황판 띄우기",
+    "en": "A home board on your glasses"
+  },
+  "summary": {
+    "ko": "Wi‑Fi 링크의 움직임, 고정한 기기가 있는 방, LED, 링크 상태를 로키드 렌즈에 한 장으로 띄우고, 바뀔 때만 고칩니다. 알림은 그 위에 잠깐 떴다가 상황판을 돌려줍니다.",
+    "en": "Keep motion on your Wi-Fi links, the room your pinned devices are in, the LED and link health on the Rokid lens as one card that changes only when something does. Alerts appear over it briefly and hand it back."
+  },
+  "learn": {
+    "ko": [
+      "렌즈 카드(lab/out/hud)와 바뀐 글자만 보내기",
+      "한 색 화면에서 밝기와 굵기로 구분하기"
+    ],
+    "en": [
+      "Lens cards (lab/out/hud) and sending only what changed",
+      "Telling things apart by brightness and weight on a one-colour display"
+    ]
+  },
+  "about": {
+    "why": {
+      "ko": "알림은 일이 생겼을 때만 오지만, 상황판은 지금 상태를 계속 보여 줍니다. 눈앞에 늘 떠 있는 작은 화면은 손과 시선을 묶지 않고 상황을 알게 해 주는 헤드업 디스플레이의 기본이고, 센서 값을 사람이 한눈에 읽는 모양으로 줄이는 연습이 됩니다.",
+      "en": "Alerts come only when something happens; a board shows how things are right now. A small screen that is always in view, without tying up your hands or eyes, is the essence of a head-up display, and it is practice in boiling sensor values down to what a person reads at a glance."
+    },
+    "uses": {
+      "ko": [
+        "거실에 사람이 있는지 집안일하며 보기",
+        "작업실 장비와 링크가 살아 있는지 확인",
+        "손님이 오기 전 현관과 조명 상태 확인"
+      ],
+      "en": [
+        "Seeing whether anyone is in the living room while doing chores",
+        "Checking that workshop links and gear are alive",
+        "Glancing at the door and lights before guests arrive"
+      ]
+    },
+    "combine": [
+      {
+        "with": "glasses-alert",
+        "ko": "상황판을 띄워 둔 채 움직임 알림을 받으면, 알림이 지나간 뒤 상황판이 돌아옵니다.",
+        "en": "Keep the board up and get motion alerts; the board comes back after each one."
+      },
+      {
+        "with": "ble-rooms",
+        "ko": "고정한 태그가 있는 방을 상황판 한 줄로 띄웁니다.",
+        "en": "Show the room your pinned tag is in as one row."
+      },
+      {
+        "with": "led-status",
+        "ko": "LED 색이 무엇을 뜻하는지 상황판에서 함께 봅니다.",
+        "en": "See what the LED colour means right on the board."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "방 상황 한 장 (이 프로젝트)",
+        "방마다 쪽을 넘기는 여러 장 상황판",
+        "오래 조용하거나 이상한 패턴만 강조하는 상황판",
+        "모델이 하루를 세 줄로 요약해 아침에 띄우기"
+      ],
+      "en": [
+        "One card of the rooms (this project)",
+        "Several cards, one per room, to flip through",
+        "A board that highlights only long quiet or unusual patterns",
+        "A model summarising the day in three lines each morning"
+      ]
+    },
+    "terms": [
+      "hud",
+      "waveguide",
+      "topic",
+      "edge"
+    ]
+  },
+  "parts": [
+    "esp32-s3",
+    "router",
+    "phone",
+    "rokid"
+  ],
+  "firmware": [
+    {
+      "name": "ESPectre",
+      "url": "https://espectre.dev/tools/flash/"
+    },
+    {
+      "name": "Wavrel Relay",
+      "url": "https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk"
+    }
+  ],
+  "steps": [
+    {
+      "ko": "휴대폰에 Wavrel Relay를 설치하고, Hi Rokid 앱에서 안경을 연결한 뒤 Relay의 'Hi Rokid에서 허용하기'를 누릅니다.",
+      "en": "Install Wavrel Relay, pair the glasses in the Hi Rokid app, then press 'Allow in Hi Rokid' in Relay."
+    },
+    {
+      "ko": "Relay에 허브 창의 Host 주소와 비밀번호를 넣고 릴레이를 시작합니다.",
+      "en": "Enter the Host address and password from the hub panel in Relay and start it.",
+      "view": "nodes"
+    },
+    {
+      "ko": "안경 화면에서 '방 상황판'을 켜고, 보여 줄 줄을 고릅니다.",
+      "en": "Turn on 'Room board' in the Glasses view and choose the rows to show.",
+      "view": "lens"
+    },
+    {
+      "ko": "링크 사이를 걸어 지나가며 렌즈의 '움직임'이 몇 초 안에 바뀌는지 봅니다.",
+      "en": "Walk through a link and watch 'Movement' change on the lens within a few seconds."
+    }
+  ],
+  "setup": {
+    "lens": "room",
+    "open": "lens"
+  },
+  "success": {
+    "ko": [
+      "움직임이 생기면 몇 초 안에 렌즈의 줄이 바뀐다",
+      "알림이 지나간 뒤 상황판이 다시 뜬다",
+      "시뮬레이터 값이면 렌즈 아랫줄에 그렇게 적힌다"
+    ],
+    "en": [
+      "A row on the lens changes within a few seconds of motion",
+      "The board comes back after an alert",
+      "Simulator values are labelled on the lens's bottom line"
+    ]
+  }
+}

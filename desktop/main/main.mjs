@@ -131,6 +131,13 @@ function wireIpc() {
     const r = await models.ask({ model: a.model, prompt: a.prompt, system: a.system, maxTokens: a.maxTokens, images: [shot.b64] });
     return { ...r, image: 'data:image/jpeg;base64,' + shot.b64, imageBytes: shot.bytes };
   });
+  // A picture from the glasses camera, sent by the phone relay on lab/in/look and handed over by the
+  // window: only a JPEG (base64 starting with the JPEG marker) goes to the model server, nowhere else.
+  handle('models:see', arg => {
+    const a = arg && typeof arg === 'object' ? arg : {};
+    if (typeof a.image !== 'string' || !a.image.startsWith('/9j/')) return { ok: false, error: 'BAD_IMAGE' };
+    return models.ask({ model: a.model, prompt: a.prompt, system: a.system, maxTokens: a.maxTokens, images: [a.image] });
+  });
   handle('models:chat', arg => models.chat(arg && typeof arg === 'object' ? { model: arg.model, messages: arg.messages, tools: arg.tools, maxTokens: arg.maxTokens } : {}));
   handle('models:embed', arg => models.embed(arg && typeof arg === 'object' ? { model: arg.model, input: arg.input } : {}));
   handle('models:url', raw => { if (!models.setUrl(raw)) return { ok: false, url: models.url }; store.setModelUrl(models.url); return { ok: true, url: models.url }; });

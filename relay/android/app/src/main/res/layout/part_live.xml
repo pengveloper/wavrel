@@ -205,4 +205,34 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/ask_help" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/captions"
+            style="@style/Action.Secondary"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/captions_on" />
+
+        <Button
+            android:id="@+id/look"
+            style="@style/Action.Secondary"
+            android:layout_width="0dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:text="@string/look_button" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/lens_apps_help"
+        style="@style/Text.Help"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:text="@string/lens_apps_help" />
 </LinearLayout>

@@ -104,9 +104,9 @@
         </header>
         <div class="cols3">
           <section><h3>/en/learn/</h3><ul class="dots"><li>The hub's alert topic (lab/out/notify)</li><li>How the phone hands alerts to the glasses</li></ul>
-            <h3>Parts</h3><ul class="dots"><li>ESP32-S3 dev board (DevKitC-1, N16R8)</li><li>2.4 GHz Wi-Fi router (the one at home)</li><li>Android phone (Android 9 or later)</li><li>Rokid glasses</li></ul>
+            <h3>Parts</h3><ul class="dots"><li>ESP32-S3 dev board (DevKitC-1, N16R8)</li><li>2.4 GHz Wi-Fi router (the one at home)</li><li>Android phone (Android 12 or later)</li><li>Rokid glasses</li></ul>
             <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://espectre.dev/tools/flash/">ESPectre</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
-          <section><h3>Steps</h3><ol class="steps"><li>Install Wavrel Relay on the phone and enter the Host address and password from the hub panel.</li><li>Connect the glasses in Relay and send a test alert to see it on the lens.</li><li>Turn on the 'notify on motion' rule in Automation.</li><li>Preview how it looks on the lens in the glasses screen.</li></ol></section>
+          <section><h3>Steps</h3><ol class="steps"><li>Install Wavrel Relay on the phone and enter the Host address and password from the hub panel.</li><li>Pair the glasses in the Hi Rokid app, press 'Allow in Hi Rokid' in Relay, then 'Show a test on the glasses' to see it on the lens.</li><li>Turn on the 'notify on motion' rule in Automation.</li><li>Preview how it looks on the lens in the glasses screen.</li></ol></section>
           <section><h3>It works when</h3><ul class="dots ok"><li>An alert reaches the lens a few seconds after motion</li><li>Simulator alerts carry the 'simulated' label</li></ul>
             <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on the rule: motion on any node → an alert</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
         </div>
@@ -128,7 +128,7 @@
         </header>
         <div class="cols3">
           <section><h3>/en/learn/</h3><ul class="dots"><li>Comparing local models for speed and quality</li><li>Instructions that keep answers short enough for a lens</li></ul>
-            <h3>Parts</h3><ul class="dots"><li>A PC with Ollama installed (faster with a GPU)</li><li>Android phone (Android 9 or later)</li><li>Rokid glasses</li></ul>
+            <h3>Parts</h3><ul class="dots"><li>A PC with Ollama installed (faster with a GPU)</li><li>Android phone (Android 12 or later)</li><li>Rokid glasses</li></ul>
             <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
           <section><h3>Steps</h3><ol class="steps"><li>Install Ollama and pull one small model (around 4B, say).</li><li>In the Models view, ask two or three models the same question and compare.</li><li>Turn on 'Answer questions from phone and glasses' and pick the model.</li><li>Ask with 'Ask the PC out loud' in Relay.</li></ol></section>
           <section><h3>It works when</h3><ul class="dots ok"><li>The answer reaches the lens within 10 seconds</li><li>The answer fits in two lines</li></ul>
@@ -308,6 +308,78 @@
           <h3>Combine it with</h3><ul class="dots"><li><a href="#led-status">Show status on an LED strip</a>: Control the same LED in words instead of with rules.</li><li><a href="#ask-the-room">Ask about the room from your glasses</a>: With tools in questions from the glasses, you can control devices by voice from the lens.</li><li><a href="#door-camera">Watch and ask the front-door camera</a>: Have a model that sees the camera call a tool on a condition, such as 'red light if someone is there'.</li></ul>
           <h3>Where it can go next</h3><ol class="grow"><li>One LED tool (this project)</li><li>More tools: send a notice, switch rules on and off</li><li>Tools in voice questions from the glasses</li><li>An agent that plans several steps itself (keeping the allow-list and approval)</li><li>Double confirmation and a run log for risky actions</li></ol>
           <p class="small">Concepts you pick up: <a href="/en/learn/#t-tool-calling">Tool calling</a>, <a href="/en/learn/#t-agent">Agent</a>, <a href="/en/learn/#t-prompt">Prompt and system prompt</a>, <a href="/en/learn/#t-addressable-led">Addressable LEDs (WS2812B)</a>, <a href="/en/learn/#t-mqtt">MQTT</a></p>
+        </div>
+      </article>
+      <article class="proj" id="glasses-board" aria-labelledby="glasses-board-t">
+        <header>
+          <p class="num">12</p>
+          <h2 id="glasses-board-t">A home board on your glasses</h2>
+          <p class="meta"><span class="state">Medium</span><span class="state">About 30 min</span><span class="state">Not yet checked on hardware</span></p>
+          <p class="sum">Keep motion on your Wi-Fi links, the room your pinned devices are in, the LED and link health on the Rokid lens as one card that changes only when something does. Alerts appear over it briefly and hand it back.</p>
+          <p><a href="/demo/?lang=en#projects">Try it in the demo first</a></p>
+        </header>
+        <div class="cols3">
+          <section><h3>/en/learn/</h3><ul class="dots"><li>Lens cards (lab/out/hud) and sending only what changed</li><li>Telling things apart by brightness and weight on a one-colour display</li></ul>
+            <h3>Parts</h3><ul class="dots"><li>ESP32-S3 dev board (DevKitC-1, N16R8)</li><li>2.4 GHz Wi-Fi router (the one at home)</li><li>Android phone (Android 12 or later)</li><li>Rokid glasses</li></ul>
+            <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://espectre.dev/tools/flash/">ESPectre</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
+          <section><h3>Steps</h3><ol class="steps"><li>Install Wavrel Relay, pair the glasses in the Hi Rokid app, then press 'Allow in Hi Rokid' in Relay.</li><li>Enter the Host address and password from the hub panel in Relay and start it.</li><li>Turn on 'Room board' in the Glasses view and choose the rows to show.</li><li>Walk through a link and watch 'Movement' change on the lens within a few seconds.</li></ol></section>
+          <section><h3>It works when</h3><ul class="dots ok"><li>A row on the lens changes within a few seconds of motion</li><li>The board comes back after an alert</li><li>Simulator values are labelled on the lens's bottom line</li></ul>
+            <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on the lens app 'Room board' in the Glasses view</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">Alerts come only when something happens; a board shows how things are right now. A small screen that is always in view, without tying up your hands or eyes, is the essence of a head-up display, and it is practice in boiling sensor values down to what a person reads at a glance.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Seeing whether anyone is in the living room while doing chores</li><li>Checking that workshop links and gear are alive</li><li>Glancing at the door and lights before guests arrive</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#glasses-alert">Get motion alerts on your glasses</a>: Keep the board up and get motion alerts; the board comes back after each one.</li><li><a href="#ble-rooms">Tell which room you are in with Bluetooth</a>: Show the room your pinned tag is in as one row.</li><li><a href="#led-status">Show status on an LED strip</a>: See what the LED colour means right on the board.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>One card of the rooms (this project)</li><li>Several cards, one per room, to flip through</li><li>A board that highlights only long quiet or unusual patterns</li><li>A model summarising the day in three lines each morning</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-hud">Head-up display (HUD)</a>, <a href="/en/learn/#t-waveguide">Waveguide display</a>, <a href="/en/learn/#t-topic">Topic</a>, <a href="/en/learn/#t-edge">Edge processing</a></p>
+        </div>
+      </article>
+      <article class="proj" id="glasses-captions" aria-labelledby="glasses-captions-t">
+        <header>
+          <p class="num">13</p>
+          <h2 id="glasses-captions-t">Live captions and translation on your glasses</h2>
+          <p class="meta"><span class="state">Medium</span><span class="state">About 30 min</span><span class="state">Not yet checked on hardware</span></p>
+          <p class="sum">Show what the phone hears as captions on the Rokid lens, sentence by sentence, with an open model on this PC translating each finished sentence underneath. The phone's speech recognition turns speech into text, and no audio is kept.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/en/learn/</h3><ul class="dots"><li>Partial and final results in speech recognition</li><li>Translating short sentences with a small model</li></ul>
+            <h3>Parts</h3><ul class="dots"><li>A PC with Ollama installed (faster with a GPU)</li><li>Android phone (Android 12 or later)</li><li>Rokid glasses</li></ul>
+            <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
+          <section><h3>Steps</h3><ol class="steps"><li>Install Ollama and get a small model for translation (for example gemma3:4b) in the Models view.</li><li>Turn on 'Captions' in the Glasses view and choose the language and the model.</li><li>Press 'Turn on captions' in Wavrel Relay on the phone and allow the microphone.</li><li>Say a sentence or two and time how long the original and the translation take to reach the lens.</li></ol></section>
+          <section><h3>It works when</h3><ul class="dots ok"><li>A spoken sentence reaches the lens within 2 seconds</li><li>With translation on, each finished sentence gets a translation underneath</li></ul>
+            <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on the lens app 'Captions' in the Glasses view</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">Captions for people who find it hard to hear, and translation when talking across languages, are the most immediately useful glasses features. Building the chain of speech recognition, a small language model and a display in front of your eyes shows you, first hand, where it is slow and where it goes wrong.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Following a lecture or meeting in another language</li><li>Reading what someone says in a noisy place</li><li>Short conversations with visitors who speak another language</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#model-sizes">Compare a small and a larger model</a>: Compare translation speed and quality between a small and a large model.</li><li><a href="#ask-the-docs">Ask your own documents (RAG)</a>: Collect meeting captions and ask about them like a document.</li><li><a href="#glasses-look">Ask what the glasses see</a>: Ask the glasses camera what a menu or sign says.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>Captions from the phone's microphone (this project)</li><li>Telling speakers apart and summarising</li><li>Hearing only the other person through the glasses' microphones</li><li>Switching to a speech model on the PC to work without the internet</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-speech-recognition">Speech recognition</a>, <a href="/en/learn/#t-hud">Head-up display (HUD)</a>, <a href="/en/learn/#t-tokens-per-second">Tokens per second and time to first token</a>, <a href="/en/learn/#t-hallucination">Hallucination</a></p>
+        </div>
+      </article>
+      <article class="proj" id="glasses-look" aria-labelledby="glasses-look-t">
+        <header>
+          <p class="num">14</p>
+          <h2 id="glasses-look-t">Ask what the glasses see</h2>
+          <p class="meta"><span class="state">Medium</span><span class="state">About 25 min</span><span class="state">Not yet checked on hardware</span></p>
+          <p class="sum">Take one picture with the glasses camera, send it with your question to a picture-reading model on this PC, and read the answer on the lens. The phone shrinks the picture, and it goes only through the home hub to the model on this PC.</p>
+          
+        </header>
+        <div class="cols3">
+          <section><h3>/en/learn/</h3><ul class="dots"><li>What a picture-reading (multimodal) model can and cannot do</li><li>Shrinking a picture to fit a 64 KB message</li></ul>
+            <h3>Parts</h3><ul class="dots"><li>A PC with Ollama installed (faster with a GPU)</li><li>Android phone (Android 12 or later)</li><li>Rokid glasses</li></ul>
+            <h3>Firmware and tools</h3><ul class="dots"><li><a href="https://ollama.com/download">Ollama</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
+          <section><h3>Steps</h3><ol class="steps"><li>Install Ollama and get a picture-reading model (for example gemma3:4b) in the Models view.</li><li>Turn on 'Look and ask' in the Glasses view and choose the picture-reading model.</li><li>Press 'Ask with the glasses camera' in Wavrel Relay and say your question.</li><li>Compare the answer on the lens with the picture in the Glasses view to check the model said only what it saw.</li></ol></section>
+          <section><h3>It works when</h3><ul class="dots ok"><li>An answer reaches the lens within 10 seconds of asking</li><li>The picture goes only to the model on this PC and is not kept anywhere else</li></ul>
+            <h3>What 'Set up for this project' does in the app</h3><ul class="dots"><li>Turn on the lens app 'Look and ask' in the Glasses view</li><li>Nothing else changes, and Undo puts it back</li></ul></section>
+        </div>
+        <div class="deep">
+          <h3>Why it matters</h3><p class="why">Being able to ask about what is in front of you turns signs, manuals, parts and menus into questions. Sending the picture only to an open model on your own PC, not a cloud, is good practice in using multimodal models while keeping things private.</p>
+          <h3>What you can do with it</h3><ul class="dots"><li>Asking the name or pinout of a part</li><li>Reading and translating signs and menus</li><li>Checking whether what you are looking for is in front of you</li></ul>
+          <h3>Combine it with</h3><ul class="dots"><li><a href="#door-camera">Watch and ask the front-door camera</a>: Compare which sees better, the home camera or the glasses camera.</li><li><a href="#glasses-captions">Live captions and translation on your glasses</a>: Keep text it read on the lens like translated captions.</li><li><a href="#voice-led">Turn on the LED in words (tool calling)</a>: Answer questions such as 'is this on?' with the LED too.</li></ul>
+          <h3>Where it can go next</h3><ol class="grow"><li>One picture, one question (this project)</li><li>Taking a picture every few seconds and saying only what changed</li><li>Finding manuals to back the answer (RAG)</li><li>Seeing, deciding and acting on devices with tool calling</li></ol>
+          <p class="small">Concepts you pick up: <a href="/en/learn/#t-multimodal">Multimodal</a>, <a href="/en/learn/#t-hud">Head-up display (HUD)</a>, <a href="/en/learn/#t-rag">RAG (retrieval-augmented generation)</a>, <a href="/en/learn/#t-tool-calling">Tool calling</a></p>
         </div>
       </article>
   </div>

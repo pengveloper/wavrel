@@ -136,24 +136,35 @@
   <section class="sec" aria-labelledby="glass-title">
     <div class="wrap split">
       <div>
-        <h2 id="glass-title">알림은 휴대폰을 거쳐 안경까지</h2>
-        <p class="intro">규칙이나 검증 세션이 짧은 문장 하나를 만들면, 받는 쪽은 MQTT 구독만으로 그 문장을 띄울 수 있습니다.</p>
+        <h2 id="glass-title">로키드 안경에 띄우는 렌즈 앱</h2>
+        <p class="intro">PC의 Wavrel이 렌즈에 카드 한 장을 띄워 둡니다. 휴대폰의 Wavrel Relay가 Hi Rokid 앱을 거쳐 Rokid Glasses 2의 480 × 380 초록 화면에 그대로 그립니다.</p>
         <ol class="steps">
-          <li><strong>앱이 문장을 만듭니다</strong><span>링크에서 움직임이 시작되거나, 기기가 방에 들어오거나, 검증 세션에서 한 번 지날 때마다.</span></li>
-          <li><strong>한 토픽으로만 나갑니다</strong><span><code>lab/out/notify</code>에는 앱만 쓸 수 있고 보드는 읽기만 합니다.</span></li>
-          <li><strong>휴대폰이 받습니다</strong><span>안드로이드 앱 Wavrel Relay가 같은 와이파이에서 받아 알림으로 띄웁니다.</span></li>
-          <li><strong>로키드 안경에 뜹니다</strong><span>검은 바탕에 초록 글씨로 보여 주고, 정해진 시간이 지나면 닫습니다.</span></li>
+          <li><strong>Hi Rokid 앱에서 한 번 허용합니다</strong><span>Rokid가 공개한 CXR-L 방식이라 개발자 인증 파일이 필요 없습니다. 허용하기 전에도 Hi Rokid 알림 전달로 Wavrel 알림이 렌즈에 뜹니다.</span></li>
+          <li><strong>안경 화면에서 렌즈 앱을 고릅니다</strong><span>한 번에 하나가 렌즈를 쓰고, 카드는 <code>lab/out/hud</code>로 나갑니다. 이 토픽에는 앱만 쓸 수 있습니다.</span></li>
+          <li><strong>바뀐 글자만 보냅니다</strong><span>모양이 같은 카드는 그 자리에서 고치므로, 줄어드는 타이머도 깜빡이지 않습니다.</span></li>
+          <li><strong>알림은 위에 잠깐 떴다가 돌려줍니다</strong><span>움직임 알림이 지나가면 상황판이나 프롬프터가 그대로 돌아옵니다.</span></li>
         </ol>
+        <ul class="apps" aria-label="렌즈 앱">
+          <li><b>방 상황판</b><span>링크의 움직임, 고정한 기기가 있는 방, LED, 링크 상태</span></li>
+          <li><b>집중 타이머</b><span>큰 숫자와 줄어드는 막대, 끝나면 알림</span></li>
+          <li><b>프롬프터</b><span>대본을 렌즈 폭에 맞춰 나눠 정한 속도로</span></li>
+          <li><b>PC에 묻기</b><span>말로 한 질문과 이 PC 모델의 답</span></li>
+          <li><b>자막·번역</b><span>휴대폰이 들은 말과 이 PC 모델의 번역</span></li>
+          <li><b>보고 묻기</b><span>안경 카메라 사진 한 장을 이 PC의 사진 읽는 모델에게만</span></li>
+        </ul>
       </div>
       <div class="lens-wrap">
-        <div class="lens" role="img" aria-label="안경 렌즈 화면 예시. 주의, 시뮬레이션. 거실 CSI: 움직임. 점수 1.16, 임계값 0.5.">
-          <p class="l-tag">주의 · 시뮬레이션</p>
-          <p class="l-title">거실 CSI: 움직임</p>
-          <p class="l-body">점수 1.16 · 임계값 0.5</p>
-          <p class="l-time">오후 9:41</p>
+        <div class="hud">
+          <div class="hud-lens" role="img" aria-label="렌즈 화면 예시. 방 상황, 오후 9:41. 움직임이 있습니다. 거실 링크 움직임, 고정한 기기 작업실, LED 하늘색, 링크 상태 2/2 응답. 링크 2개, 기기 3개.">
+            <p class="h-head">◆ 방 상황 · 오후 9:41</p><i class="h-rule"></i>
+            <p class="h-title">움직임이 있습니다</p>
+            <dl class="h-rows"><div><dt>거실 링크</dt><dd>움직임</dd></div><div><dt>고정한 기기</dt><dd>작업실</dd></div><div><dt>LED</dt><dd>하늘색</dd></div><div><dt>링크 상태</dt><dd>2/2 응답</dd></div></dl>
+            <i class="h-rule"></i><p class="h-foot">링크 2개 · 기기 3개</p>
+          </div>
+          <i class="hc tl"></i><i class="hc tr"></i><i class="hc bl"></i><i class="hc br"></i>
         </div>
-        <p class="cap">안경에 뜨는 화면을 옮겨 그린 예시입니다. 렌즈에서는 검은색이 투명하게 보입니다.</p>
-        <p class="status">휴대폰 앱은 CI의 안드로이드 에뮬레이터에서 Wavrel의 허브와 함께 시험했습니다. 실제 휴대폰과 안경에서는 아직 시험하지 않았습니다.</p>
+        <p class="cap">PC가 보내는 카드를 렌즈와 같은 배치로 옮겨 그린 예시입니다. 렌즈에서는 검은색이 투명하게 보입니다. 둘레의 링 그림은 장식입니다.</p>
+        <p class="status">휴대폰 앱은 CI의 안드로이드 에뮬레이터에서 Wavrel의 허브와 함께 시험했습니다. 실제 휴대폰과 Rokid Glasses 2에서는 아직 시험하지 않았습니다.</p>
       </div>
     </div>
   </section>
@@ -193,7 +204,7 @@
           <div class="acts"><a class="btn btn-main" href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-win-x64.zip">Windows용 내려받기</a><a class="btn" href="https://github.com/pengveloper/wavrel/releases/latest">변경 내역과 체크섬</a></div>
         </li>
         <li>
-          <div><h3>Android용 Wavrel Relay</h3><span class="state">0.9.0 · Android 9 이상</span></div>
+          <div><h3>Android용 Wavrel Relay</h3><span class="state">0.9.0 · Android 12 이상</span></div>
           <p>휴대폰이 받은 알림을 로키드 안경에 띄우고, 안경에서 말로 PC에 묻습니다. 설치할 때 Android가 묻는 "이 출처 허용"을 켜 주세요. 다음 버전은 지우지 않고 그대로 덮어 설치됩니다.</p>
           <div class="acts"><a class="btn btn-main" href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">APK 내려받기</a><a class="btn" href="https://github.com/pengveloper/wavrel/blob/main/relay/README.ko.md">설치 안내</a></div>
         </li>

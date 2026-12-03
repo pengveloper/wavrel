@@ -482,6 +482,16 @@
             <p class="small">Try it in Wavrel: <a href="#m-nemotron-3-nano-4b">Nemotron 3 Nano 4B</a></p>
             
           </article>
+          <article class="term" id="t-speech-recognition" aria-labelledby="t-speech-recognition-t">
+            <h4 id="t-speech-recognition-t">Speech recognition <span class="state">Basics</span></h4>
+            <p class="short">Turning speech into text.</p>
+            <p>Most phones have speech recognition built in: partial results while you speak, then a final one when the sentence ends. Wavrel Relay's captions run it sentence after sentence and send the text to the PC, which translates only finished sentences with a model. It slips in noise or when several people talk at once, so captions are a transcript, not a confirmed record.</p>
+            <p class="small">Example: 'The meeting is at' … appears first and becomes 'The meeting is at three' when the sentence ends.</p>
+            
+            <p class="small">See also: <a href="#t-hallucination">Hallucination</a>, <a href="#t-tokens-per-second">Tokens per second and time to first token</a></p>
+            <p class="small">Try it in Wavrel: <a href="/en/projects/#glasses-captions">Live captions and translation on your glasses</a></p>
+            
+          </article>
         </section>
         <section class="tgroup" aria-labelledby="c-run">
           <h3 id="c-run">Running on your PC</h3>
@@ -708,6 +718,16 @@
             <p class="small">Try it in Wavrel: <a href="/en/projects/#model-sizes">Compare a small and a larger model</a></p>
             <p class="small">Read more: <a href="https://arena.ai/blog/arena/">Arena: pairwise human comparison</a></p>
           </article>
+          <article class="term" id="t-hud" aria-labelledby="t-hud-t">
+            <h4 id="t-hud-t">Head-up display (HUD) <span class="state">Basics</span></h4>
+            <p class="short">Information you read while looking ahead, without looking down.</p>
+            <p>It started in fighter jets and car windscreens and came to smart glasses. A good HUD shows a few lines you read at a glance, changes only what changed, and stays empty when it is not needed. Wavrel's lens apps keep one card up and send only the texts that changed; an alert goes over it briefly and then hands the card back.</p>
+            <p class="small">Example: The focus timer sends only the digits and the bar each second and leaves the title and rules alone.</p>
+            
+            <p class="small">See also: <a href="#t-waveguide">Waveguide display</a>, <a href="#t-topic">Topic</a></p>
+            <p class="small">Try it in Wavrel: <a href="/en/projects/#glasses-board">A home board on your glasses</a></p>
+            
+          </article>
           <article class="term" id="t-grading" aria-labelledby="t-grading-t">
             <h4 id="t-grading-t">Automatic grading <span class="state">Deeper</span></h4>
             <p class="short">Deciding by rules written in advance whether an answer is right.</p>
@@ -741,6 +761,16 @@
         </section>
         <section class="tgroup" aria-labelledby="c-board">
           <h3 id="c-board">Boards and sensors</h3>
+          <article class="term" id="t-waveguide" aria-labelledby="t-waveguide-t">
+            <h4 id="t-waveguide-t">Waveguide display <span class="state">Basics</span></h4>
+            <p class="short">A thin pane inside the lens that carries light from a tiny display to your eye, so text floats over the world.</p>
+            <p>Rokid Glasses 2 sends the light of a single green micro-LED through a waveguide to make a 480 × 380 screen. Light is added, never blocked, so black means nothing is drawn and looks clear. That is why lens apps use green text on black and mark what matters with brightness and weight. One colour keeps the battery going and stays bright in sunlight, but it does not suit photos or colour-coded screens.</p>
+            <p class="small">Example: Wavrel's room board writes each row's name dim and its value bright and bold, telling them apart with one colour.</p>
+            
+            <p class="small">See also: <a href="#t-hud">Head-up display (HUD)</a>, <a href="#t-edge">Edge processing</a></p>
+            <p class="small">Try it in Wavrel: <a href="/en/projects/#glasses-board">A home board on your glasses</a></p>
+            
+          </article>
           <article class="term" id="t-microcontroller" aria-labelledby="t-microcontroller-t">
             <h4 id="t-microcontroller-t">Microcontrollers and the ESP32 <span class="state">Basics</span></h4>
             <p class="short">A tiny computer chip that reads sensors and drives devices. The ESP32 has Wi-Fi and Bluetooth built in.</p>

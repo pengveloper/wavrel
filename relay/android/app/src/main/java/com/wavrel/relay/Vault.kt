@@ -12,7 +12,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Settings on the phone. Plain values (hub address, switches) live in private preferences;
- * secrets (hub password, Rokid client secret and licence, the glasses' link details) are
+ * secrets (hub password, the Rokid companion app's approval token) are
  * sealed with an AES-GCM key that never leaves the Android Keystore. Backups are off in the
  * manifest, so none of this is copied off the phone.
  */
@@ -53,6 +53,14 @@ class Vault(context: Context) {
 
     fun putSecretText(key: String, value: String?) = putSecret(key, value?.toByteArray(Charsets.UTF_8))
 
+    /** Removes what relay 0.9 and earlier kept for Rokid's CXR-M path (licence, client secret, the glasses' Bluetooth details). */
+    fun dropOldRokidSecrets() {
+        val e = prefs.edit()
+        OLD_SEALED.forEach { e.remove(SEALED + it) }
+        OLD_PLAIN.forEach { e.remove(it) }
+        e.apply()
+    }
+
     private fun key(): SecretKey {
         val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
         (store.getKey(ALIAS, null) as? SecretKey)?.let { return it }
@@ -72,12 +80,11 @@ class Vault(context: Context) {
         const val HUB_PASSWORD = "hub_password"
         const val RELAY_ON = "relay_on"
         const val PHONE_ALERTS = "phone_alerts"
-        const val GLASSES_NAME = "glasses_name"
-        const val GLASSES_HINT = "glasses_hint"
-        const val GLASSES_UUID = "glasses_uuid"
-        const val GLASSES_MAC = "glasses_mac"
-        const val ROKID_LICENCE = "rokid_licence"
-        const val ROKID_SECRET = "rokid_secret"
+        /** The Rokid companion app's approval for the relay (CXR-L), sealed like the hub password. */
+        const val ROKID_TOKEN = "rokid_token"
+        /** Kept by relay 0.9 and earlier for Rokid's CXR-M path; removed on start. */
+        private val OLD_SEALED = listOf("glasses_uuid", "glasses_mac", "rokid_licence", "rokid_secret")
+        private val OLD_PLAIN = listOf("glasses_name", "glasses_hint")
 
         private const val SEALED = "sealed."
         private const val KEYSTORE = "AndroidKeyStore"

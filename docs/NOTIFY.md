@@ -8,6 +8,10 @@ Status: the sending side is covered by automated tests. A receiver for Android p
 glasses is in [relay/](../relay/README.md). It is built and unit tested in CI but has not yet run
 on a phone or on glasses (OPERATOR_REQUIRED).
 
+Besides alerts, the desktop app's lens apps keep a card on the glasses on a second topic
+([lens cards](#lens-cards-labouthud)), and the phone can send captions and pictures back
+([captions and pictures](#captions-and-pictures-from-the-phone)).
+
 ## Topic
 
 | | |
@@ -30,7 +34,7 @@ With the optional Mosquitto kit in `broker/` there is no such restriction unless
 | `v` | Format version. A receiver ignores versions it does not know |
 | `id` | Unique per alert within a run |
 | `ts` | Time the app created the alert, milliseconds since the epoch |
-| `kind` | `motion`, `enter`, `quiet`, `session`, `answer` or `test` |
+| `kind` | `motion`, `enter`, `quiet`, `session`, `answer`, `lens` (a notice from a lens app, such as a timer ending) or `test` |
 | `level` | `alert` (needs attention) or `info` |
 | `title` | Up to 40 characters |
 | `body` | Up to 90 characters |
@@ -81,6 +85,63 @@ connection, and the app hands it to the window as `lab/in/ask` with `from` `roki
 starting with `r`. Only the alert the window publishes for that id goes back up the connection.
 See [ROKID_AGENT.md](ROKID_AGENT.md).
 
+## Lens cards (`lab/out/hud`)
+
+The 안경 (Glasses) view in the desktop app runs one lens app at a time. The app keeps a card on the
+glasses: a board of the rooms, a focus timer, a teleprompter, the last answer, captions, or what a
+picture-reading model saw. Same rules as alerts: QoS 0, not retained, and on the embedded hub only
+the app may publish it (all of `lab/out/` is the app's, T-HUB-010).
+
+```json
+{"v":1,"id":"hmb2c4d0","app":"room","card":"status","label":"방 상황","title":"집이 조용합니다",
+ "rows":[["거실 링크","조용"],["고정한 기기","작업실"],["LED","꺼짐"]],"foot":"링크 1개 · 기기 3개",
+ "ttl":0,"source":"built_in_simulator"}
+```
+
+| Field | Meaning |
+|---|---|
+| `v`, `id` | As for alerts |
+| `app` | The lens app, `[a-z0-9-]`, up to 24 characters: `room`, `focus`, `prompter`, `answers`, `captions`, `look` |
+| `label` | The app's name for the lens's top line, up to 12 characters, in the PC's language |
+| `card` | `status`, `text`, `big`, or `clear` (take this app's card off the lens) |
+| `title` | Up to 24 characters (not needed for `clear`) |
+| `rows` | `status` only: up to 5 pairs of label (14) and value (22) |
+| `body` | `text` only: up to 6 lines, 240 characters; line breaks are kept |
+| `value`, `bar` | `big` only: a value of up to 10 characters, and a bar from 0 to 1 |
+| `foot` | Up to 40 characters |
+| `ttl` | Seconds on the lens; 0 keeps the card until the app replaces or clears it |
+| `source` | As for alerts. A receiver labels anything but `broker` and `local_model` |
+
+The app sends a card only when something on it changed, at most twice a second. A receiver shows
+the newest card. An alert goes over it for its `ttl`, and then the card comes back. Wavrel Relay
+updates the texts in place when a card keeps its shape (`card`, number of rows, bar or not) and
+opens a new screen otherwise (T-REL-007, T-REL-012, T-CON-028).
+
+## Captions and pictures from the phone
+
+Two lens apps take something from the phone. Like questions, any client with the hub password can
+send these, so the app checks them and only uses them while that lens app is on.
+
+`lab/in/caption`: a line the phone's speech recognition heard.
+
+```json
+{"v":1,"id":"cmb2c4d1","text":"오늘 회의는 세 시에 시작합니다","final":true,"lang":"ko","from":"relay"}
+```
+
+`text` is up to 200 characters. Partial lines (`final` false) replace each other on the lens; each
+final line stays, and with translation on, the chosen model on the PC translates it.
+
+`lab/in/look`: a question and one picture from the glasses camera.
+
+```json
+{"v":1,"id":"lmb2c4d2","text":"앞에 뭐가 있어?","lang":"ko","image":"/9j/4AAQSkZJRg…","from":"relay"}
+```
+
+`image` is a JPEG in base64, at most 60,000 characters, so the message stays under the hub's 64 KB
+limit; Wavrel Relay shrinks the photo until it fits. The app passes it, through the main process,
+only to the picture-reading model on the model server and takes one picture every 3 seconds at most
+(T-REL-014, T-CON-028).
+
 ## Trying it without glasses
 
 - The 자동화 view shows the latest alert in a lens-shaped preview.
@@ -93,10 +154,12 @@ mosquitto_sub -h <address of this PC> -p 1883 -u lab -P <hub password> -t lab/ou
 
 ## Receivers
 
-- [Wavrel Relay](../relay/README.md) for Android: shows each alert as a phone notification and on
-  Rokid glasses through Rokid's CXR-M SDK. Tests T-REL-001 to T-REL-004 check it against this
-  format, including that a missing or unknown `source` is labelled rather than shown as a measurement.
-  T-REL-010 and T-REL-011 cover the question it sends and the answer it receives.
+- [Wavrel Relay](../relay/README.md) for Android: shows each alert as a phone notification and,
+  with lens cards, on Rokid glasses through Rokid's CXR-L SDK and the Hi Rokid app. Tests
+  T-REL-001 to T-REL-004 check it against this format, including that a missing or unknown
+  `source` is labelled rather than shown as a measurement. T-REL-010 and T-REL-011 cover the
+  question it sends and the answer it receives, T-REL-012 and T-REL-007 the lens cards, and
+  T-REL-014 captions and pictures.
 
 ## Writing a receiver
 

@@ -1,0 +1,130 @@
+{
+  "id": "glasses-look",
+  "order": 14,
+  "level": 2,
+  "minutes": 25,
+  "demo": false,
+  "status": "OPERATOR_REQUIRED",
+  "title": {
+    "ko": "안경 카메라로 보고 묻기",
+    "en": "Ask what the glasses see"
+  },
+  "summary": {
+    "ko": "안경 카메라로 사진 한 장을 찍어 질문과 함께 이 PC의 사진 읽는 모델에 보내고, 답을 렌즈에 띄웁니다. 사진은 휴대폰에서 줄인 뒤 집 안 허브와 이 PC의 모델에게만 갑니다.",
+    "en": "Take one picture with the glasses camera, send it with your question to a picture-reading model on this PC, and read the answer on the lens. The phone shrinks the picture, and it goes only through the home hub to the model on this PC."
+  },
+  "learn": {
+    "ko": [
+      "사진 읽는 모델(멀티모달)이 하는 일과 못 하는 일",
+      "64KB 메시지 한도에 맞춰 사진 줄이기"
+    ],
+    "en": [
+      "What a picture-reading (multimodal) model can and cannot do",
+      "Shrinking a picture to fit a 64 KB message"
+    ]
+  },
+  "about": {
+    "why": {
+      "ko": "눈앞에 보이는 것을 바로 물을 수 있으면, 표지판과 설명서, 부품, 메뉴판이 모두 질문거리가 됩니다. 사진을 클라우드가 아닌 내 PC의 공개 모델에만 보내는 구조는 개인정보를 지키며 멀티모달 모델을 써 보는 좋은 연습입니다.",
+      "en": "Being able to ask about what is in front of you turns signs, manuals, parts and menus into questions. Sending the picture only to an open model on your own PC, not a cloud, is good practice in using multimodal models while keeping things private."
+    },
+    "uses": {
+      "ko": [
+        "부품 이름이나 핀 배치 묻기",
+        "표지판과 메뉴판 읽고 옮기기",
+        "찾는 물건이 앞에 있는지 확인"
+      ],
+      "en": [
+        "Asking the name or pinout of a part",
+        "Reading and translating signs and menus",
+        "Checking whether what you are looking for is in front of you"
+      ]
+    },
+    "combine": [
+      {
+        "with": "door-camera",
+        "ko": "집 카메라와 안경 카메라 중 어느 쪽이 더 잘 보는지 비교합니다.",
+        "en": "Compare which sees better, the home camera or the glasses camera."
+      },
+      {
+        "with": "glasses-captions",
+        "ko": "읽어 준 글을 번역 자막처럼 이어서 띄웁니다.",
+        "en": "Keep text it read on the lens like translated captions."
+      },
+      {
+        "with": "voice-led",
+        "ko": "'이게 켜져 있어?' 같은 질문 뒤에 LED로 답하게 합니다.",
+        "en": "Answer questions such as 'is this on?' with the LED too."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "사진 한 장에 질문 하나 (이 프로젝트)",
+        "몇 초마다 찍어 바뀐 것만 알려 주기",
+        "문서와 설명서를 함께 찾아 근거를 붙이기(RAG)",
+        "보고 판단해 장치를 움직이는 도구 호출"
+      ],
+      "en": [
+        "One picture, one question (this project)",
+        "Taking a picture every few seconds and saying only what changed",
+        "Finding manuals to back the answer (RAG)",
+        "Seeing, deciding and acting on devices with tool calling"
+      ]
+    },
+    "terms": [
+      "multimodal",
+      "hud",
+      "rag",
+      "tool-calling"
+    ]
+  },
+  "parts": [
+    "ollama",
+    "phone",
+    "rokid"
+  ],
+  "firmware": [
+    {
+      "name": "Ollama",
+      "url": "https://ollama.com/download"
+    },
+    {
+      "name": "Wavrel Relay",
+      "url": "https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk"
+    }
+  ],
+  "steps": [
+    {
+      "ko": "Ollama를 설치하고 모델 화면에서 사진 읽는 모델(예: gemma3:4b)을 받습니다.",
+      "en": "Install Ollama and get a picture-reading model (for example gemma3:4b) in the Models view.",
+      "view": "models"
+    },
+    {
+      "ko": "안경 화면에서 '보고 묻기'를 켜고 사진 읽는 모델을 고릅니다.",
+      "en": "Turn on 'Look and ask' in the Glasses view and choose the picture-reading model.",
+      "view": "lens"
+    },
+    {
+      "ko": "휴대폰 Relay에서 '안경 카메라로 묻기'를 누르고 질문을 말합니다.",
+      "en": "Press 'Ask with the glasses camera' in Wavrel Relay and say your question."
+    },
+    {
+      "ko": "렌즈의 답과 안경 화면에 뜬 사진을 비교해, 모델이 실제로 본 것을 말했는지 확인합니다.",
+      "en": "Compare the answer on the lens with the picture in the Glasses view to check the model said only what it saw."
+    }
+  ],
+  "setup": {
+    "lens": "look",
+    "open": "lens"
+  },
+  "success": {
+    "ko": [
+      "질문 후 10초 안에 렌즈에 답이 뜬다",
+      "사진은 이 PC의 모델에게만 가고 다른 곳에 남지 않는다"
+    ],
+    "en": [
+      "An answer reaches the lens within 10 seconds of asking",
+      "The picture goes only to the model on this PC and is not kept anywhere else"
+    ]
+  }
+}

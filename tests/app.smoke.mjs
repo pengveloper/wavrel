@@ -96,7 +96,7 @@ try {
     csp: (await fetch('index.html')).headers.get('content-security-policy'), outside: await fetch('app://wavrel/../package.json').then(r => r.status, () => 0) }));
   assert.equal(iso.url, 'app://wavrel/index.html'); assert.equal(iso.require, 'undefined'); assert.equal(iso.process, 'undefined');
   assert.ok(iso.csp.includes("script-src 'self'") && iso.csp.includes("object-src 'none'")); assert.notEqual(iso.outside, 200);
-  assert.deepEqual(iso.bridge, ['ask', 'chat', 'copy', 'embed', 'info', 'look', 'models', 'onBroker', 'onMessage', 'onRemote', 'publish', 'remote', 'replayRetained', 'restart', 'revealPassword', 'setModelServer', 'setRemote', 'setup', 'status', 'suggestPassword']);
+  assert.deepEqual(iso.bridge, ['ask', 'chat', 'copy', 'embed', 'info', 'look', 'models', 'onBroker', 'onMessage', 'onRemote', 'publish', 'remote', 'replayRetained', 'restart', 'revealPassword', 'see', 'setModelServer', 'setRemote', 'setup', 'status', 'suggestPassword']);
   assert.equal((await win.evaluate(() => window.desktop.setRemote('ws://agent.example.com/link', 'z'.repeat(20)))).refused, 'BAD_URL', 'the relay link must use wss:// unless it is this PC');
   assert.equal((await win.evaluate(() => window.desktop.setModelServer('http://8.8.8.8:11434'))).ok, false, 'the model server must be on this PC or the home network');
   step('window is isolated: no Node, fixed bridge, CSP header, no path escape');
@@ -368,6 +368,45 @@ try {
   await ui.until(() => /LED/.test(document.querySelector('#pj-detail h2').textContent), null, 5_000);
   assert.equal(await win.evaluate(() => JSON.stringify(Lab.cfg.rules)), rulesBefore, 'opening a project from a combination does not change rules');
   step('learn view: the atlas estimate follows the PC values, the install command is copied, and project concepts open the glossary');
+
+  // 안경: 렌즈 앱을 켜면 휴대폰 자리의 클라이언트가 lab/out/hud로 카드를 받고, 다른 앱으로 바꾸면 앞 카드를 내린다.
+  // 안경 카메라 사진(lab/in/look)은 보고 묻기 앱을 켰을 때만 사진 읽는 모델에 가고, 답이 렌즈 카드로 돌아온다.
+  const lensPhone = await new Promise((resolve, reject) => { const c = mqtt.connect(`mqtt://127.0.0.1:${port}`, { username: 'lab', password, reconnectPeriod: 0, connectTimeout: 8000, clientId: 'wavrel-relay-lens' });
+    c.once('connect', () => resolve(c)); c.once('error', reject); });
+  const cards = [], lensNotes = [];
+  lensPhone.on('message', (topic, p) => { if (topic === 'lab/out/hud') cards.push(JSON.parse(p.toString())); else lensNotes.push(JSON.parse(p.toString())); });
+  await new Promise(r => lensPhone.subscribe(['lab/out/hud', 'lab/out/notify'], r));
+  const waitCard = async (pred, what) => { for (let i = 0; i < 60 && !cards.some(pred); i++) await sleep(200); assert.ok(cards.some(pred), what + ': ' + JSON.stringify(cards.slice(-3))); return cards.filter(pred).at(-1); };
+  await ui.click('#tab-lens');
+  await ui.click('#ln-cards button[data-app="room"]');
+  const roomCard = await waitCard(c => c.app === 'room' && c.card === 'status', 'the room board reaches the phone');
+  assert.equal(roomCard.label, '방 상황'); assert.ok(roomCard.rows.length >= 2 && roomCard.rows.length <= 5);
+  // 앞 단계의 알림(답은 15초)이 아직 떠 있으면 미리보기는 알림을 먼저 보여 주므로, 그것이 지나 마지막 카드와 같아질 때까지 기다립니다.
+  await ui.until(() => { const t = document.querySelector('#ln-lens .ln-title'), c = Lens.state().sent; return !!t && !!c && c.app === 'room' && t.textContent === c.title; }, null, 20_000);
+  await shot(win, '07-glasses-room.png');
+  await ui.click('#ln-cards button[data-app="prompter"]');
+  await win.evaluate(() => { const t = document.querySelector('#ln-p-text'); t.value = '첫째 줄입니다\n둘째 줄입니다\n셋째 줄입니다'; t.dispatchEvent(new Event('input', { bubbles: true })); });
+  await ui.click('#ln-p-go');
+  const pr = await waitCard(c => c.app === 'prompter' && /^발표 1\/3$/.test(c.title), 'the teleprompter card');
+  assert.match(pr.body, /^첫째 줄입니다\n둘째 줄입니다/);
+  assert.ok(cards.some(c => c.app === 'room' && c.card === 'clear'), 'switching apps takes the room board down first');
+  const jpeg = '/9j/4AAQSkZJRgABAQAAAQABAAD'; // only its start: the stand-in model server does not decode it
+  lensPhone.publish('lab/in/look', JSON.stringify({ v: 1, id: 'l-smoke', text: '앞에 뭐가 보여?', lang: 'ko', image: jpeg, from: 'relay' }));
+  for (let i = 0; i < 30 && !lensNotes.some(n => n.kind === 'lens'); i++) await sleep(200);
+  assert.ok(lensNotes.some(n => n.kind === 'lens' && /보고 묻기/.test(n.body)), 'a picture while Look and ask is off is not read, and the phone is told why');
+  await ui.click('#ln-cards button[data-app="look"]');
+  await win.evaluate(() => { const s = document.querySelector('#ln-l-model'); s.value = 'eyes-test:4b'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+  assert.deepEqual(await win.evaluate(() => [...document.querySelectorAll('#ln-l-model option')].map(o => o.value)), ['', 'eyes-test:4b'], 'only picture-reading models are offered');
+  await sleep(3100);
+  const picturesBefore = seenPictures.length;
+  lensPhone.publish('lab/in/look', JSON.stringify({ v: 1, id: 'l-smoke2', text: '앞에 뭐가 보여?', lang: 'ko', image: jpeg, from: 'relay' }));
+  const lookCard = await waitCard(c => c.app === 'look' && c.body === '현관에 사람 한 명이 보입니다.', 'the picture-reading model answers on the lens');
+  assert.equal(lookCard.source, 'local_model'); assert.equal(seenPictures.length, picturesBefore + 1); assert.equal(seenPictures.at(-1), jpeg, 'the picture went to the model unchanged');
+  await shot(win, '07-glasses-look.png');
+  await ui.click('#ln-stop');
+  await waitCard(c => c.app === 'look' && c.card === 'clear', 'taking the app off clears the lens');
+  lensPhone.end(true);
+  step('glasses view: lens apps reach the phone on lab/out/hud, switching apps clears the old card, and a glasses picture is read only by the chosen model while Look and ask is on');
   clearInterval(timer); board.end(true);
 
   // 6. 화면 기록 (데모)
@@ -375,7 +414,7 @@ try {
   assert.ok(await win.evaluate(() => document.querySelectorAll('#sp-feed li').length >= 3 && !document.querySelector('#v-space').hidden), 'the space view is showing its event list');
   const dim = await win.evaluate(async () => { let min = 1; for (let i = 0; i < 8; i++) { for (const li of [...document.querySelectorAll('#sp-feed li')].slice(1, 4)) min = Math.min(min, +getComputedStyle(li).opacity); await new Promise(r => setTimeout(r, 80)); } return min; });
   assert.equal(dim, 1, 'event list rows stay fully visible between updates');   // 같은 내용을 다시 그려 목록이 깜빡이던 문제의 재발 방지
-  for (const v of ['motion', 'presence', 'rules', 'projects', 'nodes', 'evidence']) { await ui.click('#tab-' + v); await sleep(1200); await shot(win, `06-${v}.png`); }
+  for (const v of ['motion', 'presence', 'rules', 'projects', 'lens', 'nodes', 'evidence']) { await ui.click('#tab-' + v); await sleep(1200); await shot(win, `06-${v}.png`); }
   assert.deepEqual(pageErrors.filter(t => !/^Failed to load resource/.test(t)), [], 'no script errors in any view');   // 프로젝트 화면에서 매 프레임 오류가 나던 문제의 재발 방지
   step('demo views open without errors');
   // 7. 창은 밖으로 나가지 못한다
@@ -411,7 +450,7 @@ async function english() {
       return seen; });
     const korean = (await leftover()).map(t => 'first run: ' + t); await shot(win, '07-en-first-run.png');
     await ui.click('#su-demo'); await sleep(4000);
-    for (const v of ['space', 'motion', 'presence', 'camera', 'rules', 'models', 'nodes', 'evidence']) { await ui.click('#tab-' + v); await sleep(900); korean.push(...(await leftover()).map(t => v + ': ' + t)); if (v === 'space' || v === 'rules') await shot(win, `07-en-${v}.png`); }
+    for (const v of ['space', 'motion', 'presence', 'camera', 'rules', 'models', 'lens', 'nodes', 'evidence']) { await ui.click('#tab-' + v); await sleep(900); korean.push(...(await leftover()).map(t => v + ': ' + t)); if (v === 'space' || v === 'rules') await shot(win, `07-en-${v}.png`); }
     await ui.click('#tab-projects'); await sleep(700); await win.evaluate(() => document.querySelector('#pj-list button[data-id="wifi-motion"]').click()); await sleep(500); korean.push(...(await leftover()).map(t => 'projects: ' + t));
     await ui.click('#tab-learn'); await sleep(500); await win.evaluate(() => document.querySelector('#lm-gemma-4-e4b [data-more]').click()); await sleep(300); korean.push(...(await leftover()).map(t => 'learn: ' + t));
     await ui.click('#lr-tab-terms'); await sleep(300); korean.push(...(await leftover()).map(t => 'glossary: ' + t)); await shot(win, '08-en-glossary.png');
