@@ -381,7 +381,8 @@ try {
   await ui.click('#ln-cards button[data-app="room"]');
   const roomCard = await waitCard(c => c.app === 'room' && c.card === 'status', 'the room board reaches the phone');
   assert.equal(roomCard.label, '방 상황'); assert.ok(roomCard.rows.length >= 2 && roomCard.rows.length <= 5);
-  await ui.until(t => document.querySelector('#ln-lens .ln-title') && document.querySelector('#ln-lens .ln-title').textContent === t, roomCard.title, 5_000);
+  // 앞 단계의 알림(답은 15초)이 아직 떠 있으면 미리보기는 알림을 먼저 보여 주므로, 그것이 지나 마지막 카드와 같아질 때까지 기다립니다.
+  await ui.until(() => { const t = document.querySelector('#ln-lens .ln-title'), c = Lens.state().sent; return !!t && !!c && c.app === 'room' && t.textContent === c.title; }, null, 20_000);
   await shot(win, '07-glasses-room.png');
   await ui.click('#ln-cards button[data-app="prompter"]');
   await win.evaluate(() => { const t = document.querySelector('#ln-p-text'); t.value = '첫째 줄입니다\n둘째 줄입니다\n셋째 줄입니다'; t.dispatchEvent(new Event('input', { bubbles: true })); });
