@@ -1,15 +1,7 @@
 package com.wavrel.relay
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.AlertDialog
-import android.bluetooth.BluetoothDevice
-import android.bluetooth.BluetoothManager
-import android.bluetooth.le.ScanCallback
-import android.bluetooth.le.ScanFilter
-import android.bluetooth.le.ScanResult
-import android.bluetooth.le.ScanSettings
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -17,12 +9,10 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.ParcelUuid
 import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowInsets
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -41,19 +31,16 @@ class MainActivity : Activity() {
     private lateinit var ask: Button
     private lateinit var address: EditText
     private lateinit var password: EditText
-    private lateinit var secret: EditText
     private lateinit var glassLine: TextView
+    private lateinit var glassApprove: Button
     private lateinit var glassAction: Button
-    private lateinit var licenceState: TextView
     private lateinit var phoneAlerts: Switch
     private lateinit var recent: LinearLayout
     private lateinit var recentEmpty: TextView
     private var shownRecent: List<Relay.Received>? = null
     private var pending: (() -> Unit)? = null
-    private var findDialog: AlertDialog? = null
 
     private val render: (Relay.Snapshot) -> Unit = { s -> draw(s) }
-    private val redraw = Runnable { draw(Relay.snapshot) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,10 +65,9 @@ class MainActivity : Activity() {
         toggleHint = findViewById(R.id.toggle_hint)
         address = findViewById(R.id.address)
         password = findViewById(R.id.password)
-        secret = findViewById(R.id.secret)
         glassLine = findViewById(R.id.glass_line)
+        glassApprove = findViewById(R.id.glass_approve)
         glassAction = findViewById(R.id.glass_action)
-        licenceState = findViewById(R.id.licence_state)
         phoneAlerts = findViewById(R.id.phone_alerts)
         recent = findViewById(R.id.recent)
         recentEmpty = findViewById(R.id.recent_empty)
@@ -97,14 +83,14 @@ class MainActivity : Activity() {
             val retry = s.hub == Relay.Hub.WRONG_PASSWORD || s.hub == Relay.Hub.NOT_LOCAL
             if (s.running && !retry) RelayService.stop(this) else startRelay()
         }
-        findViewById<Button>(R.id.find).setOnClickListener { saveSecret(); withBluetooth { findGlasses() } }
+        // The Rokid companion app asks the person once; its answer comes back in onActivityResult.
+        glassApprove.setOnClickListener {
+            if (!Relay.glasses.approve(this) && Relay.glasses.state == Relay.Glass.NO_APP) toast(R.string.glass_no_app_help)
+        }
         glassAction.setOnClickListener {
-            saveSecret()
-            if (Relay.glasses.connected) Relay.glasses.disconnect() else withBluetooth { Relay.glasses.reconnect() }
+            if (Relay.glasses.connected || Relay.glasses.state == Relay.Glass.PAUSED) Relay.glasses.disconnect() else Relay.glasses.connect()
         }
-        findViewById<Button>(R.id.licence).setOnClickListener {
-            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_LICENCE)
-        }
+        findViewById<Button>(R.id.glass_forget).setOnClickListener { Relay.glasses.forget() }
         ask.setOnClickListener {
             if (Relay.snapshot.hub != Relay.Hub.ON) { toast(R.string.ask_not_connected); return@setOnClickListener }
             val speak = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -118,7 +104,6 @@ class MainActivity : Activity() {
             }
         }
         findViewById<Button>(R.id.test).setOnClickListener {
-            saveSecret()
             if (!Relay.glasses.connected) toast(R.string.test_not_connected)
             else if (!Relay.showTest()) toast(R.string.test_failed)
         }
@@ -130,9 +115,6 @@ class MainActivity : Activity() {
     }
 
     override fun onStop() {
-        // Closing the dialog stops its Bluetooth scan; a scan left running would drain the battery.
-        findDialog?.dismiss()
-        findDialog = null
         Relay.unlisten(render)
         main.removeCallbacksAndMessages(null)
         super.onStop()
@@ -157,16 +139,6 @@ class MainActivity : Activity() {
         val v = Relay.vault
         password.text = null
         password.hint = getString(if (v.has(Vault.HUB_PASSWORD)) R.string.hint_saved else R.string.hint_password)
-        secret.text = null
-        secret.hint = getString(if (v.has(Vault.ROKID_SECRET)) R.string.hint_saved else R.string.hint_secret)
-    }
-
-    private fun saveSecret() {
-        val s = secret.text.toString().trim()
-        if (s.isNotEmpty()) {
-            Relay.vault.putSecretText(Vault.ROKID_SECRET, s)
-            refreshSecretHints()
-        }
     }
 
     // ---- relay on / off ----
@@ -198,7 +170,6 @@ class MainActivity : Activity() {
         Relay.vault.putString(Vault.HUB_ADDRESS, parsed.address.toString())
         address.setText(parsed.address.toString())
         if (pw.isNotEmpty()) Relay.vault.putSecretText(Vault.HUB_PASSWORD, pw)
-        saveSecret()
         refreshSecretHints()
         toggleHint.text = null
         val go = { RelayService.start(this) }
@@ -210,110 +181,25 @@ class MainActivity : Activity() {
         }
     }
 
-    // ---- bluetooth ----
-
-    private fun bluetoothPermissions(): Array<String> =
-        if (Build.VERSION.SDK_INT >= 31) arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
-        else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
-
-    private fun withBluetooth(action: () -> Unit) {
-        val missing = bluetoothPermissions().filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
-        if (missing.isEmpty()) {
-            action()
-        } else {
-            pending = action
-            requestPermissions(missing.toTypedArray(), REQ_BLUETOOTH)
-        }
-    }
-
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         val action = pending
         pending = null
-        when (requestCode) {
-            REQ_NOTIFY -> action?.invoke() // the relay runs either way; only phone alerts need this
-            REQ_BLUETOOTH ->
-                if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) action?.invoke()
-                else toast(R.string.bt_permission_needed)
-        }
+        if (requestCode == REQ_NOTIFY) action?.invoke() // the relay runs either way; only phone alerts need this
     }
 
-    @SuppressLint("MissingPermission")
-    private fun findGlasses() {
-        val adapter = getSystemService(BluetoothManager::class.java)?.adapter
-        if (adapter == null || !adapter.isEnabled) {
-            toast(R.string.bt_off)
-            return
-        }
-        val devices = LinkedHashMap<String, BluetoothDevice>()
-        val names = ArrayAdapter<String>(this, R.layout.item_device)
-        fun add(d: BluetoothDevice) {
-            if (devices.containsKey(d.address)) return
-            devices[d.address] = d
-            val name = try { d.name } catch (e: SecurityException) { null } ?: getString(R.string.glass_default_name)
-            names.add(getString(R.string.device_label, name, d.address.takeLast(2)))
-        }
-        try {
-            adapter.bondedDevices?.filter {
-                val n = (try { it.name } catch (e: SecurityException) { null } ?: "").lowercase()
-                "glass" in n || "rokid" in n
-            }?.forEach(::add)
-        } catch (_: SecurityException) {}
-
-        val scanner = adapter.bluetoothLeScanner
-        val cb = object : ScanCallback() {
-            override fun onScanResult(callbackType: Int, result: ScanResult) = add(result.device)
-            override fun onBatchScanResults(results: MutableList<ScanResult>) = results.forEach { add(it.device) }
-        }
-        val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid.fromString(Glasses.SERVICE_UUID)).build()
-        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
-        try { scanner?.startScan(listOf(filter), settings, cb) } catch (_: Exception) {}
-        val stop = Runnable { try { scanner?.stopScan(cb) } catch (_: Exception) {} }
-        main.postDelayed(stop, 15_000)
-
-        findDialog?.dismiss()
-        findDialog = AlertDialog.Builder(this, R.style.Dialog)
-            .setTitle(R.string.find_title)
-            .setAdapter(names) { _, which ->
-                devices.values.elementAtOrNull(which)?.let { Relay.glasses.pair(it) }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .setOnDismissListener {
-                main.removeCallbacks(stop)
-                stop.run()
-                findDialog = null
-            }
-            .show()
-        if (names.isEmpty) toast(R.string.find_searching)
-    }
-
-    // ---- licence file ----
+    // ---- answers from other screens ----
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQ_ASK) {
-            if (resultCode != RESULT_OK) return
-            val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
-            toast(if (said.isBlank()) R.string.ask_nothing else if (Relay.ask(said)) R.string.ask_sent else R.string.ask_not_connected)
-            return
-        }
-        if (requestCode != REQ_LICENCE || resultCode != RESULT_OK) return
-        val uri = data?.data ?: return
-        val bytes = try {
-            contentResolver.openInputStream(uri)?.use { input ->
-                val buf = input.readBytes()
-                if (buf.size in 1..65_536) buf else null
+        when (requestCode) {
+            RokidLink.REQUEST_APPROVAL -> Relay.glasses.onApproval(resultCode, data)
+            REQ_ASK -> {
+                if (resultCode != RESULT_OK) return
+                val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
+                toast(if (said.isBlank()) R.string.ask_nothing else if (Relay.ask(said)) R.string.ask_sent else R.string.ask_not_connected)
             }
-        } catch (e: Exception) {
-            null
         }
-        if (bytes == null) {
-            toast(R.string.licence_unreadable)
-            return
-        }
-        Relay.vault.putSecret(Vault.ROKID_LICENCE, bytes)
-        draw(Relay.snapshot)
-        toast(R.string.licence_saved)
     }
 
     // ---- drawing ----
@@ -352,12 +238,9 @@ class MainActivity : Activity() {
             toggleHint.setTextColor(getColor(R.color.bad))
         }
 
-        val latest = s.latest
-        val elapsed = latest?.let { System.currentTimeMillis() - it.at } ?: Long.MAX_VALUE
-        if (latest != null && elapsed in 0 until latest.alert.ttl * 1000L) {
-            lens.showAlert(Relay.linesFor(latest.alert, latest.at), elapsed, latest.alert.ttl * 1000L)
-            main.removeCallbacks(redraw)
-            main.postDelayed(redraw, latest.alert.ttl * 1000L - elapsed + 50)
+        val shown = s.lens
+        if (shown != null) {
+            lens.showCard(shown)
         } else {
             lens.showIdle(
                 getString(if (s.running) R.string.lens_waiting else R.string.lens_off),
@@ -365,14 +248,22 @@ class MainActivity : Activity() {
             )
         }
 
-        val v = Relay.vault
-        val name = v.string(Vault.GLASSES_NAME)
-        glassLine.text = if (name == null) getString(R.string.glass_none_line)
-        else getString(R.string.glass_line, name, v.string(Vault.GLASSES_HINT) ?: "··", Labels.glassShort(this, s.glass)) +
-            (s.glassDetail?.let { " — $it" } ?: "")
-        glassAction.visibility = if (name == null) View.GONE else View.VISIBLE
-        glassAction.text = getString(if (s.glass == Relay.Glass.ON) R.string.glass_disconnect else R.string.glass_reconnect)
-        licenceState.text = getString(if (v.has(Vault.ROKID_LICENCE)) R.string.licence_present else R.string.licence_absent)
+        val app = Relay.glasses.hostName()
+        val parts = mutableListOf(Labels.glassShort(this, s.glass))
+        if (app != null) parts.add(0, app)
+        s.glassInfo.battery?.let { parts += getString(R.string.glass_battery, it) }
+        s.glassInfo.wearing?.let { parts += getString(if (it) R.string.glass_worn else R.string.glass_not_worn) }
+        glassLine.text = when {
+            app == null -> getString(R.string.glass_no_app_line)
+            s.glass == Relay.Glass.NONE -> getString(R.string.glass_none_line, app)
+            else -> parts.joinToString(" · ") + (s.glassDetail?.let { " — $it" } ?: "")
+        }
+        val approved = Relay.vault.has(Vault.ROKID_TOKEN)
+        glassApprove.text = getString(if (approved) R.string.glass_approve_again else R.string.glass_approve, app ?: "Rokid")
+        glassApprove.isEnabled = app != null
+        glassAction.visibility = if (approved) View.VISIBLE else View.GONE
+        glassAction.text = getString(if (s.glass == Relay.Glass.ON || s.glass == Relay.Glass.PAUSED) R.string.glass_disconnect else R.string.glass_reconnect)
+        findViewById<View>(R.id.glass_forget).visibility = if (approved) View.VISIBLE else View.GONE
 
         if (s.recent !== shownRecent) {
             shownRecent = s.recent
@@ -419,8 +310,6 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQ_NOTIFY = 1
-        private const val REQ_BLUETOOTH = 2
-        private const val REQ_LICENCE = 3
         private const val REQ_ASK = 4
     }
 }

@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "com.wavrel.relay"
-        minSdk = 28 // the Rokid SDK needs Android 9 or later
+        minSdk = 31 // Rokid's CXR-L SDK needs Android 12 or later
         targetSdk = 35
         versionCode = 8
         versionName = "0.9.0"
@@ -64,13 +64,8 @@ kotlin {
 }
 
 dependencies {
-    implementation("com.rokid.cxr:client-m:${property("rokidCxrVersion")}")
-    // Libraries the Rokid SDK expects the app to provide (Rokid's integration guide).
-    implementation("com.squareup.retrofit2:retrofit:2.9.0")
-    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
-    implementation("com.squareup.okhttp3:okhttp:4.9.3")
-    implementation("com.squareup.okhttp3:logging-interceptor:4.9.1")
-    implementation("com.squareup.okio:okio:2.8.0")
+    // Rokid's public phone SDK (CXR-L): talks to the glasses through the Rokid companion app.
+    implementation("com.rokid.cxr:client-l:${property("rokidCxrLinkVersion")}")
     implementation("com.google.code.gson:gson:2.10.1")
 
     implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")

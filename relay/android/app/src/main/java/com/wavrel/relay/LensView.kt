@@ -16,9 +16,11 @@ import android.view.View
 import kotlin.math.min
 
 /**
- * What the glasses show right now, drawn the way the lens shows it: green text on black, in
- * the 480 × 380 proportions of Rokid's display, with a bar that runs down for the alert's
- * time on screen. When nothing is showing it says what the relay is waiting for.
+ * What the glasses show right now, drawn the way [HudLayout] lays it out on the lens: green on
+ * black in the 480 × 380 proportions of Rokid's display, with the top line, a rule, the card, a
+ * rule and the footer. A card with a time limit gets a thin bar along the bottom that runs down
+ * (the preview's own hint; the lens does not show it). When nothing is showing it says what the
+ * relay is waiting for.
  */
 class LensView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val density = resources.displayMetrics.density
@@ -34,25 +36,28 @@ class LensView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     }
     private val bar = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bright }
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = faint }
+    private val rule = Paint().apply { color = faint }
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
 
-    private var lines: GlassLayout.Lines? = null
+    private var lens: Relay.Lens? = null
     private var startedAt = 0L // uptime millis
-    private var ttlMs = 0L
     private var idleTitle = ""
     private var idleBody = ""
 
-    fun showAlert(l: GlassLayout.Lines, elapsedMs: Long, ttlMs: Long) {
-        lines = l
-        this.ttlMs = ttlMs
-        startedAt = SystemClock.uptimeMillis() - elapsedMs
-        contentDescription = listOf(l.tag, l.title, l.body).filter { it.isNotEmpty() }.joinToString(". ")
+    fun showCard(l: Relay.Lens) {
+        if (lens?.card != l.card || lens?.head != l.head) {
+            startedAt = SystemClock.uptimeMillis() - (System.currentTimeMillis() - l.since).coerceAtLeast(0)
+        }
+        lens = l
+        val c = l.card
+        contentDescription = (listOf(l.head, c.title, c.value, c.body) + c.rows.map { "${it.first} ${it.second}" } + c.foot)
+            .filter { it.isNotEmpty() }.joinToString(". ")
         invalidate()
     }
 
     fun showIdle(title: String, body: String) {
-        lines = null
+        lens = null
         idleTitle = title
         idleBody = body
         contentDescription = "$title. $body"
@@ -65,6 +70,9 @@ class LensView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         setMeasuredDimension(w, resolveSize(h, heightMeasureSpec))
     }
 
+    /** One line of the drawing: text, size as a share of the width, colour, bold, maximum lines, gap after it. */
+    private data class Part(val s: String, val size: Float, val color: Int, val bold: Boolean, val lines: Int, val gap: Float, val center: Boolean = false)
+
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat()
         val h = height.toFloat()
@@ -74,59 +82,92 @@ class LensView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         rect.inset(density / 2, density / 2)
         canvas.drawRoundRect(rect, r, r, edge)
 
-        val pad = w * 0.075f
+        val pad = w * 0.06f
         val inner = (w - pad * 2).toInt().coerceAtLeast(1)
-        val l = lines
+        val l = lens
         val now = SystemClock.uptimeMillis()
-        val left = if (l == null || ttlMs <= 0) 0f else 1f - ((now - startedAt).toFloat() / ttlMs)
+        val left = if (l == null || l.ttlMs <= 0) 1f else 1f - ((now - startedAt).toFloat() / l.ttlMs)
 
         if (l == null || left <= 0f) {
-            if (l != null) {
-                // The alert's time is up: the glasses have cleared it, so the preview does too.
-                lines = null
-            }
             var y = h / 2 - w * 0.06f
             y += block(canvas, idleTitle, pad, y, inner, w * 0.058f, dim, true, 2)
             block(canvas, idleBody, pad, y + w * 0.02f, inner, w * 0.04f, faint, false, 3)
             return
         }
 
-        val parts = listOf(
-            Triple(l.tag, w * 0.036f, dim),
-            Triple(l.title, w * 0.068f, bright),
-            Triple(l.body, w * 0.048f, bright),
-            Triple(l.meta, w * 0.036f, dim),
+        // Sizes follow HudLayout (13 / 20 or 24 / 16–18 / 60 / 12 sp on a 480 px wide lens).
+        val c = l.card
+        val u = w / 480f
+        val top = listOf(
+            Part(l.head, 13 * u, if (c.urgent) bright else dim, c.urgent, 1, 0f),
+            Part("—", 0f, faint, false, 1, 0f),
+            Part(c.title, (if (c.card == "alert") 24 else 20) * u, bright, true, 2, 8 * u),
         )
-        val gaps = listOf(w * 0.018f, w * 0.022f, w * 0.03f, 0f)
-        val layouts = parts.mapIndexed { i, (s, size, c) -> make(s, inner, size, c, i == 1, if (i == 2) 3 else 2) }
-        val total = layouts.sumOf { it.height.toDouble() }.toFloat() + gaps.sum()
-        var y = (h - total) / 2 - h * 0.03f
-        layouts.forEachIndexed { i, sl ->
-            text.textSize = parts[i].second
-            text.color = parts[i].third
-            text.typeface = if (i == 1) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-            canvas.save()
-            canvas.translate(pad, y)
-            sl.draw(canvas)
-            canvas.restore()
-            y += sl.height + gaps[i]
+        val body = when (c.card) {
+            "status" -> emptyList()
+            "big" -> listOfNotNull(Part(c.value, 60 * u, bright, true, 1, 6 * u, center = true), c.bar?.let { Part(HudLayout.bar(it), 14 * u, dim, false, 1, 4 * u, center = true) })
+            else -> listOf(Part(c.body, (if (c.card == "alert") 17 else 18) * u, bright, false, HudCard.BODY_LINES, 4 * u))
+        }
+        val foot = listOf(Part("—", 0f, faint, false, 1, 0f), Part(c.foot, 12 * u, dim, false, 1, 0f))
+
+        // Measure everything first so the card sits in the middle, as `gravity: center_vertical` does on the lens.
+        val ruleGap = listOf(6 * u, 10 * u, 8 * u, 6 * u)
+        val rowH = 17 * u * 1.3f + 4 * u
+        val layouts = (top + body + foot).map { p -> if (p.size == 0f || p.s.isEmpty()) null else make(p.s, inner, p.size, p.color, p.bold, p.lines, p.center) }
+        val heights = layouts.mapIndexed { i, sl -> if ((top + body + foot)[i].size == 0f) 1 * u else (sl?.height?.toFloat() ?: 0f) }
+        var total = heights.sum() + (top + body + foot).sumOf { it.gap.toDouble() }.toFloat() + ruleGap.sum()
+        if (c.card == "status") total += rowH * c.rows.size
+        var y = ((h - total) / 2).coerceAtLeast(pad * 0.6f)
+        var ruleNo = 0
+
+        fun drawParts(parts: List<Part>, offset: Int) {
+            parts.forEachIndexed { k, p ->
+                val i = offset + k
+                if (p.size == 0f) {
+                    y += ruleGap[ruleNo]
+                    canvas.drawRect(pad, y, w - pad, y + u.coerceAtLeast(1f), rule)
+                    y += u + ruleGap[ruleNo + 1]
+                    ruleNo += 2
+                    return@forEachIndexed
+                }
+                layouts[i]?.let { sl ->
+                    canvas.save(); canvas.translate(pad, y); sl.draw(canvas); canvas.restore()
+                    y += sl.height
+                }
+                y += p.gap
+            }
         }
 
-        val by = h - pad * 0.8f
-        val bh = 2 * density
-        canvas.drawRoundRect(pad, by, w - pad, by + bh, bh, bh, track)
-        canvas.drawRoundRect(pad, by, pad + (w - pad * 2) * left.coerceIn(0f, 1f), by + bh, bh, bh, bar)
+        drawParts(top, 0)
+        if (c.card == "status") {
+            val labelW = (120 * u).toInt()
+            for ((label, value) in c.rows) {
+                val a = make(label, labelW, 16 * u, dim, false, 1, false)
+                val b = make(value, (inner - labelW).coerceAtLeast(1), 17 * u, bright, true, 1, false)
+                canvas.save(); canvas.translate(pad, y + (b.height - a.height) / 2f); a.draw(canvas); canvas.restore()
+                canvas.save(); canvas.translate(pad + labelW, y); b.draw(canvas); canvas.restore()
+                y += rowH
+            }
+        }
+        drawParts(body, top.size)
+        drawParts(foot, top.size + body.size)
 
-        if (ValueAnimator.areAnimatorsEnabled()) postInvalidateOnAnimation()
-        else postInvalidateDelayed((startedAt + ttlMs - now).coerceAtLeast(16))
+        if (l.ttlMs > 0) {
+            val by = h - pad * 0.45f
+            val bh = 2 * density
+            canvas.drawRoundRect(pad, by, w - pad, by + bh, bh, bh, track)
+            canvas.drawRoundRect(pad, by, pad + (w - pad * 2) * left.coerceIn(0f, 1f), by + bh, bh, bh, bar)
+            if (ValueAnimator.areAnimatorsEnabled()) postInvalidateOnAnimation()
+            else postInvalidateDelayed((startedAt + l.ttlMs - now).coerceAtLeast(16))
+        }
     }
 
-    private fun make(s: String, width: Int, size: Float, color: Int, bold: Boolean, maxLines: Int): StaticLayout {
+    private fun make(s: String, width: Int, size: Float, color: Int, bold: Boolean, maxLines: Int, center: Boolean): StaticLayout {
         text.textSize = size
         text.color = color
         text.typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         return StaticLayout.Builder.obtain(s, 0, s.length, text, width)
-            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setAlignment(if (center) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
             .setMaxLines(maxLines)
             .setEllipsize(TextUtils.TruncateAt.END)
             .setIncludePad(false)
@@ -135,7 +176,7 @@ class LensView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
 
     private fun block(c: Canvas, s: String, x: Float, y: Float, width: Int, size: Float, color: Int, bold: Boolean, maxLines: Int): Float {
         if (s.isEmpty()) return 0f
-        val sl = make(s, width, size, color, bold, maxLines)
+        val sl = make(s, width, size, color, bold, maxLines, false)
         c.save()
         c.translate(x, y)
         sl.draw(c)

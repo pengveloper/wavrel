@@ -7,18 +7,31 @@ import java.text.DateFormat
 import java.util.Date
 
 /**
- * The relay's state for the whole process: one hub connection, one glasses link and the
- * recent alerts. The service keeps the process alive while the relay runs; the screen only
- * listens. Everything here runs on the main thread.
+ * The relay's state for the whole process: one hub connection, one glasses link, the card the
+ * lens is showing and the recent alerts. The service keeps the process alive while the relay runs;
+ * the screen only listens. Everything here runs on the main thread.
+ *
+ * The lens shows one card at a time. A lens app on the PC (`lab/out/hud`) sets the standing card;
+ * an alert (`lab/out/notify`) is shown over it for the alert's time and then the standing card
+ * comes back, so a room board or a timer is never lost to an alert.
  */
 object Relay {
     const val HUB_USER = "lab"
     const val RECENT_MAX = 20
 
     enum class Hub { OFF, CONNECTING, ON, WRONG_PASSWORD, BLOCKED, UNREACHABLE, NOT_LOCAL }
-    enum class Glass { NONE, OFF, CONNECTING, ON, NEED_LICENCE, NO_DISPLAY, FAILED }
+
+    /**
+     * NONE: not approved yet. NO_APP: neither Rokid companion app is installed. NEED_APPROVAL: the
+     * companion app declined or the saved approval no longer works. PAUSED: Rokid's own assistant or
+     * a scene has the screen for now. UNSUPPORTED: the installed Rokid SDK lacks a call the relay needs.
+     */
+    enum class Glass { NONE, NO_APP, NEED_APPROVAL, OFF, CONNECTING, ON, PAUSED, FAILED, UNSUPPORTED }
 
     data class Received(val alert: Alert, val at: Long, val onGlasses: Boolean)
+
+    /** What the lens shows now: the card, its top line, when it went up and for how long (0 = until replaced). */
+    data class Lens(val card: HudCard, val head: String, val since: Long, val ttlMs: Long)
 
     data class Snapshot(
         val running: Boolean = false,
@@ -26,6 +39,8 @@ object Relay {
         val hubAddress: String? = null,
         val glass: Glass = Glass.NONE,
         val glassDetail: String? = null,
+        val glassInfo: RokidLink.Info = RokidLink.Info(null, null),
+        val lens: Lens? = null,
         val recent: List<Received> = emptyList(),
     ) {
         val latest: Received? get() = recent.firstOrNull()
@@ -35,10 +50,15 @@ object Relay {
     private lateinit var app: Context
     lateinit var vault: Vault
         private set
-    lateinit var glasses: Glasses
+    lateinit var glasses: RokidLink
         private set
     private var hub: HubClient? = null
     private val listeners = LinkedHashSet<(Snapshot) -> Unit>()
+
+    /** The standing card from a lens app, and an alert shown over it. */
+    private var standing: Lens? = null
+    private var overlay: Lens? = null
+    private val tick = Runnable { refreshLens() }
 
     var snapshot = Snapshot()
         private set
@@ -47,7 +67,9 @@ object Relay {
         if (::app.isInitialized) return
         app = context.applicationContext
         vault = Vault(app)
-        glasses = Glasses(app, vault) { s, detail -> update(snapshot.copy(glass = s, glassDetail = detail)) }
+        vault.dropOldRokidSecrets()
+        glasses = RokidLink(app, vault) { s, detail -> update(snapshot.copy(glass = s, glassDetail = detail, glassInfo = glasses.info)) }
+        glasses.onReady = { pushLens() }
         snapshot = snapshot.copy(glass = glasses.state)
     }
 
@@ -77,27 +99,47 @@ object Relay {
         val client = HubClient(parsed, password,
             onState = { s -> onMain { if (hub != null) update(snapshot.copy(hub = s)) } },
             onAlert = { a -> onMain { deliver(a) } },
+            onHud = { c -> onMain { hud(c) } },
         )
         hub = client
         update(snapshot.copy(running = true, hub = Hub.CONNECTING, hubAddress = parsed.toString()))
         client.start()
-        if (!glasses.connected) glasses.reconnect()
+        if (!glasses.connected) glasses.connect()
         return true
     }
 
     fun stop() {
         hub?.close()
         hub = null
+        standing = null
+        overlay = null
+        refreshLens()
         update(snapshot.copy(running = false, hub = Hub.OFF))
     }
 
     private fun deliver(a: Alert) {
         if (snapshot.recent.any { it.alert.id == a.id }) return // the same alert after a reconnect
         val now = System.currentTimeMillis()
-        val shown = glasses.show(linesFor(a, now), a.ttl)
+        val shown = showAlert(a, now)
         val item = Received(a, now, shown)
         update(snapshot.copy(recent = (listOf(item) + snapshot.recent).take(RECENT_MAX)))
         if (vault.flag(Vault.PHONE_ALERTS, true)) Notifier.alert(app, a)
+    }
+
+    /** A card from a lens app on the PC. `clear` takes that app's card down. */
+    private fun hud(c: HudCard) {
+        if (c.card == "clear") {
+            if (standing?.card?.app == c.app) standing = null
+        } else {
+            standing = Lens(labelled(c), head(c), System.currentTimeMillis(), c.ttl * 1000L)
+        }
+        refreshLens()
+    }
+
+    private fun showAlert(a: Alert, now: Long): Boolean {
+        val card = HudCard.fromAlert(a, alertTag(a), time(now))
+        overlay = Lens(card, head(card), now, a.ttl * 1000L)
+        return refreshLens()
     }
 
     /** Sends a spoken question to the PC. False when the PC is not connected or nothing was said. */
@@ -116,20 +158,63 @@ object Relay {
             ttl = Alert.TTL_DEFAULT, source = Alert.SOURCE_BROKER,
         )
         val now = System.currentTimeMillis()
-        val shown = glasses.show(linesFor(a, now), a.ttl)
+        val shown = showAlert(a, now)
         update(snapshot.copy(recent = (listOf(Received(a, now, shown)) + snapshot.recent).take(RECENT_MAX)))
         return shown
     }
 
-    fun linesFor(a: Alert, receivedAt: Long): GlassLayout.Lines {
-        val level = app.getString(if (a.urgent) R.string.tag_alert else R.string.tag_info)
-        val tag = sourceLabel(a)?.let { "$level · $it" } ?: level
-        val time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(receivedAt))
-        return GlassLayout.Lines(tag, a.title, a.body, time)
+    // ---- the lens ----
+
+    private fun live(l: Lens?, now: Long) = l != null && (l.ttlMs <= 0 || now - l.since < l.ttlMs)
+
+    /** Works out what the lens should show now, shows it, and schedules the next change. True when it reached the glasses. */
+    private fun refreshLens(): Boolean {
+        val now = System.currentTimeMillis()
+        if (!live(overlay, now)) overlay = null
+        if (!live(standing, now)) standing = null
+        // The clock in a standing card's top line moves on by itself.
+        standing?.let { s -> head(s.card).takeIf { it != s.head }?.let { standing = s.copy(head = it) } }
+        val show = overlay ?: standing
+        update(snapshot.copy(lens = show))
+        main.removeCallbacks(tick)
+        val ends = listOfNotNull(overlay, standing).filter { it.ttlMs > 0 }.map { it.since + it.ttlMs - now }
+        val nextMinute = 60_000 - now % 60_000
+        main.postDelayed(tick, ((ends + nextMinute).minOrNull() ?: nextMinute).coerceAtLeast(50) + 20)
+        return pushLens()
     }
 
+    private fun pushLens(): Boolean {
+        val l = snapshot.lens
+        if (!glasses.connected) return false
+        if (l == null) { glasses.close(); return true }
+        return glasses.show(l.card, l.head)
+    }
+
+    private fun time(at: Long) = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at))
+
+    private fun head(c: HudCard): String {
+        val label = when (c.app) {
+            "alert" -> app.getString(if (c.urgent) R.string.tag_alert else R.string.tag_info)
+            else -> c.app.replace('-', ' ')
+        }
+        return HudLayout.head(c, label, time(System.currentTimeMillis()))
+    }
+
+    /** A lens app's card with where its values came from in the footer whenever that is not live hub data or a model. */
+    private fun labelled(c: HudCard): HudCard {
+        val src = sourceLabel(c.source) ?: return c
+        if (c.source == Alert.SOURCE_MODEL || c.foot.contains(src)) return c
+        return c.copy(foot = listOf(c.foot, src).filter { it.isNotEmpty() }.joinToString(" · ").take(HudCard.FOOT_MAX + 12))
+    }
+
+    private fun alertTag(a: Alert) = sourceLabel(a.source) ?: ""
+
+    fun linesFor(a: Alert, receivedAt: Long): HudCard = HudCard.fromAlert(a, alertTag(a), time(receivedAt))
+
     /** A short name for where the values came from, or null for live hub data. */
-    fun sourceLabel(a: Alert): String? = when (a.source) {
+    fun sourceLabel(a: Alert): String? = sourceLabel(a.source)
+
+    fun sourceLabel(source: String): String? = when (source) {
         Alert.SOURCE_BROKER -> null
         "broker_with_simulator" -> app.getString(R.string.src_mixed)
         "replay" -> app.getString(R.string.src_replay)

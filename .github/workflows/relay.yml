@@ -33,9 +33,9 @@ jobs:
           gradle-version: 8.14.3
       - name: Rokid SDK versions on offer
         run: |
-          curl -fsS --max-time 30 https://maven.rokid.com/repository/maven-public/com/rokid/cxr/client-m/maven-metadata.xml \
+          curl -fsS --max-time 30 https://maven.rokid.com/repository/maven-public/com/rokid/cxr/client-l/maven-metadata.xml \
             | grep -o '<version>[^<]*' | sed 's/<version>//' | tail -n 15 || echo "Rokid repository did not answer"
-          echo "Building with $(grep rokidCxrVersion gradle.properties)"
+          echo "Building with $(grep rokidCxrLinkVersion gradle.properties)"
       - name: Unit tests
         run: gradle --no-daemon testDebugUnitTest
       - name: Build the debug APK

@@ -28,18 +28,20 @@ object Labels {
     fun glassShort(ctx: Context, g: Relay.Glass): String = ctx.getString(
         when (g) {
             Relay.Glass.NONE -> R.string.glass_none
+            Relay.Glass.NO_APP -> R.string.glass_no_app
+            Relay.Glass.NEED_APPROVAL -> R.string.glass_need_approval
             Relay.Glass.OFF -> R.string.glass_off
             Relay.Glass.CONNECTING -> R.string.glass_connecting
             Relay.Glass.ON -> R.string.glass_on
-            Relay.Glass.NEED_LICENCE -> R.string.glass_need_licence
-            Relay.Glass.NO_DISPLAY -> R.string.glass_no_display
+            Relay.Glass.PAUSED -> R.string.glass_paused
             Relay.Glass.FAILED -> R.string.glass_failed
+            Relay.Glass.UNSUPPORTED -> R.string.glass_unsupported
         },
     )
 
     fun glassTone(g: Relay.Glass) = when (g) {
         Relay.Glass.NONE, Relay.Glass.OFF -> Tone.IDLE
-        Relay.Glass.CONNECTING -> Tone.BUSY
+        Relay.Glass.CONNECTING, Relay.Glass.PAUSED -> Tone.BUSY
         Relay.Glass.ON -> Tone.GOOD
         else -> Tone.BAD
     }
