@@ -13,8 +13,8 @@ android {
         applicationId = "com.wavrel.relay"
         minSdk = 31 // Rokid's CXR-L SDK needs Android 12 or later
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.9.0"
+        versionCode = 9
+        versionName = "0.10.0"
     }
 
     // Release builds are signed only in the release workflow, which loads the key from
