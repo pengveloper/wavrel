@@ -472,3 +472,82 @@ test('T-CON-027 시험 세트: 규칙으로 채점하고, 세트마다 적어 �
   assert.match(md, /사람이 바꾼 채점 1개\. 중간에 멈춘 시험입니다\./);
   assert.equal(Bench.rule({ t: 'tool', name: 'set_led', args: { color: 'red' } }, 'ko'), 'set_led(color: red) 부르기');
 });
+
+test('T-CON-028 렌즈 앱: 카드를 릴레이 한도에 맞춰 바뀔 때만 보내고, 자막과 사진은 켠 앱만 받는다', () => {
+  const env = boot(); env.goLive();
+  env.ctx.document = { querySelector: () => null, querySelectorAll: () => [] };
+  for (const f of ['projects-data.js', 'learn-data.js', 'models.js', 'lens.js']) vm.runInContext(read(f), env.ctx);
+  const { Lens, Lab } = env.ctx;
+  const plain = v => JSON.parse(JSON.stringify(v));
+  const huds = () => env.sent.filter(([t]) => t === 'lab/out/hud').map(([, p]) => JSON.parse(p));
+  // 다듬기: 릴레이(Hud.kt)와 같은 한도
+  const c = Lens.norm('room', { card: 'status', title: '가'.repeat(40), rows: Array.from({ length: 8 }, (_, i) => ['줄' + i, 'v'.repeat(40)]), foot: 'f'.repeat(60) });
+  assert.equal(c.v, 1); assert.equal(c.app, 'room'); assert.equal(c.label, '방 상황'); assert.equal(c.ttl, 0);
+  assert.equal(Array.from(c.title).length, 24); assert.equal(c.rows.length, 5); assert.equal(c.rows[0][1].length, 22); assert.equal(c.foot.length, 40);
+  const t = Lens.norm('prompter', { card: 'text', title: 't', body: '\n\n1\n2\n\n3\n4\n5\n6\n7\n' });
+  assert.equal(t.body, '1\n2\n\n3\n4\n5');
+  assert.equal(Lens.norm('focus', { card: 'big', title: 't', value: '12:34', bar: 7 }).bar, 1);
+  assert.equal(Lens.colorName([40, 120, 250]), '파랑');
+  // 프롬프터 줄 나누기: 한국어는 렌즈 한 줄 약 20자
+  const ch = Lens.chunk('오늘은 와이파이 신호만으로 사람의 움직임을 알아내는 방법을 보여 드리겠습니다\n\n둘째 줄');
+  assert.ok(ch.every(x => Array.from(x).length <= 20), JSON.stringify(ch)); assert.equal(ch.at(-1), '둘째 줄');
+
+  // 앱을 켜면 바로 한 장, 같은 카드는 다시 보내지 않고, 다른 앱으로 바꾸면 앞 앱의 카드를 내린다
+  Lens.start('focus');
+  let h = huds(); assert.equal(h.length, 1); assert.equal(h[0].card, 'big'); assert.equal(h[0].value, '25:00'); assert.equal(h[0].source, 'broker');
+  Lens.tick(); Lens.tick(); assert.equal(huds().length, 1, 'an unchanged card is not sent again');
+  Lens.start('room');
+  h = huds(); assert.deepEqual(h.slice(1).map(x => x.app + ':' + x.card), ['focus:clear', 'room:status']);
+  assert.equal(h[2].source, 'broker'); assert.match(h[2].title, /보드를 기다리는 중|조용/);
+  env.motion('motion', 1.4); env.tick(600); Lens.tick();
+  const room = huds().at(-1); assert.equal(room.title, '움직임이 있습니다'); assert.ok(room.rows.some(r => r[1] === '움직임'), JSON.stringify(room.rows));
+  // 알림이 오면 미리보기는 알림을 먼저 보여 주고, ttl이 지나면 카드로 돌아온다(릴레이와 같은 순서)
+  Lab.note('test', 'alert', '시험', '본문', { ttl: 5 });
+  assert.equal(Lens.current().card, 'alert'); assert.match(Lens.head(Lens.current()), /^▲ 주의 · /);
+  env.tick(5200); assert.equal(Lens.current().app, 'room');
+
+  // 자막: 자막 앱이 꺼져 있으면 쓰지 않고 한 번 알려 주며, 켜면 부분 문장과 끝난 문장을 띄운다
+  const notes = () => env.sent.filter(([tp]) => tp === 'lab/out/notify').map(([, p]) => JSON.parse(p));
+  const before = notes().length;
+  Lens.inbound('lab/in/caption', JSON.stringify({ v: 1, id: 'c1', text: '안녕하세요', final: true, lang: 'ko' }), 'live', false);
+  assert.equal(notes().length, before + 1); assert.equal(notes().at(-1).kind, 'lens');
+  Lens.start('captions'); env.tick(400);
+  Lens.inbound('lab/in/caption', JSON.stringify({ v: 1, id: 'c2', text: '회의는 세 시', final: false }), 'live', false); env.tick(600); Lens.tick();
+  assert.match(huds().at(-1).body, /회의는 세 시 …$/);
+  Lens.inbound('lab/in/caption', JSON.stringify({ v: 1, id: 'c3', text: '회의는 세 시에 시작합니다', final: true }), 'live', false); env.tick(600); Lens.tick();
+  assert.equal(huds().at(-1).body, '회의는 세 시에 시작합니다');
+  Lens.inbound('lab/in/caption', JSON.stringify({ v: 1, text: '보관된 문장', final: true }), 'live', true);
+  assert.equal(plain(Lens.state().cap.lines).length, 1, 'a retained caption is ignored');
+
+  // 사진: 보고 묻기 앱에서만, JPEG base64만 받는다. 이 시험에는 모델 서버(desktop 브리지)가 없으니 그렇다고 렌즈에 띄운다
+  Lens.start('look'); env.tick(4000);
+  Lens.inbound('lab/in/look', JSON.stringify({ v: 1, id: 'l1', text: '뭐가 보여?', image: 'iVBORw0KGgoAAAA' }), 'live', false);
+  assert.equal(Lens.state().look.q, '', 'a PNG is refused');
+  Lens.inbound('lab/in/look', JSON.stringify({ v: 1, id: 'l2', text: '뭐가 보여?', image: '/9j/' + 'A'.repeat(62000) }), 'live', false);
+  assert.equal(Lens.state().look.q, '', 'a picture over the limit is refused');
+  Lens.inbound('lab/in/look', JSON.stringify({ v: 1, id: 'l3', text: '뭐가 보여?', image: '/9j/4AAQSkZJRg' }), 'live', false); env.tick(600); Lens.tick();
+  assert.equal(Lens.state().look.q, '뭐가 보여?');
+  const lk = huds().at(-1); assert.equal(lk.app, 'look'); assert.equal(lk.title, '뭐가 보여?'); assert.match(lk.body, /사진 읽는 모델을 고르세요/);
+  Lens.stop(); assert.deepEqual([huds().at(-1).app, huds().at(-1).card], ['look', 'clear']);
+});
+
+test('T-CON-029 프로젝트에 맞추기로 렌즈 앱을 켜고, 되돌리기는 앞에 켜 있던 앱으로 돌린다', () => {
+  const env = boot();
+  vm.runInContext(read('projects-data.js'), env.ctx);
+  vm.runInContext(read('projects.js'), env.ctx);
+  const { Projects, PROJECTS, Lab } = env.ctx;
+  const byId = id => PROJECTS.find(p => p.id === id);
+  for (const id of ['glasses-board', 'glasses-captions', 'glasses-look']) assert.ok(byId(id), id + ' is a project');
+  const cfg = JSON.parse(JSON.stringify(Lab.cfg));
+  cfg.lens = { app: 'focus' };
+  const board = byId('glasses-board');
+  assert.deepEqual(JSON.parse(JSON.stringify(Projects.plan(board, cfg))), [{ k: 'lens', app: 'room' }]);
+  const u = Projects.applyTo(cfg, board, 1);
+  assert.equal(cfg.lens.app, 'room'); assert.equal(u.lens, 'focus');
+  assert.equal(Projects.plan(board, cfg).length, 0, 'applying twice changes nothing');
+  Projects.undoTo(cfg, u);
+  assert.equal(cfg.lens.app, 'focus', 'undo puts the app that was on back');
+  const fresh = JSON.parse(JSON.stringify(Lab.cfg)); delete fresh.lens;
+  const u2 = Projects.applyTo(fresh, byId('glasses-look'), 2);
+  assert.equal(fresh.lens.app, 'look'); Projects.undoTo(fresh, u2); assert.equal(fresh.lens.app, '');
+});

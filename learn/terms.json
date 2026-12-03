@@ -231,6 +231,27 @@
       "more": { "url": "https://arena.ai/blog/arena/", "title": "Arena: pairwise human comparison" }
     },
     {
+      "id": "waveguide", "cat": "board", "level": "basic", "ko": "웨이브가이드 디스플레이", "en": "Waveguide display",
+      "short": { "ko": "안경알 속 얇은 유리판이 작은 화면의 빛을 눈앞까지 끌고 와 바깥 풍경 위에 글자를 띄우는 방식입니다.", "en": "A thin pane inside the lens that carries light from a tiny display to your eye, so text floats over the world." },
+      "long": { "ko": "Rokid Glasses 2는 초록 한 색의 마이크로 LED 빛을 웨이브가이드로 보내 480 × 380 화면을 만듭니다. 빛을 더하는 방식이라 검은색은 아무것도 그리지 않은 것, 곧 투명하게 보입니다. 그래서 렌즈 앱은 검은 바탕에 초록 글자만 쓰고, 밝기와 굵기로 중요한 것을 가립니다. 한 색이라 배터리가 오래가고 햇빛 아래서도 밝게 보이지만, 사진이나 색으로 구분하는 화면은 맞지 않습니다.", "en": "Rokid Glasses 2 sends the light of a single green micro-LED through a waveguide to make a 480 × 380 screen. Light is added, never blocked, so black means nothing is drawn and looks clear. That is why lens apps use green text on black and mark what matters with brightness and weight. One colour keeps the battery going and stays bright in sunlight, but it does not suit photos or colour-coded screens." },
+      "example": { "ko": "Wavrel의 방 상황판은 줄마다 이름은 어둡게, 값은 밝고 굵게 써서 한 색만으로 구분합니다.", "en": "Wavrel's room board writes each row's name dim and its value bright and bold, telling them apart with one colour." },
+      "related": ["hud", "edge"], "try": { "project": "glasses-board" }
+    },
+    {
+      "id": "hud", "cat": "use", "level": "basic", "ko": "헤드업 디스플레이(HUD)", "en": "Head-up display (HUD)",
+      "short": { "ko": "고개를 숙이지 않고 앞을 본 채 읽는 정보 화면입니다.", "en": "Information you read while looking ahead, without looking down." },
+      "long": { "ko": "전투기와 자동차 앞유리에서 시작해 스마트 안경으로 왔습니다. 좋은 HUD는 한눈에 읽히는 몇 줄만 띄우고, 바뀐 것만 고치며, 필요 없을 때는 비워 둡니다. Wavrel의 렌즈 앱은 카드 하나를 띄워 두고 바뀐 글자만 보내며, 알림은 그 위에 잠깐 띄운 뒤 카드를 돌려줍니다.", "en": "It started in fighter jets and car windscreens and came to smart glasses. A good HUD shows a few lines you read at a glance, changes only what changed, and stays empty when it is not needed. Wavrel's lens apps keep one card up and send only the texts that changed; an alert goes over it briefly and then hands the card back." },
+      "example": { "ko": "집중 타이머는 초마다 숫자와 막대만 바꿔 보내고, 제목과 줄은 그대로 둡니다.", "en": "The focus timer sends only the digits and the bar each second and leaves the title and rules alone." },
+      "related": ["waveguide", "topic"], "try": { "project": "glasses-board" }
+    },
+    {
+      "id": "speech-recognition", "cat": "model", "level": "basic", "ko": "음성 인식", "en": "Speech recognition",
+      "short": { "ko": "말소리를 글자로 바꾸는 것입니다.", "en": "Turning speech into text." },
+      "long": { "ko": "휴대폰에는 대개 음성 인식이 들어 있어서, 말하는 동안 중간 결과를 내다가 문장이 끝나면 최종 결과를 냅니다. Wavrel Relay의 자막은 이 기능을 문장마다 이어 돌려 PC로 보내고, PC는 끝난 문장만 모델로 번역합니다. 시끄러운 곳이나 여러 사람이 동시에 말하면 틀리기 쉬우므로, 자막은 받아 적은 것이지 확인된 말이 아닙니다.", "en": "Most phones have speech recognition built in: partial results while you speak, then a final one when the sentence ends. Wavrel Relay's captions run it sentence after sentence and send the text to the PC, which translates only finished sentences with a model. It slips in noise or when several people talk at once, so captions are a transcript, not a confirmed record." },
+      "example": { "ko": "'회의는 세 시' … 가 먼저 뜨고, 문장이 끝나면 '회의는 세 시에 시작합니다'로 바뀝니다.", "en": "'The meeting is at' … appears first and becomes 'The meeting is at three' when the sentence ends." },
+      "related": ["hallucination", "tokens-per-second"], "try": { "project": "glasses-captions" }
+    },
+    {
       "id": "grading", "cat": "use", "level": "deeper", "ko": "자동 채점", "en": "Automatic grading",
       "short": { "ko": "미리 정해 둔 규칙으로 답이 맞는지 기계가 가리는 것입니다.", "en": "Deciding by rules written in advance whether an answer is right." },
       "long": { "ko": "들어가야 할 말, 숫자, JSON 모양, 부른 도구처럼 적어 둔 규칙으로 채점하면 몇 번을 돌려도 점수가 같고 왜 틀렸는지도 보입니다. 대신 표현이 다른 맞는 답을 놓치기도 합니다. 그래서 큰 벤치마크는 다른 모델에게 채점을 맡기기도 하는데, 유연하지만 채점하는 모델의 버릇이 점수에 섞입니다. 어느 쪽이든 틀렸다고 나온 답 몇 개는 직접 읽어 보는 것이 좋습니다.", "en": "Grading by written rules, such as words that must appear, a number, the shape of JSON or the tool called, gives the same score every run and shows why an answer failed. It can also miss a correct answer worded differently. Large benchmarks sometimes have another model do the grading, which is more flexible but mixes the grader's own habits into the score. Either way, read a few of the failed answers yourself." },

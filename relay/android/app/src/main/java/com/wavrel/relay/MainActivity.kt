@@ -13,6 +13,7 @@ import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -29,6 +30,10 @@ class MainActivity : Activity() {
     private lateinit var toggle: Button
     private lateinit var toggleHint: TextView
     private lateinit var ask: Button
+    private lateinit var captionsBtn: Button
+    private lateinit var lookBtn: Button
+    private lateinit var lensHelp: TextView
+    private lateinit var captions: Captions
     private lateinit var address: EditText
     private lateinit var password: EditText
     private lateinit var glassLine: TextView
@@ -62,6 +67,14 @@ class MainActivity : Activity() {
         runState = findViewById(R.id.run_state)
         toggle = findViewById(R.id.toggle)
         ask = findViewById(R.id.ask)
+        captionsBtn = findViewById(R.id.captions)
+        lookBtn = findViewById(R.id.look)
+        lensHelp = findViewById(R.id.lens_apps_help)
+        captions = Captions(this, onLine = { text, final -> Relay.caption(text, final) }, onStop = { reason ->
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            drawCaptions()
+            reason?.let { Toast.makeText(this, it, Toast.LENGTH_SHORT).show() }
+        })
         toggleHint = findViewById(R.id.toggle_hint)
         address = findViewById(R.id.address)
         password = findViewById(R.id.password)
@@ -103,6 +116,26 @@ class MainActivity : Activity() {
                 toast(R.string.ask_no_speech)
             }
         }
+        captionsBtn.setOnClickListener {
+            if (captions.on) { captions.stop(); return@setOnClickListener }
+            if (Relay.snapshot.hub != Relay.Hub.ON) { toast(R.string.captions_need_pc); return@setOnClickListener }
+            if (!captions.available()) { toast(R.string.captions_unavailable); return@setOnClickListener }
+            val go = {
+                if (captions.start()) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                drawCaptions()
+            }
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) go()
+            else { pending = go; requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC) }
+        }
+        lookBtn.setOnClickListener {
+            if (Relay.snapshot.hub != Relay.Hub.ON) { toast(R.string.ask_not_connected); return@setOnClickListener }
+            if (!Relay.glasses.connected) { toast(R.string.look_no_glasses); return@setOnClickListener }
+            val speak = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.look_prompt))
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            try { startActivityForResult(speak, REQ_LOOK) } catch (e: ActivityNotFoundException) { sendLook("") }
+        }
         findViewById<Button>(R.id.test).setOnClickListener {
             if (!Relay.glasses.connected) toast(R.string.test_not_connected)
             else if (!Relay.showTest()) toast(R.string.test_failed)
@@ -114,7 +147,27 @@ class MainActivity : Activity() {
         Relay.listen(render)
     }
 
+    private fun drawCaptions() {
+        captionsBtn.text = getString(if (captions.on) R.string.captions_off else R.string.captions_on)
+        lensHelp.text = getString(if (captions.on) R.string.captions_running else R.string.lens_apps_help)
+    }
+
+    private fun sendLook(question: String) {
+        toast(R.string.look_taking)
+        Relay.look(question) { r ->
+            toast(when (r) {
+                Relay.Look.SENT -> R.string.look_sent
+                Relay.Look.NO_PC -> R.string.ask_not_connected
+                Relay.Look.NO_GLASSES -> R.string.look_no_glasses
+                Relay.Look.NO_PHOTO -> R.string.look_no_photo
+                Relay.Look.TOO_BIG -> R.string.look_too_big
+            })
+        }
+    }
+
     override fun onStop() {
+        // Android lets an app use the microphone only in the foreground; captions stop with the screen.
+        if (captions.on) captions.stop()
         Relay.unlisten(render)
         main.removeCallbacksAndMessages(null)
         super.onStop()
@@ -186,6 +239,10 @@ class MainActivity : Activity() {
         val action = pending
         pending = null
         if (requestCode == REQ_NOTIFY) action?.invoke() // the relay runs either way; only phone alerts need this
+        if (requestCode == REQ_MIC) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) action?.invoke()
+            else toast(R.string.captions_no_mic)
+        }
     }
 
     // ---- answers from other screens ----
@@ -194,6 +251,7 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         when (requestCode) {
             RokidLink.REQUEST_APPROVAL -> Relay.glasses.onApproval(resultCode, data)
+            REQ_LOOK -> if (resultCode == RESULT_OK) sendLook(data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty())
             REQ_ASK -> {
                 if (resultCode != RESULT_OK) return
                 val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
@@ -226,6 +284,9 @@ class MainActivity : Activity() {
         // A spoken question needs the PC; the answer then comes back like any alert.
         ask.isEnabled = s.hub == Relay.Hub.ON
         ask.alpha = if (ask.isEnabled) 1f else 0.45f
+        lookBtn.alpha = if (s.hub == Relay.Hub.ON && s.glass == Relay.Glass.ON) 1f else 0.45f
+        captionsBtn.alpha = if (s.hub == Relay.Hub.ON || captions.on) 1f else 0.45f
+        if (captions.on && s.hub != Relay.Hub.ON) captions.stop()
 
         val help = when (s.hub) {
             Relay.Hub.WRONG_PASSWORD -> R.string.hub_wrong_password_help
@@ -311,5 +372,7 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_NOTIFY = 1
         private const val REQ_ASK = 4
+        private const val REQ_LOOK = 5
+        private const val REQ_MIC = 6
     }
 }

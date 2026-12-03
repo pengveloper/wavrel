@@ -169,6 +169,38 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
         shown = null
     }
 
+    /**
+     * One picture from the glasses camera (CXR-L `takePhoto`), as JPEG bytes through [onDone], or null
+     * when the SDK has no such call, the glasses report an error, or nothing comes within 12 seconds.
+     */
+    fun photo(onDone: (ByteArray?) -> Unit) {
+        val l = link
+        val c = linkClass
+        if (l == null || c == null || !connected) { onDone(null); return }
+        var done = false
+        val timeout = Runnable { if (!done) { done = true; onDone(null) } }
+        fun finish(b: ByteArray?) {
+            if (done) return
+            done = true
+            main.removeCallbacks(timeout)
+            onDone(b?.takeIf { it.size > 100 })
+        }
+        val setter = c.methods.firstOrNull { it.name == "setCXRImageCbk" && it.parameterTypes.size == 1 && it.parameterTypes[0].isInterface }
+            ?: run { onDone(null); return }
+        try {
+            setter.invoke(l, Sdk.proxy(setter.parameterTypes[0]) { name, a ->
+                main.post {
+                    when (name) {
+                        "onImageReceived" -> finish(a.getOrNull(0) as? ByteArray)
+                        "onImageError" -> finish(null)
+                    }
+                }
+            })
+        } catch (e: Exception) { onDone(null); return }
+        if (!call(c, l, listOf("takePhoto"), PHOTO_W, PHOTO_H, PHOTO_Q)) { finish(null); return }
+        main.postDelayed(timeout, 12_000)
+    }
+
     // ---- SDK plumbing ----
 
     private fun linkSdk(): Class<*>? = Sdk.cls(LINK_CLASS) ?: run { set(Relay.Glass.UNSUPPORTED, "CXRLink"); null }
@@ -248,6 +280,9 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
 
     companion object {
         const val REQUEST_APPROVAL = 7311
+        const val PHOTO_W = 1280
+        const val PHOTO_H = 960
+        const val PHOTO_Q = 80
         const val HOST_GLOBAL = "com.rokid.sprite.global.aiapp"
         const val HOST_MAINLAND = "com.rokid.sprite.aiapp"
         val HOSTS = listOf(HOST_GLOBAL, HOST_MAINLAND)

@@ -145,9 +145,39 @@ object Relay {
     /** Sends a spoken question to the PC. False when the PC is not connected or nothing was said. */
     fun ask(text: String): Boolean {
         if (snapshot.hub != Hub.ON) return false
-        val lang = app.resources.configuration.locales[0].language
-        val payload = Ask.build("q" + System.currentTimeMillis().toString(36), text, lang) ?: return false
+        val payload = Ask.build("q" + System.currentTimeMillis().toString(36), text, lang()) ?: return false
         return hub?.publish(Ask.TOPIC, payload) == true
+    }
+
+    private fun lang() = app.resources.configuration.locales[0].language
+
+    /** Sends a line the phone heard to the PC's Captions app. False when the PC is not connected. */
+    fun caption(text: String, final: Boolean): Boolean {
+        if (snapshot.hub != Hub.ON) return false
+        val payload = Hear.caption("c" + System.currentTimeMillis().toString(36), text, final, lang()) ?: return false
+        return hub?.publish(Hear.CAPTION, payload) == true
+    }
+
+    enum class Look { SENT, NO_PC, NO_GLASSES, NO_PHOTO, TOO_BIG }
+
+    /** Takes a picture with the glasses camera and sends it with [question] to the PC's Look and ask app. */
+    fun look(question: String, done: (Look) -> Unit) {
+        if (snapshot.hub != Hub.ON) { done(Look.NO_PC); return }
+        if (!glasses.connected) { done(Look.NO_GLASSES); return }
+        glasses.photo { bytes ->
+            if (bytes == null) { done(Look.NO_PHOTO); return@photo }
+            Thread {
+                val b64 = try { Shrink.jpegBase64(bytes) } catch (e: Throwable) { null }
+                main.post {
+                    val payload = b64?.let { Hear.look("l" + System.currentTimeMillis().toString(36), question, it, lang()) }
+                    done(when {
+                        payload == null -> Look.TOO_BIG
+                        hub?.publish(Hear.LOOK, payload) == true -> Look.SENT
+                        else -> Look.NO_PC
+                    })
+                }
+            }.start()
+        }
     }
 
     /** Sends a made-up alert straight to the glasses, without the hub. */
@@ -195,7 +225,7 @@ object Relay {
     private fun head(c: HudCard): String {
         val label = when (c.app) {
             "alert" -> app.getString(if (c.urgent) R.string.tag_alert else R.string.tag_info)
-            else -> c.app.replace('-', ' ')
+            else -> c.label.ifEmpty { c.app.replace('-', ' ') }
         }
         return HudLayout.head(c, label, time(System.currentTimeMillis()))
     }

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Rokid Glasses 2 through CXR-L.** Wavrel Relay now reaches Rokid glasses through Rokid's public CXR-L SDK and the Rokid companion app (Hi Rokid, or Rokid AI in mainland China): the companion app asks once, and no developer licence file is needed. CXR-M, whose per-device licence Rokid issues only to business accounts, is gone; its saved licence, secret and Bluetooth details are removed on first start. The relay asks for no Bluetooth or location permission and needs Android 12 or later. Because CXR-L has no stable public reference, the relay calls it by name and says which call is missing if a release differs.
+- **Lens cards (`lab/out/hud`).** Status rows, a few lines of text, or one large value with a bar, laid out for the 480 × 380 green waveguide display. Only changed texts are sent when a card keeps its shape; an alert goes over the card and then hands it back; Rokid's own assistant can take the screen and the card comes back after.
+- **Glasses view with six lens apps:** room board, focus timer, teleprompter, the last answer from the PC's model, captions with translation by a local model, and look and ask (one picture from the glasses camera to a picture-reading model on this PC). A preview draws exactly what the lens shows.
+- **Captions and the glasses camera in Wavrel Relay:** the phone's speech recognition sends each sentence on `lab/in/caption`; one shrunk glasses picture and a spoken question go on `lab/in/look`. The desktop app takes them only while the matching lens app is on, and the picture goes only to the model server through a new checked call (21 in all).
+- **Three projects:** a home board on your glasses, live captions and translation, and ask what the glasses see. "Set up for this project" starts the lens app, and Undo puts back the one that was on.
+- **Glossary:** waveguide display, head-up display, speech recognition (60 terms).
+
 ## 0.9.0 (2026-11-29)
 
 - **Eval sets.** The Models view runs a fixed set of questions on every chosen model and grades each answer with simple rules written in the set: words that must or must not appear, a number, JSON with given keys, a length, a number of lines, the tool called. Each grade shows its reason, and a person can change it. The table shows the score, the median time to the first word and tokens per second, and the total time; the last eight runs are kept (scores only) and a run copies as a Markdown table.

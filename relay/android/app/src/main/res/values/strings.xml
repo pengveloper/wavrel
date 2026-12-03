@@ -106,4 +106,18 @@
     <string name="ask_not_connected">Connect to the PC first.</string>
     <string name="ask_nothing">Nothing was heard.</string>
     <string name="ask_no_speech">This phone has no voice input.</string>
+    <string name="captions_on">Turn on captions</string>
+    <string name="captions_off">Turn off captions</string>
+    <string name="captions_no_mic">Captions need the microphone permission.</string>
+    <string name="captions_unavailable">This phone has no speech recognition.</string>
+    <string name="captions_need_pc">Connect to the PC first. Captions go through the Captions app in Wavrel\'s Glasses view.</string>
+    <string name="captions_running">Captions on: what this phone hears goes to the PC\'s Captions app. The screen stays on while they run.</string>
+    <string name="look_button">Ask with the glasses camera</string>
+    <string name="look_prompt">What should the PC look at?</string>
+    <string name="look_taking">Taking a picture with the glasses…</string>
+    <string name="look_sent">Sent the picture and question to the PC. The answer appears on the lens.</string>
+    <string name="look_no_glasses">Connect the glasses first.</string>
+    <string name="look_no_photo">The glasses didn\'t send a picture.</string>
+    <string name="look_too_big">The picture couldn\'t be made small enough to send.</string>
+    <string name="lens_apps_help">These two work with lens apps in the Glasses view of Wavrel on the PC: Captions shows what the phone hears, and Look and ask sends one picture from the glasses camera to a picture-reading model on the PC.</string>
 </resources>

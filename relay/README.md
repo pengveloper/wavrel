@@ -104,6 +104,20 @@ characters, and the answer comes back as an alert: on the phone and on the glass
 "PC model". The relay records nothing itself; the phone's voice input does the listening.
 Format: [docs/NOTIFY.md](../docs/NOTIFY.md).
 
+## Captions and the glasses camera
+
+Two buttons work with lens apps in the desktop app's 안경 (Glasses) view:
+
+- **Turn on captions** runs the phone's own speech recognition, sentence after sentence, and sends
+  what it hears to the Captions app on `lab/in/caption`. The PC shows it on the lens and, with
+  translation on, adds the chosen model's translation under each sentence. The relay needs the
+  microphone permission for this, keeps the screen on while captions run, and stops them when the
+  screen closes (Android allows the microphone only in the foreground). No audio is kept.
+- **Ask with the glasses camera** asks for a spoken question, takes one picture with the glasses
+  camera through Rokid's SDK, shrinks it to fit the hub's 64 KB message limit, and sends both on
+  `lab/in/look` to the Look and ask app, which hands them to a picture-reading model on the PC.
+  The answer appears on the lens.
+
 ## What to check on the device
 
 These are open until someone runs them and records the result in
@@ -117,6 +131,7 @@ These are open until someone runs them and records the result in
 6. With the phone locked for 30 minutes, alerts still reach the glasses.
 7. Rokid's assistant ("Hi Rokid"): the relay's card comes back after the assistant closes.
 9. Without approval, Hi Rokid's notification forwarding shows the relay's phone notifications on the lens.
+10. Captions reach the PC within a second of each sentence; a glasses picture arrives and is answered on the lens.
 8. Ask the PC out loud with a model running in the desktop app: the answer reaches the phone and the glasses, labelled "PC model".
 
 ## Privacy and security

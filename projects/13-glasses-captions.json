@@ -1,0 +1,130 @@
+{
+  "id": "glasses-captions",
+  "order": 13,
+  "level": 2,
+  "minutes": 30,
+  "demo": false,
+  "status": "OPERATOR_REQUIRED",
+  "title": {
+    "ko": "안경에 실시간 자막·번역 띄우기",
+    "en": "Live captions and translation on your glasses"
+  },
+  "summary": {
+    "ko": "휴대폰이 들은 말을 문장마다 로키드 렌즈에 자막으로 띄우고, 이 PC의 공개 모델이 끝난 문장을 다른 언어로 옮겨 아래에 붙입니다. 말소리는 휴대폰의 음성 인식이 글자로 바꾸고, 소리는 남기지 않습니다.",
+    "en": "Show what the phone hears as captions on the Rokid lens, sentence by sentence, with an open model on this PC translating each finished sentence underneath. The phone's speech recognition turns speech into text, and no audio is kept."
+  },
+  "learn": {
+    "ko": [
+      "음성 인식의 중간 결과와 최종 결과",
+      "작은 모델로 짧은 문장 번역하기"
+    ],
+    "en": [
+      "Partial and final results in speech recognition",
+      "Translating short sentences with a small model"
+    ]
+  },
+  "about": {
+    "why": {
+      "ko": "자막은 듣기 어려운 사람에게, 번역은 말이 다른 사람과 이야기할 때 가장 바로 쓸모 있는 안경 기능입니다. 음성 인식, 작은 언어 모델, 눈앞 화면을 잇는 구조를 직접 만들어 보면 소리와 글자, 모델 사이에서 무엇이 느리고 무엇이 틀리는지 몸으로 압니다.",
+      "en": "Captions for people who find it hard to hear, and translation when talking across languages, are the most immediately useful glasses features. Building the chain of speech recognition, a small language model and a display in front of your eyes shows you, first hand, where it is slow and where it goes wrong."
+    },
+    "uses": {
+      "ko": [
+        "외국어 강의나 회의를 자막과 번역으로 따라가기",
+        "소음이 큰 곳에서 상대의 말을 글자로 보기",
+        "외국인 손님과 짧은 대화"
+      ],
+      "en": [
+        "Following a lecture or meeting in another language",
+        "Reading what someone says in a noisy place",
+        "Short conversations with visitors who speak another language"
+      ]
+    },
+    "combine": [
+      {
+        "with": "model-sizes",
+        "ko": "작은 모델과 큰 모델의 번역 속도와 품질을 비교합니다.",
+        "en": "Compare translation speed and quality between a small and a large model."
+      },
+      {
+        "with": "ask-the-docs",
+        "ko": "회의 자막을 모아 두었다가 문서처럼 묻습니다.",
+        "en": "Collect meeting captions and ask about them like a document."
+      },
+      {
+        "with": "glasses-look",
+        "ko": "글자를 보며 '이 메뉴판에 뭐라고 써 있어?'를 안경 카메라로 묻습니다.",
+        "en": "Ask the glasses camera what a menu or sign says."
+      }
+    ],
+    "grow": {
+      "ko": [
+        "휴대폰 마이크로 자막 (이 프로젝트)",
+        "말한 사람 구분과 문장 요약",
+        "안경 마이크로 상대 목소리만 듣기",
+        "PC의 음성 인식 모델로 바꿔 인터넷 없이 하기"
+      ],
+      "en": [
+        "Captions from the phone's microphone (this project)",
+        "Telling speakers apart and summarising",
+        "Hearing only the other person through the glasses' microphones",
+        "Switching to a speech model on the PC to work without the internet"
+      ]
+    },
+    "terms": [
+      "speech-recognition",
+      "hud",
+      "tokens-per-second",
+      "hallucination"
+    ]
+  },
+  "parts": [
+    "ollama",
+    "phone",
+    "rokid"
+  ],
+  "firmware": [
+    {
+      "name": "Ollama",
+      "url": "https://ollama.com/download"
+    },
+    {
+      "name": "Wavrel Relay",
+      "url": "https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk"
+    }
+  ],
+  "steps": [
+    {
+      "ko": "Ollama를 설치하고 모델 화면에서 번역에 쓸 작은 모델(예: gemma3:4b)을 받습니다.",
+      "en": "Install Ollama and get a small model for translation (for example gemma3:4b) in the Models view.",
+      "view": "models"
+    },
+    {
+      "ko": "안경 화면에서 '자막·번역'을 켜고, 번역 언어와 모델을 고릅니다.",
+      "en": "Turn on 'Captions' in the Glasses view and choose the language and the model.",
+      "view": "lens"
+    },
+    {
+      "ko": "휴대폰 Relay에서 '자막 켜기'를 누르고 마이크 권한을 줍니다.",
+      "en": "Press 'Turn on captions' in Wavrel Relay on the phone and allow the microphone."
+    },
+    {
+      "ko": "한두 문장을 말하고, 렌즈에 원문과 번역이 뜨기까지 걸린 시간을 재 봅니다.",
+      "en": "Say a sentence or two and time how long the original and the translation take to reach the lens."
+    }
+  ],
+  "setup": {
+    "lens": "captions",
+    "open": "lens"
+  },
+  "success": {
+    "ko": [
+      "말한 문장이 2초 안에 렌즈에 뜬다",
+      "번역을 켜면 끝난 문장 아래에 번역이 붙는다"
+    ],
+    "en": [
+      "A spoken sentence reaches the lens within 2 seconds",
+      "With translation on, each finished sentence gets a translation underneath"
+    ]
+  }
+}

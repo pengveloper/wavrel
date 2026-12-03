@@ -13,7 +13,9 @@ import { fileURLToPath } from 'node:url';
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'projects');
 
-export const VIEWS = ['space', 'motion', 'presence', 'camera', 'rules', 'models', 'nodes', 'evidence', 'glass', 'learn'];
+export const VIEWS = ['space', 'motion', 'presence', 'camera', 'rules', 'models', 'nodes', 'evidence', 'glass', 'learn', 'lens'];
+/** Lens apps in the Glasses view (console/js/lens.js) that a project can start. */
+export const LENS_APPS = { room: ['방 상황판', 'Room board'], focus: ['집중 타이머', 'Focus timer'], prompter: ['프롬프터', 'Teleprompter'], answers: ['PC에 묻기', 'Ask the PC'], captions: ['자막·번역', 'Captions'], look: ['보고 묻기', 'Look and ask'] };
 export const STATUS = ['OPERATOR_REQUIRED', 'HARDWARE_VERIFIED'];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -29,7 +31,8 @@ const NAME = /^(\*|[A-Za-z0-9_-]{1,40})$/;
 /** What "Set up for this project" may change: turn on or add rules, and two model switches. */
 function checkSetup(file, s) {
   if (!s || typeof s !== 'object' || Array.isArray(s)) fail(file, 'setup must be an object');
-  for (const k of Object.keys(s)) if (!['rules', 'models', 'open'].includes(k)) fail(file, `setup has an unknown key ${k}`);
+  for (const k of Object.keys(s)) if (!['rules', 'models', 'open', 'lens'].includes(k)) fail(file, `setup has an unknown key ${k}`);
+  if (s.lens !== undefined && !Object.hasOwn(LENS_APPS, s.lens)) fail(file, `setup.lens must be one of ${Object.keys(LENS_APPS).join(', ')}`);
   if (s.open !== undefined && !VIEWS.includes(s.open)) fail(file, 'setup.open must be a screen');
   if (s.models !== undefined) {
     if (!s.models || typeof s.models !== 'object') fail(file, 'setup.models must be an object');
@@ -165,6 +168,7 @@ export function describeSetup(s, lang) {
   for (const r of s.rules || []) out.push(ko ? `규칙 켜기: ${when(r.when)} → ${then(r.then)}` : `Turn on the rule: ${when(r.when)} → ${then(r.then)}`);
   if (s.models && s.models.glass) out.push(ko ? "'휴대폰·안경 질문에 답하기' 켜기" : "Turn on 'Answer questions from phone and glasses'");
   if (s.models && s.models.gcam) out.push(ko ? "'안경 질문에도 카메라 사진을 함께 보내기' 켜기" : "Turn on 'Send a camera picture with questions from the glasses too'");
+  if (s.lens) out.push(ko ? `안경 화면의 렌즈 앱 '${LENS_APPS[s.lens][0]}' 켜기` : `Turn on the lens app '${LENS_APPS[s.lens][1]}' in the Glasses view`);
   out.push(ko ? '다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다' : 'Nothing else changes, and Undo puts it back');
   return out;
 }

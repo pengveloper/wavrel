@@ -20,23 +20,29 @@ const same=(r,s)=>!!(r&&r.when&&r.then)&&r.when.t===s.when.t&&r.then.t===s.then.
 function plan(p,cfg){const s=p.setup||{},out=[],m=cfg.models||{},rules=Array.isArray(cfg.rules)?cfg.rules:[];
   for(const r of s.rules||[]){const have=rules.find(x=>same(x,r));if(!have)out.push({k:'add',r});else if(!have.on)out.push({k:'on',id:have.id,r});}
   for(const k of['glass','gcam'])if(s.models&&s.models[k]&&!m[k])out.push({k});
+  if(s.lens&&(!cfg.lens||cfg.lens.app!==s.lens))out.push({k:'lens',app:s.lens});
   return out;}
 function applyTo(cfg,p,stamp){const steps=plan(p,cfg);if(!steps.length)return null;
   const u={id:p.id,added:[],turnedOn:[],models:{}};
   steps.forEach((x,i)=>{if(x.k==='add'){const id='p'+stamp.toString(36)+i;cfg.rules.push({id,on:true,when:{...x.r.when},then:{...x.r.then},fired:0,last:0});u.added.push(id);}
     else if(x.k==='on'){const r=cfg.rules.find(y=>y.id===x.id);if(r){r.on=true;u.turnedOn.push(r.id);}}
+    else if(x.k==='lens'){if(!cfg.lens)cfg.lens={};u.lens=cfg.lens.app||'';cfg.lens.app=x.app;}
     else{if(!cfg.models)cfg.models={pick:[],glass:false,gmodel:'',len:512};u.models[x.k]=!!cfg.models[x.k];cfg.models[x.k]=true;}});
   return u;}
 function undoTo(cfg,u){if(!u)return;cfg.rules=cfg.rules.filter(r=>!u.added.includes(r.id));
   for(const r of cfg.rules)if(u.turnedOn.includes(r.id))r.on=false;
-  for(const[k,v]of Object.entries(u.models||{}))if(cfg.models)cfg.models[k]=v;}
-function say(x){if(x.k==='glass')return L("'휴대폰·안경 질문에 답하기' 켜기");if(x.k==='gcam')return L("'안경 질문에도 카메라 사진을 함께 보내기' 켜기");
+  for(const[k,v]of Object.entries(u.models||{}))if(cfg.models)cfg.models[k]=v;
+  if(u.lens!==undefined&&cfg.lens)cfg.lens.app=u.lens;}
+function say(x){if(x.k==='lens')return L`안경 화면의 렌즈 앱 '${window.Lens&&Lens.APPS[x.app]?Lens.APPS[x.app].name:x.app}' 켜기`;
+  if(x.k==='glass')return L("'휴대폰·안경 질문에 답하기' 켜기");if(x.k==='gcam')return L("'안경 질문에도 카메라 사진을 함께 보내기' 켜기");
   const w=x.r.when,t=x.r.then;
   const when=w.t==='motion'?(w.node==='*'?L('어느 노드든 움직임이 있으면'):L`${w.node}에 움직임이 있으면`):w.t==='enter'?L`${w.room}에 들어오면`:L`${w.sec}초 동안 조용하면`;
   const then=t.t==='led'?L`LED를 ${t.color}로 ${t.sec}초`:t.level==='alert'?L('경고 알림'):L('알림');
   return L`규칙 켜기: ${when} → ${then}`;}
-function setUp(p){const s=st(),u=applyTo(Lab.cfg,p,Date.now());if(!u)return;s.undo=u;Lab.save();sync();}
-function undo(){const s=st();undoTo(Lab.cfg,s.undo);s.undo=null;Lab.save();sync();}
+/* 렌즈 앱은 설정만 바꾸는 것이 아니라 실제로 켜고 끕니다. */
+function lensNow(u,undone){if(!u||u.lens===undefined||!window.Lens)return;const app=undone?u.lens:Lab.cfg.lens&&Lab.cfg.lens.app;if(app)Lens.start(app);else Lens.stop();}
+function setUp(p){const s=st(),u=applyTo(Lab.cfg,p,Date.now());if(!u)return;s.undo=u;Lab.save();lensNow(u,false);sync();}
+function undo(){const s=st(),u=s.undo;undoTo(Lab.cfg,u);s.undo=null;Lab.save();lensNow(u,true);sync();}
 function sync(){const m=Lab.cfg.models||{};const g=$('#md-glass');if(g)g.checked=!!m.glass;if(window.Look)Look.draw();draw();}
 
 /* 실기 확인: 실제 보드가 허브에 붙어 있을 때만 남깁니다. 메모의 MAC·IP 모양은 가리고, 세션은 숫자만 붙입니다. */

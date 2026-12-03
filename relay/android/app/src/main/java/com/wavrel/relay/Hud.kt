@@ -19,6 +19,8 @@ data class HudCard(
     val id: String,
     val app: String,
     val card: String,
+    /** The app's name for the top line, in the PC's language; the app id when empty. */
+    val label: String = "",
     val title: String,
     val rows: List<Pair<String, String>> = emptyList(),
     val body: String = "",
@@ -45,6 +47,7 @@ data class HudCard(
         const val BODY_LINES = 6
         const val BIG_MAX = 10
         const val FOOT_MAX = 40
+        const val NAME_MAX = 12
         const val TTL_MAX = 3600
         val CARDS = setOf("status", "text", "big", "clear")
         private val APP = Regex("^[a-z0-9-]{1,24}$")
@@ -74,7 +77,7 @@ data class HudCard(
             if (card == "text" && body.isEmpty()) return null
             val source = str(j, "source")
             return HudCard(
-                id = id, app = app, card = card, title = title,
+                id = id, app = app, card = card, title = title, label = Alert.clean(str(j, "label"), NAME_MAX),
                 rows = if (card == "status") rows else emptyList(),
                 body = if (card == "text") body else "",
                 value = if (card == "big") value else "",

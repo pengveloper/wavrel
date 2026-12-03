@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('desktop', Object.freeze({
   chat: (model, messages, opts = {}) => ipcRenderer.invoke('models:chat', { model, messages, tools: opts.tools, maxTokens: opts.maxTokens }),
   embed: (model, input) => ipcRenderer.invoke('models:embed', { model, input }),
   look: (model, prompt, camera, opts = {}) => ipcRenderer.invoke('models:look', { model, prompt, camera, system: opts.system, maxTokens: opts.maxTokens }),
+  see: (model, prompt, image, opts = {}) => ipcRenderer.invoke('models:see', { model, prompt, image, system: opts.system, maxTokens: opts.maxTokens }),
   remote: () => ipcRenderer.invoke('link:status'),
   setRemote: (url, token) => ipcRenderer.invoke('link:set', { url, token }),
   onMessage: listen('mqtt:message'),

@@ -13,8 +13,9 @@ class HudTest {
     private fun card(json: String) = HudCard.parse(json)
 
     @Test fun `T-REL-012 reads the documented cards and drops anything else`() {
-        val room = card("""{"v":1,"id":"h1","app":"room","card":"status","title":"집 상황","rows":[["거실","움직임"],["현관","조용"],["LED","파랑 · 10초"]],"foot":"노드 3/3","source":"broker"}""")!!
+        val room = card("""{"v":1,"id":"h1","app":"room","card":"status","label":"방상황판이라는아주긴이름이에요","title":"집 상황","rows":[["거실","움직임"],["현관","조용"],["LED","파랑 · 10초"]],"foot":"노드 3/3","source":"broker"}""")!!
         assertEquals("status", room.card)
+        assertEquals(HudCard.NAME_MAX, room.label.length)
         assertEquals(listOf("거실" to "움직임", "현관" to "조용", "LED" to "파랑 · 10초"), room.rows)
         assertEquals(0, room.ttl)
         val timer = card("""{"v":1,"id":"h2","app":"focus","card":"big","title":"집중","value":"24:59","bar":1.7,"ttl":1500,"source":"broker"}""")!!

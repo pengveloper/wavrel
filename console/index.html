@@ -321,6 +321,77 @@
     </section>
 
     <!-- 노드 -->
+    <section class="view" id="v-lens" data-title="안경" hidden>
+      <div class="ln-grid">
+        <div class="ln-stage">
+          <div class="ln-hud" id="ln-hud" role="img" aria-label="렌즈 미리보기">
+            <svg class="ln-ring" viewBox="0 0 600 500" aria-hidden="true">
+              <circle class="r1" cx="300" cy="250" r="236"/><circle class="r2" cx="300" cy="250" r="214"/><circle class="r3" cx="300" cy="250" r="192"/>
+              <path class="tick" d="M300 6v18M300 476v18M56 250h18M526 250h18"/>
+            </svg>
+            <div class="ln-lens" id="ln-lens" aria-hidden="true"></div>
+            <i class="ln-c tl"></i><i class="ln-c tr"></i><i class="ln-c bl"></i><i class="ln-c br"></i>
+          </div>
+          <p class="kv ln-spec">480 × 380 · 단색 초록 웨이브가이드 · 검은색은 렌즈에서 투명</p>
+          <p class="muted" id="ln-status"></p>
+        </div>
+        <div class="ln-side">
+          <div class="panel">
+            <div class="ph"><h2>렌즈 앱</h2><span class="kv">lab/out/hud</span></div>
+            <div class="pb">
+              <p class="muted">한 번에 하나가 렌즈를 씁니다. 휴대폰의 Wavrel Relay가 Hi Rokid 앱을 거쳐 안경에 띄우고, 알림은 그 위에 잠깐 떴다가 카드를 돌려줍니다.</p>
+              <div class="ln-cards" id="ln-cards"></div>
+            </div>
+          </div>
+          <div class="panel" id="ln-panel" hidden>
+            <div class="ph"><h2 id="ln-pname"></h2><button class="btn sm" type="button" id="ln-stop">렌즈에서 내리기</button></div>
+            <div class="pb">
+              <div class="ln-set" data-app="room">
+                <fieldset class="ln-checks"><legend>보여 줄 줄</legend>
+                  <label><input type="checkbox" id="ln-room-links"> 링크마다 움직임</label>
+                  <label><input type="checkbox" id="ln-room-people"> 고정한 기기가 있는 방</label>
+                  <label><input type="checkbox" id="ln-room-led"> LED 색</label>
+                  <label><input type="checkbox" id="ln-room-nodes"> 응답하는 링크 수</label>
+                </fieldset>
+                <p class="muted">값이 바뀔 때만 안경에 보냅니다. 시뮬레이션 값이면 렌즈 아랫줄에 그렇게 적힙니다.</p>
+              </div>
+              <div class="ln-set" data-app="focus">
+                <div class="ln-2"><label for="ln-f-min">분<input id="ln-f-min" type="number" min="1" max="180" step="1"></label>
+                  <label for="ln-f-label">이름<input id="ln-f-label" maxlength="24" placeholder="집중"></label></div>
+                <div class="row"><button class="btn primary" type="button" id="ln-f-go">시작</button><button class="btn" type="button" id="ln-f-reset">처음으로</button></div>
+                <p class="muted">초마다 바뀐 숫자와 막대만 보냅니다. 끝나면 알림이 휴대폰과 안경에 뜹니다.</p>
+              </div>
+              <div class="ln-set" data-app="prompter">
+                <label for="ln-p-text">대본<textarea id="ln-p-text" rows="7" maxlength="20000" placeholder="한 줄에 한 문장씩 붙여 넣으세요."></textarea></label>
+                <div class="ln-2"><label for="ln-p-wpm">말하는 속도 (단어/분)<input id="ln-p-wpm" type="number" min="40" max="300" step="5"></label>
+                  <label for="ln-p-lines">한 번에 보일 줄<input id="ln-p-lines" type="number" min="2" max="6" step="1"></label></div>
+                <div class="row"><button class="btn primary" type="button" id="ln-p-go">시작</button><button class="btn" type="button" id="ln-p-back">한 줄 뒤로</button><button class="btn" type="button" id="ln-p-next">한 줄 앞으로</button><button class="btn" type="button" id="ln-p-home">처음으로</button></div>
+                <p class="kv" id="ln-p-pos"></p>
+              </div>
+              <div class="ln-set" data-app="answers">
+                <p class="muted" id="ln-a-note"></p>
+                <form class="row" id="ln-a-form"><label for="ln-a-q" class="grow">질문<input id="ln-a-q" maxlength="300" autocomplete="off" placeholder="거실에 누가 있어?"></label><button class="btn primary" type="submit">묻기</button></form>
+                <p class="muted">휴대폰 Relay의 "PC에 말로 묻기"로 한 질문도 같은 모델이 답하고, 마지막 답이 렌즈에 남습니다.</p>
+              </div>
+              <div class="ln-set" data-app="captions">
+                <div class="ln-2"><label for="ln-c-to">번역<select id="ln-c-to"><option value="">번역 안 함</option><option value="en">영어로</option><option value="ko">한국어로</option><option value="ja">일본어로</option><option value="zh">중국어로</option></select></label>
+                  <label for="ln-c-lines">보일 문장<input id="ln-c-lines" type="number" min="1" max="4" step="1"></label></div>
+                <label for="ln-c-model">번역 모델<select id="ln-c-model"></select></label>
+                <p class="muted">휴대폰 Relay에서 "자막 켜기"를 누르면 휴대폰이 들은 말이 이곳과 렌즈에 뜹니다. 번역은 문장이 끝날 때마다 고른 모델이 옮겨 적습니다.</p>
+                <ol class="ln-log" id="ln-c-log"></ol>
+              </div>
+              <div class="ln-set" data-app="look">
+                <label for="ln-l-model">사진 읽는 모델<select id="ln-l-model"></select></label>
+                <p class="muted">휴대폰 Relay에서 "안경 카메라로 묻기"를 누르고 질문하면, 안경 카메라 사진 한 장이 이 PC의 모델에게만 갑니다.</p>
+                <img class="ln-shot" id="ln-l-img" alt="안경 카메라가 찍은 사진" hidden>
+                <p class="ln-out" id="ln-l-out"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="view" id="v-nodes" data-title="노드" hidden>
       <div class="banner"><img src="img/bench.webp" alt="" width="1376" height="768" loading="lazy"><div><h2>가진 보드 다섯 대로 하는 첫 실측</h2><p>위에서부터 차례로 합니다. 콘솔이 보드의 메시지를 받으면 해당 단계가 자동으로 채워집니다.</p></div></div>
       <div class="panel" id="bring">
@@ -441,6 +512,7 @@
 <script src="js/tools.js"></script>
 <script src="js/bench-data.js"></script>
 <script src="js/bench.js"></script>
+<script src="js/lens.js"></script>
 <script src="js/remote.js"></script>
 <script src="js/app.js"></script>
 <script src="js/desktop.js"></script>
