@@ -27,10 +27,17 @@ It is a test bench: a dark instrument surface where color only appears when it m
 The fonts ship with the app and the site (`desktop/scripts/fonts.mjs`); no font is loaded from
 another host.
 
+## Images
+
+- `web/img/hud-rings.webp`, `console/img/hud-rings.webp`: an abstract ring backdrop behind the
+  lens drawings on the site and in the Glasses view, made with Higgsfield (Nano Banana Pro) in
+  the palette above. It is decoration only: no text, product or device, and never a picture of
+  Wavrel running on glasses. The lens itself is always drawn from the same layout the relay sends.
+
 ## Rules
 
 - Say where a value came from. Anything simulated carries the violet marker or the word itself.
 - Status is stated plainly, including what has not been done yet.
-- Motion: one orchestrated moment per page (on the site, the link-crossing figure plays once).
+- Motion: one orchestrated moment per page (on the site, the link-crossing figure plays once; in the Glasses view, one scan when a lens app starts).
   With reduced motion the figure shows its end state.
 - No numbers, quotes or logos that the project cannot back up.
