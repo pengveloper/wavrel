@@ -114,8 +114,11 @@ the app may publish it (all of `lab/out/` is the app's, T-HUB-010).
 
 The app sends a card only when something on it changed, at most twice a second. A receiver shows
 the newest card. An alert goes over it for its `ttl`, and then the card comes back. Wavrel Relay
-updates the texts in place when a card keeps its shape (`card`, number of rows, bar or not) and
-opens a new screen otherwise (T-REL-007, T-REL-012, T-CON-028).
+draws every card in the same five lines (top line, title, main block, footer, with two rules),
+because Rokid's CXR-L 1.1 fixes a screen's layout when the session opens: `status` rows become
+"label · value" lines, a `big` value fills the main block at a large size with its bar at the start
+of the footer, and a new card changes only the texts that differ (T-REL-007, T-REL-012, T-CON-028).
+The desktop app's preview draws the same lines.
 
 ## Captions and pictures from the phone
 
@@ -138,7 +141,7 @@ final line stays, and with translation on, the chosen model on the PC translates
 ```
 
 `image` is a JPEG in base64, at most 60,000 characters, so the message stays under the hub's 64 KB
-limit; Wavrel Relay shrinks the photo until it fits. The app passes it, through the main process,
+limit; Wavrel Relay shrinks the photo until it fits (the glasses send WebP; the relay re-encodes it as JPEG). The app passes it, through the main process,
 only to the picture-reading model on the model server and takes one picture every 3 seconds at most
 (T-REL-014, T-CON-028).
 
@@ -155,7 +158,7 @@ after 75 seconds without one.
 
 | Field | Meaning |
 | --- | --- |
-| `state` | `on`, `off`, `connecting`, `paused` (Rokid's own assistant has the screen), `none` (not allowed yet), `need_approval`, `no_app`, `failed` or `unsupported` |
+| `state` | `on`, `off`, `connecting`, `paused` (Rokid's own assistant has the screen), `none` (not allowed yet), `need_approval`, `no_app`, `old_app` (the Rokid app is older than 1.11.0), `failed` or `unsupported` |
 | `app` | `hi-rokid` or `rokid-ai`; left out when neither is installed |
 | `battery`, `wearing` | from the glasses when they report it; left out otherwise |
 | `shown`, `ok` | the `id` of the last card the relay tried to put on the lens, and whether it got there |

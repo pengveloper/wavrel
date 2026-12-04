@@ -159,11 +159,11 @@ function draw(preview){const lens=$('#ln-lens');if(!lens)return;const c=preview|
   const key=c?JSON.stringify({...c,id:0})+head(c):'none';if(key===drawn)return;drawn=key;lens.innerHTML='';
   lens.classList.toggle('idle',!c);
   if(!c){lens.append(el('p','ln-idle-t',L('렌즈가 비어 있습니다')),el('p','ln-idle-b',L('오른쪽에서 렌즈 앱을 켜면 휴대폰 Relay를 거쳐 안경에 이 화면이 뜹니다.')));$('#ln-hud').setAttribute('aria-label',L('렌즈 미리보기: 비어 있음'));return;}
-  const foot=[c.foot,c.source&&c.app!=='alert'&&c.source!=='broker'&&c.source!=='local_model'?SRC[c.source]:''].filter(Boolean).join(' · ');
-  lens.append(el('p','ln-head'+(c.urgent?' hot':''),head(c)),el('i','ln-rule'),el('p','ln-title'+(c.card==='alert'?' big':''),c.title));
-  if(c.card==='status'){const box=el('div','ln-rows');for(const [k,v] of c.rows){const r=el('div','ln-row');r.append(el('span',null,k),el('b',null,v));box.append(r);}lens.append(box);}
-  else if(c.card==='big'){lens.append(el('p','ln-big',c.value));if(typeof c.bar==='number')lens.append(el('p','ln-bar',BAR(c.bar)));}
-  else lens.append(el('p','ln-body',c.body));
+  /* 릴레이(HudLayout.screen)와 같은 다섯 줄: 상태 줄은 "이름 · 값", 큰 값은 본문 자리에 크게, 막대는 아랫줄 맨 앞 */
+  const foot=[c.card==='big'&&typeof c.bar==='number'?BAR(c.bar):'',c.foot,c.source&&c.app!=='alert'&&c.source!=='broker'&&c.source!=='local_model'?SRC[c.source]:''].filter(Boolean).join(' · ');
+  lens.append(el('p','ln-head'+(c.urgent?' hot':''),head(c)),el('i','ln-rule'),el('p','ln-title',c.title));
+  if(c.card==='big')lens.append(el('p','ln-big',c.value));
+  else lens.append(el('p','ln-body',c.card==='status'?c.rows.map(r=>r[0]?r[0]+' · '+r[1]:r[1]).join('\n'):c.body));
   lens.append(el('i','ln-rule'),el('p','ln-foot',foot));
   if(Date.now()-st.bootAt<900){lens.classList.remove('ln-boot');void lens.offsetWidth;lens.classList.add('ln-boot');}
   $('#ln-hud').setAttribute('aria-label',L('렌즈 미리보기')+': '+[c.title,c.value,c.body,...(c.rows||[]).map(r=>r.join(' '))].filter(Boolean).join('. '));}
@@ -191,12 +191,12 @@ function drawPanel(){const p=$('#ln-panel');if(!p)return;const id=st.app||'';p.h
     $('#ln-l-out').textContent=look.q?(look.q+' → '+(look.busy?L('읽는 중…'):look.err||look.answer)):L('아직 찍은 사진이 없습니다.');}}
 
 /* ---- 안경 상태: 휴대폰 Relay가 lab/in/glass로 30초마다, 바뀔 때는 바로 알려 줍니다 ---- */
-const STATES={on:L('연결됨'),off:L('연결 안 됨'),connecting:L('연결 중'),paused:L('Rokid 비서가 렌즈 사용 중'),none:L('허용 전'),need_approval:L('허용 다시 필요'),no_app:L('Rokid 앱 없음'),failed:L('연결 실패'),unsupported:L('지원하지 않는 Rokid 앱')};
+const STATES={on:L('연결됨'),off:L('연결 안 됨'),connecting:L('연결 중'),paused:L('Rokid 비서가 렌즈 사용 중'),none:L('허용 전'),need_approval:L('허용 다시 필요'),no_app:L('Rokid 앱 없음'),old_app:L('Rokid 앱 업데이트 필요'),failed:L('연결 실패'),unsupported:L('지원하지 않는 Rokid 앱')};
 const HOSTS={'hi-rokid':'Hi Rokid','rokid-ai':'Rokid AI'};
 const STALE=75000;
 const gl={s:null,at:0};
 /* 점검이 렌즈에 닿지 못했을 때 할 일 */
-const WHY={no_app:L('휴대폰에 Hi Rokid 앱이 없습니다. 설치하고 안경을 연결하세요.'),none:L('Relay 설정에서 Hi Rokid 허용을 먼저 하세요.'),need_approval:L('Relay 설정에서 Hi Rokid에 다시 물어 허용하세요.'),
+const WHY={no_app:L('휴대폰에 Hi Rokid 앱이 없습니다. 설치하고 안경을 연결하세요.'),old_app:L('휴대폰의 Rokid 앱이 오래됐습니다. 1.11.0 이상으로 업데이트하세요.'),none:L('Relay 설정에서 Hi Rokid 허용을 먼저 하세요.'),need_approval:L('Relay 설정에서 Hi Rokid에 다시 물어 허용하세요.'),
   off:L('안경이 연결되어 있지 않습니다. Relay 설정에서 다시 연결을 누르세요.'),connecting:L('안경에 연결하는 중입니다. 잠시 뒤 다시 점검하세요.'),failed:L('안경 연결이 실패했습니다. Relay 설정에서 다시 연결을 누르세요.'),
   paused:L('Rokid 비서가 렌즈를 쓰는 중입니다. 비서를 닫고 다시 점검하세요.'),unsupported:L('Relay가 이 Rokid 앱과 맞지 않습니다. Relay 설정의 진단 정보 복사로 원인을 확인하세요.'),
   on:L('안경은 연결돼 있지만 카드를 받지 않았습니다. Relay 설정의 진단 정보 복사로 원인을 확인하세요.')};

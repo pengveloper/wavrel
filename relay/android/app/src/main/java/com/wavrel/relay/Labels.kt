@@ -29,6 +29,7 @@ object Labels {
         when (g) {
             Relay.Glass.NONE -> R.string.glass_none
             Relay.Glass.NO_APP -> R.string.glass_no_app
+            Relay.Glass.OLD_APP -> R.string.glass_old_app
             Relay.Glass.NEED_APPROVAL -> R.string.glass_need_approval
             Relay.Glass.OFF -> R.string.glass_off
             Relay.Glass.CONNECTING -> R.string.glass_connecting
