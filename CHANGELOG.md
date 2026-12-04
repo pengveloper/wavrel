@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Wavrel Relay on Rokid CXR-L 1.1.2.** Rokid's current phone SDK, built against the API Rokid documents. It checks that the Rokid app (Rokid AI in mainland China, Hi Rokid elsewhere) is 1.11.0 or later and says so when it is older, asks only for the screen and camera scopes, counts the glasses as connected only once the session has started, and reconnects up to three times when the link drops. An approval saved by 0.10.0 or 0.10.1 may have to be given again.
+- **One lens layout for every card.** CXR-L 1.1 fixes a screen's layout when the session opens, so every card now uses the same five lines and a new card changes only text: status rows read "label · value", and a timer's bar leads the footer. The phone's and the PC's previews and the website's drawing show the same lines. With nothing to show for a minute, the relay closes the session so the glasses go back to their own screen.
+- Glasses photos arrive as WebP and are re-encoded as JPEG before they go to the PC.
+
 ## 0.10.1 (2026-12-04)
 
 - **Glasses status on the PC.** Wavrel Relay tells the PC how the glasses are doing on `lab/in/glass`: connected or not, which Rokid app, battery, whether they are worn, and whether the last card reached the lens. The Glasses view shows it next to the preview and says when the phone has gone quiet.

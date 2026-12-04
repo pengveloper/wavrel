@@ -477,21 +477,16 @@ textarea{background:var(--raise);border:1px solid var(--line);border-radius:4px;
   text-shadow:0 0 .7cqw rgba(0,255,0,.45)}
 .ln-lens::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.16) 2px 3px)}
 .ln-lens p{margin:0;line-height:1.3}
-.ln-head{font-size:2.71cqw;color:#00b000;letter-spacing:.02em}
+.ln-head{font-size:3.13cqw;color:#00b000;letter-spacing:.02em;margin-bottom:1.25cqw!important}
 .ln-head.hot{color:#00ff00;font-weight:700}
-.ln-rule{display:block;height:max(1px,.21cqw);background:#005a00;margin:1.25cqw 0 2.08cqw;box-shadow:none}
+.ln-rule{display:block;height:max(1px,.21cqw);background:#005a00;margin:0 0 2.08cqw;box-shadow:none}
 .ln-rule+.ln-foot{margin-top:0}
-.ln-lens .ln-rule:nth-last-of-type(1){margin:1.67cqw 0 1.25cqw}
-.ln-title{font-size:4.17cqw;font-weight:700;margin-bottom:1.67cqw!important}
-.ln-title.big{font-size:5cqw}
-.ln-rows{display:flex;flex-direction:column;gap:.83cqw}
-.ln-row{display:grid;grid-template-columns:25cqw minmax(0,1fr);align-items:baseline}
-.ln-row span{font-size:3.33cqw;color:#00b000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ln-row b{font-size:3.54cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ln-body{font-size:3.75cqw;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
-.ln-big{font-size:12.5cqw;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-.ln-bar{font-size:2.92cqw;color:#00b000;text-align:center;letter-spacing:.06em;margin-top:1.25cqw!important}
-.ln-foot{font-size:2.5cqw;color:#00b000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln-lens .ln-rule:nth-last-of-type(1){margin:0 0 1.25cqw}
+/* 렌즈와 같은 다섯 줄(HudLayout.kt): 머리 15 · 제목 22 · 본문 18(큰 값 52) · 아랫줄 14sp, 480px 폭 기준 */
+.ln-title{font-size:4.58cqw;font-weight:700;margin-bottom:1.67cqw!important}
+.ln-body{font-size:3.75cqw;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:2.08cqw!important}
+.ln-big{font-size:10.83cqw;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em;margin-bottom:2.08cqw!important}
+.ln-foot{font-size:2.92cqw;color:#00b000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ln-lens.idle{justify-content:center;text-shadow:none}
 .ln-idle-t{font-size:4.6cqw;color:#00a000;font-weight:700;margin-bottom:1.5cqw!important}
 .ln-idle-b{font-size:3.1cqw;color:#006a00;max-width:80%}

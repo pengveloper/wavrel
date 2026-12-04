@@ -926,4 +926,6 @@ window.I18N_EN={
 "점검 카드가 렌즈에 닿지 않았습니다.":"The check card did not reach the lens.",
 "렌즈에 알림 같은 다른 카드가 떠 있습니다. 끝나면 렌즈 앱 카드로 돌아옵니다.":"Another card, such as an alert, is on the lens. The lens app's card comes back after it.",
 "점검 카드를 보냈습니다. Relay의 답을 기다리는 중…":"Check card sent. Waiting for the relay…",
+"Rokid 앱 업데이트 필요":"Rokid app needs updating",
+"휴대폰의 Rokid 앱이 오래됐습니다. 1.11.0 이상으로 업데이트하세요.":"The Rokid app on the phone is too old. Update it to 1.11.0 or later.",
 };
