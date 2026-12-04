@@ -142,6 +142,33 @@ limit; Wavrel Relay shrinks the photo until it fits. The app passes it, through 
 only to the picture-reading model on the model server and takes one picture every 3 seconds at most
 (T-REL-014, T-CON-028).
 
+## Glasses status from the phone (`lab/in/glass`)
+
+Wavrel Relay 0.10.1 and later tell the PC how the glasses are doing, so a lens app can be checked
+from the PC without looking at the phone. The relay sends this when something changes and every 30
+seconds while it is connected to the hub; the Glasses view shows "no word from the phone relay"
+after 75 seconds without one.
+
+```json
+{"v":1,"state":"on","app":"hi-rokid","battery":82,"wearing":true,"shown":"hmb2c4d3","ok":true,"hud":true,"at":1764800000000,"from":"relay"}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `state` | `on`, `off`, `connecting`, `paused` (Rokid's own assistant has the screen), `none` (not allowed yet), `need_approval`, `no_app`, `failed` or `unsupported` |
+| `app` | `hi-rokid` or `rokid-ai`; left out when neither is installed |
+| `battery`, `wearing` | from the glasses when they report it; left out otherwise |
+| `shown`, `ok` | the `id` of the last card the relay tried to put on the lens, and whether it got there |
+| `hud` | whether any lens card has come from the PC since the relay started |
+
+It carries no name, serial or address of the glasses. Any client with the hub password could send
+it, so the app only displays it: an unknown state is ignored and nothing else depends on it.
+
+**Check connection** in the Glasses view puts a check card (`app` `check`, `ttl` 20) on the lens and
+waits up to 8 seconds for a status whose `shown` is that card's id. It then says how long the card
+took or, from the last `state`, what to do, and after 12 seconds puts the lens app's card back
+(T-REL-016, T-CON-030 and the app smoke test).
+
 ## Trying it without glasses
 
 - The 자동화 view shows the latest alert in a lens-shaped preview.
@@ -158,8 +185,8 @@ mosquitto_sub -h <address of this PC> -p 1883 -u lab -P <hub password> -t lab/ou
   with lens cards, on Rokid glasses through Rokid's CXR-L SDK and the Hi Rokid app. Tests
   T-REL-001 to T-REL-004 check it against this format, including that a missing or unknown
   `source` is labelled rather than shown as a measurement. T-REL-010 and T-REL-011 cover the
-  question it sends and the answer it receives, T-REL-012 and T-REL-007 the lens cards, and
-  T-REL-014 captions and pictures.
+  question it sends and the answer it receives, T-REL-012 and T-REL-007 the lens cards,
+  T-REL-014 captions and pictures, and T-REL-016 the glasses status.
 
 ## Writing a receiver
 

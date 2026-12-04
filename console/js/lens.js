@@ -4,10 +4,10 @@
    카드는 바뀐 것이 있을 때만 보내고, 미리보기는 릴레이와 같은 글자와 순서로 그립니다. */
 window.Lens=(()=>{'use strict';
 const $=s=>document.querySelector(s),S=Lab.S,D=window.desktop||null;
-const TOPIC='lab/out/hud',CAPTION='lab/in/caption',LOOK='lab/in/look';
+const TOPIC='lab/out/hud',CAPTION='lab/in/caption',LOOK='lab/in/look',GLASS='lab/in/glass';
 /* 릴레이(Hud.kt)와 같은 한도 */
 const LIM={title:24,label:14,value:22,rows:5,body:240,lines:6,big:10,foot:40,name:12};
-const two=x=>String(x).padStart(2,'0'),hm=t=>{const d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes());};
+const two=x=>String(x).padStart(2,'0'),hm=t=>{const d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes());},hms=t=>hm(t)+':'+two(new Date(t).getSeconds());
 const mmss=s=>{s=Math.max(0,Math.ceil(s));return two(Math.floor(s/60))+':'+two(s%60);};
 /* 한 줄로 다듬기: 줄바꿈과 제어 문자는 빈칸, 연속 빈칸은 하나, [n]글자까지 */
 const cut=(s,n)=>{const a=Array.from(String(s==null?'':s).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/ {2,}/g,' ').trim());return a.slice(0,n).join('').trim();};
@@ -135,12 +135,13 @@ const ORDER=['room','focus','prompter','answers','captions','look'];
 const st={app:null,sent:null,sentAt:0,trail:0,overlay:null,seenNote:'',bootAt:0};
 function publish(o){Lab.publish(TOPIC,JSON.stringify(o));}
 /* force: 같은 카드라도 바로 다시 보냅니다(앱을 막 켰을 때). 같은 카드는 보내지 않고, 1초에 두 번까지만 보냅니다. */
-function tick(force){if(!st.app)return;const a=APPS[st.app];let card;try{card=norm(st.app,a.build());}catch(e){return;}
+function tick(force){if(!st.app)return;if(ck.id&&!force){draw();return;} // 연결 점검 카드가 떠 있는 동안은 앱 카드를 보내지 않습니다
+  const a=APPS[st.app];let card;try{card=norm(st.app,a.build());}catch(e){return;}
   if(!force&&sameCard(card,st.sent)){draw();return;}
   const t=Date.now(),wait=st.sentAt+500-t;
   if(!force&&wait>0){if(!st.trail)st.trail=setTimeout(()=>{st.trail=0;tick();},wait);draw(card);return;}
   st.sent=card;st.sentAt=t;publish(card);draw();}
-function start(id){if(!APPS[id])return;if(st.app&&st.app!==id)publish({v:1,id:'h'+Date.now().toString(36),app:st.app,card:'clear'});
+function start(id){if(!APPS[id])return;ck.id=null;ck.card=null;if(st.app&&st.app!==id)publish({v:1,id:'h'+Date.now().toString(36),app:st.app,card:'clear'});
   st.app=id;st.sent=null;st.bootAt=Date.now();cfg().app=id;Lab.save();tick(true);drawCards();drawPanel();}
 function stop(){if(!st.app)return;publish({v:1,id:'h'+Date.now().toString(36),app:st.app,card:'clear'});st.app=null;st.sent=null;cfg().app='';Lab.save();draw();drawCards();drawPanel();}
 
@@ -149,6 +150,7 @@ function current(){const t=Lab.now(),n=S.notes[0];
   if(n&&n.id!==st.seenNote){st.seenNote=n.id;if(t-n.ts<n.ttl*1000)st.overlay={until:n.ts+n.ttl*1000,card:{v:1,app:'alert',card:'alert',urgent:n.level==='alert',title:n.title,body:n.body,
     foot:[n.source&&n.source!=='broker'?SRC[n.source]||'':'',hm(n.ts)].filter(Boolean).join(' · '),source:n.source}};}
   if(st.overlay&&t<st.overlay.until)return st.overlay.card;st.overlay=null;
+  if(ck.card)return ck.card;
   return st.app?st.sent:null;}
 function head(c){const label=c.app==='alert'?(c.urgent?L('주의'):L('알림')):(c.label||c.app);return(c.urgent?'▲ ':'◆ ')+[I18N.lang==='en'?label.toUpperCase():label,hm(Lab.now())].join(' · ');}
 const BAR=v=>{const on=Math.round(Math.min(1,Math.max(0,v))*20);return'■'.repeat(on)+'□'.repeat(20-on);};
@@ -188,10 +190,54 @@ function drawPanel(){const p=$('#ln-panel');if(!p)return;const id=st.app||'';p.h
   if(id==='look'){models('#ln-l-model',true,c.look.model);const img=$('#ln-l-img');img.hidden=!look.img;if(look.img)img.src=look.img;
     $('#ln-l-out').textContent=look.q?(look.q+' → '+(look.busy?L('읽는 중…'):look.err||look.answer)):L('아직 찍은 사진이 없습니다.');}}
 
+/* ---- 안경 상태: 휴대폰 Relay가 lab/in/glass로 30초마다, 바뀔 때는 바로 알려 줍니다 ---- */
+const STATES={on:L('연결됨'),off:L('연결 안 됨'),connecting:L('연결 중'),paused:L('Rokid 비서가 렌즈 사용 중'),none:L('허용 전'),need_approval:L('허용 다시 필요'),no_app:L('Rokid 앱 없음'),failed:L('연결 실패'),unsupported:L('지원하지 않는 Rokid 앱')};
+const HOSTS={'hi-rokid':'Hi Rokid','rokid-ai':'Rokid AI'};
+const STALE=75000;
+const gl={s:null,at:0};
+/* 점검이 렌즈에 닿지 못했을 때 할 일 */
+const WHY={no_app:L('휴대폰에 Hi Rokid 앱이 없습니다. 설치하고 안경을 연결하세요.'),none:L('Relay 설정에서 Hi Rokid 허용을 먼저 하세요.'),need_approval:L('Relay 설정에서 Hi Rokid에 다시 물어 허용하세요.'),
+  off:L('안경이 연결되어 있지 않습니다. Relay 설정에서 다시 연결을 누르세요.'),connecting:L('안경에 연결하는 중입니다. 잠시 뒤 다시 점검하세요.'),failed:L('안경 연결이 실패했습니다. Relay 설정에서 다시 연결을 누르세요.'),
+  paused:L('Rokid 비서가 렌즈를 쓰는 중입니다. 비서를 닫고 다시 점검하세요.'),unsupported:L('Relay가 이 Rokid 앱과 맞지 않습니다. Relay 설정의 진단 정보 복사로 원인을 확인하세요.'),
+  on:L('안경은 연결돼 있지만 카드를 받지 않았습니다. Relay 설정의 진단 정보 복사로 원인을 확인하세요.')};
+function glassIn(j){const t=Lab.now(),state=typeof j.state==='string'&&STATES[j.state]?j.state:null;if(!state)return;
+  const g={state,app:HOSTS[j.app]?j.app:null,battery:Number.isInteger(j.battery)&&j.battery>=0&&j.battery<=100?j.battery:null,wearing:typeof j.wearing==='boolean'?j.wearing:null,
+    shown:typeof j.shown==='string'&&/^[\w-]{1,40}$/.test(j.shown)?j.shown:null,ok:j.ok===true,hud:j.hud===true};
+  gl.s=g;gl.at=t;
+  if(ck.id&&!ck.res&&g.shown===ck.id)ck.res=g.ok?{ok:true,ms:t-ck.t0}:{ok:false,why:WHY[g.state]||WHY.on};
+  drawGlass();}
+const stale=()=>!gl.s||Lab.now()-gl.at>STALE;
+/* 연결 점검: 렌즈에 시험 카드를 띄우고, Relay가 그 카드를 안경에 띄웠다고 알려 올 때까지 잽니다. 12초 뒤 원래 카드로 돌아갑니다. */
+const ck={id:null,t0:0,card:null,res:null,back:0};
+function check(){const t=Lab.now(),card=norm('check',{card:'status',title:L('연결 점검'),rows:[[L('PC에서 보냄'),hms(t)],[L('렌즈 앱'),st.app?APPS[st.app].name:L('없음')]],foot:L('이 카드가 보이면 연결됩니다'),source:'broker'});
+  card.label=cut(L('점검'),LIM.name);card.ttl=20;Object.assign(ck,{id:card.id,t0:t,card,res:null,back:t+12000});st.bootAt=t;publish(card);draw();drawGlass();}
+function checkStep(){if(!ck.id)return;const t=Lab.now();
+  if(!ck.res&&t-ck.t0>8000)ck.res={ok:false,why:stale()?L('휴대폰 Relay가 답하지 않습니다. Relay가 켜져 있고 PC 허브에 연결됐는지 보세요.'):WHY[gl.s.state]||WHY.on};
+  if(t>=ck.back){ck.id=null;ck.card=null;if(st.app)tick(true);else publish({v:1,id:'h'+t.toString(36),app:'check',card:'clear'});draw();}
+  drawGlass();}
+let glassDrawn='';
+function drawGlass(){const box=$('#ln-glass');if(!box)return;const g=gl.s,t=Lab.now();let tone,top,sub;
+  if(!g){tone='idle';top=L('휴대폰 Relay를 기다리는 중');sub=L('Relay 0.10.1 이상이 PC 허브에 연결되면 안경 상태가 여기에 보입니다.');}
+  else if(stale()){tone='bad';top=L('휴대폰 Relay 소식이 끊겼습니다');sub=L`마지막 소식 ${hm(gl.at)} · 안경 ${STATES[g.state]}`;}
+  else{tone=g.state==='on'?'ok':g.state==='connecting'||g.state==='paused'?'busy':'bad';
+    top=[L`안경 ${STATES[g.state]}`,g.app?HOSTS[g.app]:'',g.battery!=null?L`배터리 ${g.battery}%`:'',g.wearing==null?'':g.wearing?L('착용 중'):L('벗어 둠')].filter(Boolean).join(' · ');
+    const why=WHY[g.state]||'',on=g.state==='on';
+    if(ck.card&&g.shown===ck.card.id)sub=g.ok?L('점검 카드가 렌즈에 떠 있습니다.'):on?L('점검 카드가 렌즈에 닿지 않았습니다.'):why;
+    else if(st.sent&&g.shown===st.sent.id)sub=g.ok?L('지금 카드가 렌즈에 떠 있습니다.'):on?L('지금 카드가 렌즈에 닿지 않았습니다.'):why;
+    else if(st.app&&!g.hud)sub=L('Relay가 아직 렌즈 카드를 받지 못했습니다.');
+    else if(st.app)sub=on?L('렌즈에 알림 같은 다른 카드가 떠 있습니다. 끝나면 렌즈 앱 카드로 돌아옵니다.'):why;
+    else sub=on?L('렌즈 앱을 켜거나 연결 점검을 누르세요.'):why;}
+  const fast=ck.res&&ck.res.ok&&ck.res.ms<1000;
+  const out=ck.res?(ck.res.ok?(fast?L('1초 안에 렌즈까지 닿았습니다. 안경에 연결 점검 카드가 보이면 됩니다.'):L`렌즈까지 ${(ck.res.ms/1000).toFixed(1)}초 걸렸습니다. 안경에 연결 점검 카드가 보이면 됩니다.`):ck.res.why):ck.id?L('점검 카드를 보냈습니다. Relay의 답을 기다리는 중…'):'';
+  const key=[tone,top,sub,out,!!ck.id].join('|');if(key===glassDrawn)return;glassDrawn=key;
+  box.dataset.tone=tone;$('#ln-glass-t').textContent=top;$('#ln-glass-b').textContent=sub;
+  const o=$('#ln-check-out');o.textContent=out;o.dataset.tone=ck.res?(ck.res.ok?'ok':'bad'):'';$('#ln-check').disabled=!!ck.id&&!ck.res;}
+
 /* ---- 들어오는 것: 자막과 사진 ---- */
 let lastCap=0,lastLookIn=0;
-function inbound(topic,text,src,retained){if(src!=='live'||retained||(topic!==CAPTION&&topic!==LOOK))return;
-  let j;try{j=JSON.parse(text);}catch(e){return;}if(!j||j.v!==1||typeof j.text!=='string'&&topic===CAPTION)return;const t=Lab.now();
+function inbound(topic,text,src,retained){if(src!=='live'||retained||(topic!==CAPTION&&topic!==LOOK&&topic!==GLASS))return;
+  let j;try{j=JSON.parse(text);}catch(e){return;}
+  if(topic===GLASS){if(j&&j.v===1)glassIn(j);return;}if(!j||j.v!==1||typeof j.text!=='string'&&topic===CAPTION)return;const t=Lab.now();
   if(topic===CAPTION){if(st.app!=='captions'){if(t-cap.warned>30000){cap.warned=t;Lab.note('lens','info',L('자막을 띄우려면'),L('PC의 안경 화면에서 자막·번역을 켜세요.'),{ttl:8,source:'broker'});}return;}
     if(t-lastCap<150&&!j.final)return;lastCap=t;onCaption(j);return;}
   if(st.app!=='look'){if(t-lastLookIn>10000){lastLookIn=t;Lab.note('lens','info',L('사진을 읽으려면'),L('PC의 안경 화면에서 보고 묻기를 켜세요.'),{ttl:8,source:'broker'});}return;}
@@ -200,6 +246,7 @@ function inbound(topic,text,src,retained){if(src!=='live'||retained||(topic!==CA
 function wire(){if(!$('#v-lens'))return;const c=cfg();
   $('#ln-cards').addEventListener('click',e=>{const b=e.target.closest('button[data-app]');if(!b)return;if(st.app===b.dataset.app)stop();else start(b.dataset.app);});
   $('#ln-stop').addEventListener('click',stop);
+  $('#ln-check').addEventListener('click',check);
   for(const k of['links','people','led','nodes'])$('#ln-room-'+k).addEventListener('change',e=>{cfg().room[k]=e.target.checked;Lab.save();tick();});
   $('#ln-f-min').addEventListener('change',e=>{const v=Math.round(+e.target.value);cfg().focus.min=v>=1&&v<=180?v:25;e.target.value=cfg().focus.min;Lab.save();if(!focus.run){focus.left=0;focus.total=0;focus.done=false;}tick();});
   $('#ln-f-label').addEventListener('input',e=>{cfg().focus.label=cut(e.target.value,LIM.title);Lab.save();tick();});
@@ -218,11 +265,11 @@ function wire(){if(!$('#v-lens'))return;const c=cfg();
   window.addEventListener('keydown',e=>{if(st.app!=='prompter'||$('#v-lens').hidden||e.target.closest('input,textarea,select,[contenteditable]')||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key===' '){e.preventDefault();prGo();}else if(e.key==='ArrowRight'){e.preventDefault();prMove(1);}else if(e.key==='ArrowLeft'){e.preventDefault();prMove(-1);}});
   Lab.on(inbound);
-  setInterval(()=>{if(st.app)tick();else draw();},250);
-  drawCards();drawPanel();draw();
+  setInterval(()=>{if(st.app)tick();else draw();checkStep();drawGlass();},250);
+  drawCards();drawPanel();draw();drawGlass();
   if(c.app&&APPS[c.app]&&c.app!=='focus')start(c.app); // 껐다 켜도 상황판 같은 앱은 이어서 띄웁니다(타이머는 새로 시작해야 하므로 빼고)
 }
 /* 모델 목록이 바뀌면 고르는 칸을 다시 채웁니다. */
 function refreshModels(){if(st.app==='captions'||st.app==='look')drawPanel();}
-return{wire,start,stop,tick,norm,chunk,colorName,current,head,inbound,refreshModels,APPS,ORDER,TOPIC,state:()=>({app:st.app,sent:st.sent,focus,pr,cap,look})};
+return{wire,start,stop,tick,norm,chunk,colorName,current,head,inbound,refreshModels,check,checkStep,APPS,ORDER,TOPIC,GLASS,state:()=>({app:st.app,sent:st.sent,focus,pr,cap,look,glass:gl,check:ck})};
 })();

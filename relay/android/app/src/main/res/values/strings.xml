@@ -120,4 +120,24 @@
     <string name="look_no_photo">The glasses didn\'t send a picture.</string>
     <string name="look_too_big">The picture couldn\'t be made small enough to send.</string>
     <string name="lens_apps_help">These two work with lens apps in the Glasses view of Wavrel on the PC: Captions shows what the phone hears, and Look and ask sends one picture from the glasses camera to a picture-reading model on the PC.</string>
+    <string name="steps_title">First connection</string>
+    <string name="step_app">Install %1$s and pair the glasses in it</string>
+    <string name="step_approve">Allow Wavrel Relay to use the glasses</string>
+    <string name="step_connect">Connect to the glasses</string>
+    <string name="step_lens">Show a screen on the lens</string>
+    <string name="step_hub">Connect to the PC hub</string>
+    <string name="step_card">Receive a lens card from the PC</string>
+    <string name="step_done">Done</string>
+    <string name="step_next">Next</string>
+    <string name="step_later">Not yet</string>
+    <string name="next_app">Install Hi Rokid from the Play Store (Rokid AI in mainland China), pair the glasses in it, then come back here.</string>
+    <string name="next_approve">Tap “%1$s” above and answer in the Rokid app.</string>
+    <string name="next_connect">Tap Reconnect above. If it stays off, check in %1$s that the glasses are connected, then try again.</string>
+    <string name="next_lens">Tap “Show a test screen on the glasses” below and look at the lens.</string>
+    <string name="next_hub">Enter the PC address and password above and start the relay.</string>
+    <string name="next_card">On the PC, open the Glasses view and turn on Room board or press Check connection.</string>
+    <string name="next_all">Everything works. Lens apps on the PC now show on the glasses.</string>
+    <string name="diag_copy">Copy diagnostics</string>
+    <string name="diag_help">Copies what the relay and the Rokid app did, with versions, to paste into a bug report. It holds no password, address, approval or glasses serial.</string>
+    <string name="diag_copied">Diagnostics copied</string>
 </resources>

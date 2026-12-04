@@ -27,6 +27,12 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
     private var shown: HudCard? = null
     private var shownHead = ""
 
+    /** The last card [show] tried to put on the lens, whether it got there, and whether any card ever did. */
+    var lastShown: Pair<String, Boolean>? = null
+        private set
+    var lensEver = false
+        private set
+
     /** Called when the glasses are ready to show something again (connected, or back from Rokid's own assistant). */
     var onReady: (() -> Unit)? = null
 
@@ -42,6 +48,7 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
     val connected: Boolean get() = state == Relay.Glass.ON
 
     private fun set(s: Relay.Glass, d: String? = null) {
+        if (s != state || d != detail) Diag.log("glass", s.name.lowercase() + (d?.let { " ($it)" } ?: ""))
         state = s
         detail = d
         onState(s, d)
@@ -66,6 +73,7 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
     fun approve(activity: Activity): Boolean {
         if (host() == null) { set(Relay.Glass.NO_APP); return false }
         val sdk = linkSdk() ?: return false
+        Diag.log("approve", "asking ${hostName()}")
         val owners = listOfNotNull(Sdk.cls(*AUTH_HELPERS), sdk)
         for (owner in owners) {
             val m = owner.methods.filter { it.name == "requestAuthorization" && it.parameterTypes.size in 2..3 && Activity::class.java.isAssignableFrom(it.parameterTypes[0]) }
@@ -74,6 +82,7 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
             if (m.parameterTypes.size == 3) args += Sdk.permissions(m.parameterTypes[2]) ?: continue
             if (!Sdk.accepts(m.parameterTypes, args)) continue
             val target = if (owner == sdk) newLink(sdk) ?: continue else Sdk.receiver(owner, m)
+            Diag.log("approve", "${owner.simpleName}.requestAuthorization(${m.parameterTypes.size} args)")
             return try {
                 val r = m.invoke(target, *args.toTypedArray())
                 // Some builds answer at once when everything was granted before.
@@ -81,10 +90,12 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
                 else set(Relay.Glass.CONNECTING, app.getString(R.string.glass_asking, hostName() ?: "Rokid"))
                 true
             } catch (e: Exception) {
+                Diag.log("approve", "threw " + (e.cause ?: e).javaClass.simpleName)
                 set(Relay.Glass.FAILED, (e.cause ?: e).javaClass.simpleName)
                 false
             }
         }
+        Diag.log("approve", "no usable requestAuthorization")
         set(Relay.Glass.UNSUPPORTED, "requestAuthorization")
         return false
     }
@@ -95,7 +106,8 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
         val m = owner.methods.firstOrNull { it.name == "parseAuthorizationResult" && it.parameterTypes.size == 2 }
         val token = try {
             if (m == null || data == null) null else Sdk.token(m.invoke(Sdk.receiver(owner, m), resultCode, data))
-        } catch (e: Exception) { null }
+        } catch (e: Exception) { Diag.log("approve", "parse threw " + (e.cause ?: e).javaClass.simpleName); null }
+        Diag.log("approve", "answer code=$resultCode data=${data != null} parser=${m != null} token=${if (token == null) "none" else "received"}")
         if (token == null) {
             set(Relay.Glass.NEED_APPROVAL, app.getString(R.string.glass_declined))
             return
@@ -117,7 +129,9 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
         session(sdk, l)
         set(Relay.Glass.CONNECTING)
         val m = Sdk.method(sdk, listOf("connect"), listOf(token)) ?: run { set(Relay.Glass.UNSUPPORTED, "connect"); return false }
-        val ok = try { Sdk.ok(m.invoke(l, token)) } catch (e: Exception) { set(Relay.Glass.FAILED, (e.cause ?: e).javaClass.simpleName); return false }
+        val r = try { m.invoke(l, token) } catch (e: Exception) { set(Relay.Glass.FAILED, (e.cause ?: e).javaClass.simpleName); return false }
+        val ok = Sdk.ok(r)
+        Diag.log("connect", "answered " + Sdk.describe(r))
         if (!ok) set(Relay.Glass.NEED_APPROVAL, app.getString(R.string.glass_token_refused))
         return ok
     }
@@ -147,9 +161,9 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
      * the same shape as the one showing, and opens a new screen otherwise.
      */
     fun show(card: HudCard, head: String): Boolean {
-        val l = link ?: return false
-        val c = linkClass ?: return false
-        if (!connected) return false
+        val l = link
+        val c = linkClass
+        if (l == null || c == null || !connected) { lastShown = card.id to false; return false }
         val before = shown
         val update = if (viewOpen && before != null) HudLayout.update(before, shownHead, card, head) else null
         val ok = when {
@@ -157,7 +171,11 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
             update != null -> call(c, l, UPDATE, update) || call(c, l, OPEN, HudLayout.open(card, head))
             else -> call(c, l, OPEN, HudLayout.open(card, head))
         }
-        if (ok) { viewOpen = true; shown = card; shownHead = head }
+        if (ok) { viewOpen = true; shown = card; shownHead = head; lensEver = true }
+        if (lastShown?.first != card.id || lastShown?.second != ok) {
+            Diag.log("lens", (if (update == null) "open " else "update ") + card.app + "/" + card.card + if (ok) " ok" else " refused")
+        }
+        lastShown = card.id to ok
         return ok
     }
 
@@ -178,7 +196,7 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
         val c = linkClass
         if (l == null || c == null || !connected) { onDone(null); return }
         var done = false
-        val timeout = Runnable { if (!done) { done = true; onDone(null) } }
+        val timeout = Runnable { if (!done) { done = true; Diag.log("photo", "no picture in 12 s"); onDone(null) } }
         fun finish(b: ByteArray?) {
             if (done) return
             done = true
@@ -186,24 +204,57 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
             onDone(b?.takeIf { it.size > 100 })
         }
         val setter = c.methods.firstOrNull { it.name == "setCXRImageCbk" && it.parameterTypes.size == 1 && it.parameterTypes[0].isInterface }
-            ?: run { onDone(null); return }
+            ?: run { Diag.log("photo", "no setCXRImageCbk"); onDone(null); return }
         try {
             setter.invoke(l, Sdk.proxy(setter.parameterTypes[0]) { name, a ->
                 main.post {
                     when (name) {
-                        "onImageReceived" -> finish(a.getOrNull(0) as? ByteArray)
-                        "onImageError" -> finish(null)
+                        "onImageReceived" -> { Diag.log("photo", "received ${(a.getOrNull(0) as? ByteArray)?.size ?: 0} bytes"); finish(a.getOrNull(0) as? ByteArray) }
+                        "onImageError" -> { Diag.log("photo", "error " + a.joinToString { Sdk.describe(it) }); finish(null) }
                     }
                 }
             })
         } catch (e: Exception) { onDone(null); return }
-        if (!call(c, l, listOf("takePhoto"), PHOTO_W, PHOTO_H, PHOTO_Q)) { finish(null); return }
+        if (!call(c, l, listOf("takePhoto"), PHOTO_W, PHOTO_H, PHOTO_Q)) { Diag.log("photo", "takePhoto refused"); finish(null); return }
         main.postDelayed(timeout, 12_000)
+    }
+
+    /**
+     * Whether the installed SDK has each call the relay uses, by the names the relay knows for it.
+     * For the diagnostics text only; nothing is called.
+     */
+    fun probe(): List<Pair<String, Boolean>> {
+        val c = Sdk.cls(LINK_CLASS)
+        val names = c?.methods?.map { it.name }?.toSet().orEmpty()
+        val auth = Sdk.cls(*AUTH_HELPERS)
+        val authNames = auth?.methods?.map { it.name }?.toSet().orEmpty() + names
+        return listOf(
+            "CXRLink" to (c != null),
+            "AuthorizationHelper" to (auth != null),
+            "requestAuthorization" to ("requestAuthorization" in authNames),
+            "parseAuthorizationResult" to ("parseAuthorizationResult" in authNames),
+            "connect" to ("connect" in names),
+            "CXRSession" to (Sdk.cls(*SESSIONS) != null && Sdk.cls(*SESSION_TYPES) != null),
+            "configCXRSession" to ("configCXRSession" in names),
+            "callbacks" to SETTERS.any { it in names },
+            "openCustomView" to OPEN.any { it in names },
+            "updateCustomView" to UPDATE.any { it in names },
+            "closeCustomView" to CLOSE.any { it in names },
+            "takePhoto" to ("takePhoto" in names && "setCXRImageCbk" in names),
+        )
+    }
+
+    /** The companion app's version, for the diagnostics text. */
+    fun hostVersion(): String? = host()?.let { pkg ->
+        try {
+            val i = app.packageManager.getPackageInfo(pkg, 0)
+            "${i.versionName} (${i.longVersionCode})"
+        } catch (e: Exception) { null }
     }
 
     // ---- SDK plumbing ----
 
-    private fun linkSdk(): Class<*>? = Sdk.cls(LINK_CLASS) ?: run { set(Relay.Glass.UNSUPPORTED, "CXRLink"); null }
+    private fun linkSdk(): Class<*>? = Sdk.cls(LINK_CLASS) ?: run { Diag.log("sdk", "CXRLink missing"); set(Relay.Glass.UNSUPPORTED, "CXRLink"); null }
 
     private fun newLink(sdk: Class<*>): Any? {
         val host = host()
@@ -212,6 +263,7 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
                 ?.newInstance(app, host)
                 ?: sdk.getConstructor(Context::class.java).newInstance(app)
         } catch (e: Exception) {
+            Diag.log("sdk", "CXRLink constructor threw " + (e.cause ?: e).javaClass.simpleName)
             set(Relay.Glass.FAILED, (e.cause ?: e).javaClass.simpleName)
             null
         }
@@ -226,26 +278,33 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
     private fun listen(c: Class<*>, l: Any) {
         for (setter in SETTERS) {
             val m = c.methods.firstOrNull { it.name == setter && it.parameterTypes.size == 1 && it.parameterTypes[0].isInterface } ?: continue
-            try { m.invoke(l, Sdk.proxy(m.parameterTypes[0]) { name, a -> main.post { event(name, a) } }) } catch (e: Exception) {}
+            try {
+                m.invoke(l, Sdk.proxy(m.parameterTypes[0]) { name, a -> main.post { event(name, a) } })
+                Diag.log("sdk", "listening via $setter")
+            } catch (e: Exception) { Diag.log("sdk", "$setter threw " + (e.cause ?: e).javaClass.simpleName) }
         }
     }
 
     /** Declares a custom-view session (CXR-L 1.0.3 and later; earlier builds have no sessions). */
     private fun session(c: Class<*>, l: Any) {
-        val type = Sdk.cls(*SESSION_TYPES)?.let { Sdk.enumConst(it, "CUSTOMVIEW") } ?: return
-        val made = Sdk.cls(*SESSIONS)?.let { Sdk.session(it.constructors, type) } ?: return
-        val session = try { made.first.newInstance(*made.second) } catch (e: Exception) { return }
+        val type = Sdk.cls(*SESSION_TYPES)?.let { Sdk.enumConst(it, "CUSTOMVIEW") } ?: run { Diag.log("session", "no CUSTOMVIEW session type"); return }
+        val made = Sdk.cls(*SESSIONS)?.let { Sdk.session(it.constructors, type) } ?: run { Diag.log("session", "no usable CXRSession constructor"); return }
+        val session = try { made.first.newInstance(*made.second) } catch (e: Exception) { Diag.log("session", "CXRSession threw " + (e.cause ?: e).javaClass.simpleName); return }
         val m = c.methods.filter { it.name == "configCXRSession" && it.parameterTypes.isNotEmpty() && it.parameterTypes[0].isInstance(session) }
-            .minByOrNull { it.parameterTypes.size } ?: return
+            .minByOrNull { it.parameterTypes.size } ?: run { Diag.log("session", "no configCXRSession"); return }
         val args = mutableListOf<Any?>(session)
         if (m.parameterTypes.size == 2) {
             if (!m.parameterTypes[1].isInterface) return
             args += Sdk.proxy(m.parameterTypes[1]) { name, a -> main.post { event(name, a) } }
         }
-        try { m.invoke(l, *args.toTypedArray()) } catch (e: Exception) {}
+        try {
+            Diag.log("session", "configCXRSession answered " + Sdk.describe(m.invoke(l, *args.toTypedArray())))
+        } catch (e: Exception) { Diag.log("session", "configCXRSession threw " + (e.cause ?: e).javaClass.simpleName) }
     }
 
     private fun event(name: String, a: Array<Any?>) {
+        // Battery and wearing come often; the rest is rare and worth keeping.
+        if (name != "onGlassDeviceInfo" && name != "onGlassWearingStatus") Diag.log("event", name + a.joinToString(", ", "(", ")") { Sdk.describe(it) })
         when (name) {
             "onCXRLConnected" -> if (a.getOrNull(0) == true) ready() else if (link != null) {
                 viewOpen = false

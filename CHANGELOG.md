@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.1 (2026-12-04)
+
+- **Glasses status on the PC.** Wavrel Relay tells the PC how the glasses are doing on `lab/in/glass`: connected or not, which Rokid app, battery, whether they are worn, and whether the last card reached the lens. The Glasses view shows it next to the preview and says when the phone has gone quiet.
+- **Check connection.** One button in the Glasses view puts a check card on the lens and reports how long it took, or what to do from what the relay last said.
+- **First-connection checklist in Wavrel Relay:** six steps from installing Hi Rokid to receiving a lens card, each ticked when it works, with the next thing to do.
+- **Copy diagnostics in Wavrel Relay:** versions, the Rokid app and SDK, which SDK calls exist and the last 80 events, with MAC and IP addresses and tokens masked and no hub address, password or approval.
+- Electron 45.5.0 and ws 8.23.1.
+
 ## 0.10.0 (2026-12-03)
 
 - **Rokid Glasses 2 through CXR-L.** Wavrel Relay now reaches Rokid glasses through Rokid's public CXR-L SDK and the Rokid companion app (Hi Rokid, or Rokid AI in mainland China): the companion app asks once, and no developer licence file is needed. CXR-M, whose per-device licence Rokid issues only to business accounts, is gone; its saved licence, secret and Bluetooth details are removed on first start. The relay asks for no Bluetooth or location permission and needs Android 12 or later. Because CXR-L has no stable public reference, the relay calls it by name and says which call is missing if a release differs.

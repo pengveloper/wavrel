@@ -551,3 +551,46 @@ test('T-CON-029 프로젝트에 맞추기로 렌즈 앱을 켜고, 되돌리기�
   const u2 = Projects.applyTo(fresh, byId('glasses-look'), 2);
   assert.equal(fresh.lens.app, 'look'); Projects.undoTo(fresh, u2); assert.equal(fresh.lens.app, '');
 });
+
+test('T-CON-030 안경 상태: Relay가 알린 상태만 다듬어 보이고, 연결 점검은 Relay가 그 카드를 띄웠다고 알려 와야 성공이다', () => {
+  const env = boot(); env.goLive();
+  env.ctx.document = { querySelector: () => null, querySelectorAll: () => [] };
+  for (const f of ['projects-data.js', 'learn-data.js', 'models.js', 'lens.js']) vm.runInContext(read(f), env.ctx);
+  const { Lens } = env.ctx;
+  const plain = v => JSON.parse(JSON.stringify(v));
+  const huds = () => env.sent.filter(([t]) => t === 'lab/out/hud').map(([, p]) => JSON.parse(p));
+  const glass = (o, retained = false) => Lens.inbound('lab/in/glass', JSON.stringify({ v: 1, ...o }), 'live', retained);
+  // 모르는 값은 버리고 아는 값만 남긴다
+  glass({ state: 'on', app: 'hi-rokid', battery: 140, wearing: 'yes', shown: 'x y', ok: true });
+  const s = plain(Lens.state().glass.s);
+  assert.deepEqual([s.state, s.app, s.battery, s.wearing, s.shown], ['on', 'hi-rokid', null, null, null]);
+  glass({ state: 'hacked' }); assert.equal(Lens.state().glass.s.state, 'on', 'an unknown state is ignored');
+  glass({ state: 'off' }, true); assert.equal(Lens.state().glass.s.state, 'on', 'a retained status is ignored');
+
+  // 점검 카드는 20초 뒤 릴레이에서 저절로 내려가고, Relay가 그 id를 띄웠다고 알려 오면 걸린 시간을 보인다
+  Lens.check();
+  const card = huds().at(-1);
+  assert.deepEqual([card.app, card.card, card.ttl, card.label], ['check', 'status', 20, '점검']);
+  assert.equal(Lens.current().app, 'check', 'the preview shows the check card');
+  env.tick(400); glass({ state: 'on', shown: card.id, ok: true });
+  const r = plain(Lens.state().check.res); assert.equal(r.ok, true); assert.ok(r.ms >= 400 && r.ms < 1000, String(r.ms));
+  env.tick(12000); Lens.checkStep();
+  assert.deepEqual([huds().at(-1).app, huds().at(-1).card], ['check', 'clear'], 'with no lens app the check card is taken down');
+  assert.equal(Lens.current(), null);
+
+  // 답이 없으면 마지막 상태로 할 일을 알려 준다
+  glass({ state: 'off' }); Lens.check(); env.tick(8100); Lens.checkStep();
+  assert.match(Lens.state().check.res.why, /다시 연결/);
+  env.tick(4000); Lens.checkStep();
+
+  // 렌즈 앱이 켜져 있으면 점검 중에는 앱 카드가 점검 카드를 덮지 않고, 끝나면 앱 카드가 돌아온다
+  Lens.start('room'); const n = huds().length;
+  Lens.check(); env.motion('motion', 1.4); env.tick(600); Lens.tick();
+  assert.equal(huds().length, n + 1, 'a changed room card does not replace the check card');
+  env.tick(12000); Lens.checkStep();
+  assert.deepEqual([huds().at(-1).app, huds().at(-1).card], ['room', 'status']);
+
+  // Relay 소식이 75초 넘게 없으면 Relay가 답하지 않는다고 말한다
+  env.tick(80000); Lens.check(); env.tick(8100); Lens.checkStep();
+  assert.match(Lens.state().check.res.why, /답하지 않습니다/);
+});

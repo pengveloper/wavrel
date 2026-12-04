@@ -383,7 +383,17 @@ try {
   assert.equal(roomCard.label, '방 상황'); assert.ok(roomCard.rows.length >= 2 && roomCard.rows.length <= 5);
   // 앞 단계의 알림(답은 15초)이 아직 떠 있으면 미리보기는 알림을 먼저 보여 주므로, 그것이 지나 마지막 카드와 같아질 때까지 기다립니다.
   await ui.until(() => { const t = document.querySelector('#ln-lens .ln-title'), c = Lens.state().sent; return !!t && !!c && c.app === 'room' && t.textContent === c.title; }, null, 20_000);
+  // 휴대폰 Relay가 lab/in/glass로 안경 상태를 알리면 안경 화면에 보이고, 연결 점검은 그 카드를 띄웠다는 답으로 끝난다.
+  const shownId = await win.evaluate(() => Lens.state().sent.id);
+  lensPhone.publish('lab/in/glass', JSON.stringify({ v: 1, state: 'on', app: 'hi-rokid', battery: 76, wearing: true, shown: shownId, ok: true, hud: true, at: Date.now(), from: 'relay' }));
+  await ui.until(() => document.querySelector('#ln-glass-b').textContent === '지금 카드가 렌즈에 떠 있습니다.' && /Hi Rokid · 배터리 76% · 착용 중/.test(document.querySelector('#ln-glass-t').textContent), null, 8_000);
   await shot(win, '07-glasses-room.png');
+  await ui.click('#ln-check');
+  const checkCard = await waitCard(c => c.app === 'check' && c.card === 'status' && c.ttl === 20, 'the check card reaches the phone');
+  lensPhone.publish('lab/in/glass', JSON.stringify({ v: 1, state: 'on', app: 'hi-rokid', battery: 76, wearing: true, shown: checkCard.id, ok: true, hud: true, at: Date.now(), from: 'relay' }));
+  await ui.until(() => /렌즈까지/.test(document.querySelector('#ln-check-out').textContent) && document.querySelector('#ln-glass-b').textContent === '점검 카드가 렌즈에 떠 있습니다.', null, 8_000);
+  await sleep(1000); // the lens preview's reveal
+  await shot(win, '07-glasses-check.png');
   await ui.click('#ln-cards button[data-app="prompter"]');
   await win.evaluate(() => { const t = document.querySelector('#ln-p-text'); t.value = '첫째 줄입니다\n둘째 줄입니다\n셋째 줄입니다'; t.dispatchEvent(new Event('input', { bubbles: true })); });
   await ui.click('#ln-p-go');
@@ -406,7 +416,7 @@ try {
   await ui.click('#ln-stop');
   await waitCard(c => c.app === 'look' && c.card === 'clear', 'taking the app off clears the lens');
   lensPhone.end(true);
-  step('glasses view: lens apps reach the phone on lab/out/hud, switching apps clears the old card, and a glasses picture is read only by the chosen model while Look and ask is on');
+  step('glasses view: lens apps reach the phone on lab/out/hud, the phone\'s glasses status and a connection check show on the PC, switching apps clears the old card, and a glasses picture is read only by the chosen model while Look and ask is on');
   clearInterval(timer); board.end(true);
 
   // 6. 화면 기록 (데모)
