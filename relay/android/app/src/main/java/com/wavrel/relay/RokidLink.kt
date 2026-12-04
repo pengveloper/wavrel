@@ -33,7 +33,13 @@ import com.rokid.cxr.session.TerminatingReason
  *
  * No Rokid developer account, key or licence file is needed. Rokid's documentation sets two
  * conditions: a compatible companion app (1.11.0 or later for this SDK) and glasses connected inside
- * that app, not only paired in the phone's Bluetooth settings.
+ * that app, not only paired in the phone's Bluetooth settings. Hi Rokid numbers its versions its own
+ * way, so an "too old" answer from the SDK is only a warning here: the relay still asks, and names the
+ * version only if asking or connecting then fails.
+ *
+ * CXR-L 1.1.2 binds Rokid AI unless it was told during an approval in the same process that Hi Rokid
+ * is the host; after the relay restarts it would bind the missing app. When Hi Rokid is the only
+ * companion app, the relay sets that same switch before connecting ([preferGlobal]).
  *
  * A session counts as connected only once it reports `onSessionStarted`; the return of `connect`
  * says nothing (Rokid's guidance). A session can connect once: after it closes, a new one is made.
@@ -50,6 +56,8 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
     private var everStarted = false
     private var retries = 0
     private var awaitingApproval = false
+    /** Set when the SDK called the companion app too old: what to tell the person if asking or connecting fails. */
+    private var oldApp: String? = null
     private var pendingPhoto: ((ByteArray?) -> Unit)? = null
     private val idleClose = Runnable {
         if (session != null && state == Relay.Glass.ON) {
@@ -110,11 +118,11 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
         if (host() == null) { set(Relay.Glass.NO_APP); return false }
         return try {
             when (val st = manager.checkRokidAppCompatibility(app)) {
-                is RokidAppStatus.Compatible -> true
+                is RokidAppStatus.Compatible -> { oldApp = null; true }
                 is RokidAppStatus.VersionTooLow -> {
-                    Diag.log("app", "too old: ${st.installedVersion} < ${st.minimumVersion}")
-                    set(Relay.Glass.OLD_APP, app.getString(R.string.glass_old_app_detail, hostName() ?: "Rokid", st.installedVersion, st.minimumVersion))
-                    false
+                    Diag.log("app", "SDK says too old: ${st.installedVersion} < ${st.minimumVersion}; trying anyway")
+                    oldApp = app.getString(R.string.glass_old_app_detail, hostName() ?: "Rokid", st.installedVersion, st.minimumVersion)
+                    true
                 }
                 is RokidAppStatus.NotInstalled -> { set(Relay.Glass.NO_APP); false }
                 else -> { Diag.log("app", "unknown status ${st.javaClass.simpleName}"); true }
@@ -163,8 +171,12 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
         val token = r.token
         Diag.log("approve", "answer via $via: ok=${r.isSuccess} code=${r.errorCode?.name ?: "-"} token=${if (token.isNullOrEmpty()) "none" else "received"}")
         if (!r.isSuccess || token.isNullOrEmpty()) {
-            val why = if (r.errorCode == SessionErrorCode.OPERATION_CANCELLED) R.string.glass_cancelled else R.string.glass_declined
-            set(Relay.Glass.NEED_APPROVAL, app.getString(why))
+            val old = oldApp
+            when {
+                r.errorCode == SessionErrorCode.OPERATION_CANCELLED -> set(Relay.Glass.NEED_APPROVAL, app.getString(R.string.glass_cancelled))
+                old != null -> set(Relay.Glass.OLD_APP, old)
+                else -> set(Relay.Glass.NEED_APPROVAL, app.getString(R.string.glass_declined))
+            }
             return
         }
         vault.putSecretText(Vault.ROKID_TOKEN, token)
@@ -179,6 +191,7 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
         main.removeCallbacks(idleClose)
         session?.let { old -> session = null; runCatching { old.close() } }
         screen = null
+        preferGlobal()
         return try {
             val first = HudLayout.Screen("◆ WAVREL", app.getString(R.string.app_name), app.getString(R.string.glass_on), " ", HudLayout.MAIN_SP, false)
             val s = manager.create(
@@ -302,6 +315,29 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
 
     private fun failPhoto() = finishPhoto(null)
 
+    /**
+     * Points the SDK at Hi Rokid when it is the only companion app on the phone. CXR-L 1.1.2 keeps
+     * "use Hi Rokid" in one static switch that only its own approval call sets, so after a restart it
+     * would bind Rokid AI. This sets that switch the same way: only if exactly one static true/false
+     * field is found where the SDK keeps it, and only from false to true. Anything else is logged and
+     * left alone; the person can then approve again, which sets it too.
+     */
+    private fun preferGlobal() {
+        if (host() != HOST_GLOBAL) return
+        try {
+            val helper = Class.forName(AUTH_HELPER)
+            val flags = helper.declaredFields.filter { java.lang.reflect.Modifier.isStatic(it.modifiers) && it.type == java.lang.Boolean.TYPE }
+            if (flags.size != 1) { Diag.log("connect", "Hi Rokid switch not found (${flags.size} candidates)"); return }
+            val f = flags[0].apply { isAccessible = true }
+            if (!f.getBoolean(null)) {
+                f.setBoolean(null, true)
+                Diag.log("connect", "pointed the SDK at Hi Rokid")
+            }
+        } catch (t: Throwable) {
+            Diag.log("connect", "could not point the SDK at Hi Rokid: ${t.javaClass.simpleName}")
+        }
+    }
+
     /** Facts about the companion app and the link, for the diagnostics text. Asks the SDK only; nothing goes to the glasses. */
     fun probe(): List<Pair<String, String>> {
         val status = try {
@@ -328,8 +364,12 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
                 Diag.log("event", "onConnectResult($success, ${errorCode?.name ?: "-"})")
                 if (!success) {
                     closeSession(Relay.Glass.OFF, notify = false)
-                    if (errorCode == SessionErrorCode.NOT_AUTHENTICATED) set(Relay.Glass.NEED_APPROVAL, app.getString(R.string.glass_token_refused))
-                    else set(Relay.Glass.FAILED, errorCode?.name ?: "UNKNOWN")
+                    val old = oldApp
+                    when {
+                        old != null -> set(Relay.Glass.OLD_APP, old)
+                        errorCode == SessionErrorCode.NOT_AUTHENTICATED -> set(Relay.Glass.NEED_APPROVAL, app.getString(R.string.glass_token_refused))
+                        else -> set(Relay.Glass.FAILED, errorCode?.name ?: "UNKNOWN")
+                    }
                 }
             }
         }
@@ -437,6 +477,8 @@ class RokidLink(private val app: Context, private val vault: Vault, private val 
         const val HOST_GLOBAL = "com.rokid.sprite.global.aiapp"
         const val HOST_MAINLAND = "com.rokid.sprite.aiapp"
         val HOSTS = listOf(HOST_MAINLAND, HOST_GLOBAL)
+        /** Where CXR-L 1.1.2 keeps which companion app to bind. */
+        const val AUTH_HELPER = "com.rokid.sprite.aiapp.externalapp.auth.AuthorizationHelper"
         /** MEDIA is the base Rokid suggests for every app; the camera is for Look and ask. */
         val PERMISSIONS = listOf(GlassPermission.MEDIA, GlassPermission.CAMERA)
     }

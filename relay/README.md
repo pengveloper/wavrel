@@ -66,7 +66,9 @@ address for a minute after five failed logins.
    (on Samsung: Settings → Apps → the app → Battery), and the relay's too.
 2. In the relay, press **Allow in Rokid AI** (or Hi Rokid). The Rokid app asks once whether Wavrel
    Relay may use the glasses and their camera; answer yes. No Rokid developer account, key or
-   licence file is needed on this path.
+   licence file is needed on this path. Rokid's SDK binds Rokid AI by default and remembers Hi Rokid
+   only until the relay restarts, so with Hi Rokid as the only companion app the relay points the
+   SDK at it again before each connection (logged in the diagnostics).
 3. Press **Show a test on the glasses**.
 
 The approval is kept (sealed) on the phone and reused when the relay starts. **Forget approval**
