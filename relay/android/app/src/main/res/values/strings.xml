@@ -140,4 +140,8 @@
     <string name="diag_copy">Copy diagnostics</string>
     <string name="diag_help">Copies what the relay and the Rokid app did, with versions, to paste into a bug report. It holds no password, address, approval or glasses serial.</string>
     <string name="diag_copied">Diagnostics copied</string>
+    <string name="glass_old_app">Rokid app needs updating</string>
+    <string name="glass_old_app_detail">%1$s %2$s is older than this SDK accepts. Update it to %3$s or later and try again.</string>
+    <string name="glass_cancelled">The approval was cancelled in the Rokid app</string>
+    <string name="glass_retrying">Link lost; reconnecting (try %1$d of 3)</string>
 </resources>

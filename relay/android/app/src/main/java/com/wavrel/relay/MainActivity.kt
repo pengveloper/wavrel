@@ -267,13 +267,14 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         when (requestCode) {
-            RokidLink.REQUEST_APPROVAL -> Relay.glasses.onApproval(resultCode, data)
             REQ_LOOK -> if (resultCode == RESULT_OK) sendLook(data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty())
             REQ_ASK -> {
                 if (resultCode != RESULT_OK) return
                 val said = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
                 toast(if (said.isBlank()) R.string.ask_nothing else if (Relay.ask(said)) R.string.ask_sent else R.string.ask_not_connected)
             }
+            // The Rokid app's approval screen answers with a request code the SDK picks.
+            else -> Relay.glasses.onApproval(resultCode, data)
         }
     }
 
@@ -354,7 +355,7 @@ class MainActivity : Activity() {
     /** The first-connection checklist: a tick for each step that works and what to do next. */
     private fun drawSteps(s: Relay.Snapshot, app: String?, approved: Boolean) {
         val f = GlassSteps.Facts(
-            app = app != null,
+            app = app != null && s.glass != Relay.Glass.OLD_APP,
             approved = approved,
             connected = s.glass == Relay.Glass.ON || s.glass == Relay.Glass.PAUSED,
             lens = s.lensEver,
@@ -384,7 +385,7 @@ class MainActivity : Activity() {
         glassSteps.contentDescription = spoken.joinToString(". ")
         val host = app ?: "Hi Rokid"
         glassNext.text = when (next) {
-            GlassSteps.Step.APP -> getString(R.string.next_app)
+            GlassSteps.Step.APP -> if (s.glass == Relay.Glass.OLD_APP) s.glassDetail ?: getString(R.string.glass_old_app) else getString(R.string.next_app)
             GlassSteps.Step.APPROVE -> getString(R.string.next_approve, glassApprove.text)
             GlassSteps.Step.CONNECT -> getString(R.string.next_connect, host)
             GlassSteps.Step.LENS -> getString(R.string.next_lens)
