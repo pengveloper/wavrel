@@ -68,6 +68,17 @@ address for a minute after five failed logins.
 The approval is kept (sealed) on the phone and reused when the relay starts. **Forget approval**
 removes it; the next connection asks again.
 
+Under the buttons, **First connection** ticks six steps as each one works (the Rokid app, the
+approval, the connection, a screen on the lens, the PC hub, a lens card from the PC) and says what to
+do next. Once the relay is connected to the hub, it also tells the PC how the glasses are doing
+(`lab/in/glass`, see [NOTIFY.md](../docs/NOTIFY.md)), so the PC's Glasses view shows the state, the
+battery and whether the card reached the lens, and **Check connection** there tests the whole path.
+
+If something does not work, **Copy diagnostics** copies the relay and Rokid app versions, which SDK
+calls exist, and the last 80 events (approval asked and answered, connection, sessions, screens,
+camera, hub). It leaves out the hub address, password, approval and anything about the glasses'
+identity, and masks MAC and IP addresses and tokens.
+
 Even before that, Hi Rokid can show phone notifications on the lens. Turn on notifications for
 Wavrel Relay in Hi Rokid and every Wavrel alert the phone shows also appears on the lens as about
 two lines of text.
@@ -130,9 +141,10 @@ These are open until someone runs them and records the result in
 5. A timer counting down updates in place rather than flashing; an alert shows over a card and the card comes back.
 6. With the phone locked for 30 minutes, alerts still reach the glasses.
 7. Rokid's assistant ("Hi Rokid"): the relay's card comes back after the assistant closes.
+8. Ask the PC out loud with a model running in the desktop app: the answer reaches the phone and the glasses, labelled "PC model".
 9. Without approval, Hi Rokid's notification forwarding shows the relay's phone notifications on the lens.
 10. Captions reach the PC within a second of each sentence; a glasses picture arrives and is answered on the lens.
-8. Ask the PC out loud with a model running in the desktop app: the answer reaches the phone and the glasses, labelled "PC model".
+11. The first-connection checklist ticks every step; the PC's Glasses view shows the battery and "on the lens", and Check connection reports the card within a second.
 
 ## Privacy and security
 
@@ -142,7 +154,10 @@ These are open until someone runs them and records the result in
 - The broker password and the Rokid app's approval token are sealed with an AES-GCM key held in
   the Android Keystore. Backups are off for this app.
 - The relay asks for no Bluetooth or location permission: the Rokid app owns the link to the
-  glasses. The relay writes no logs.
+  glasses. The relay writes no log files; the events behind Copy diagnostics stay in memory, are
+  masked as they are kept, and leave the phone only if you copy them.
+- The glasses status it sends to the PC holds the state, battery, worn or not, and the last card's
+  id, with no name, serial or address of the glasses.
 - Simulated or replayed values are labelled on the phone and on the lens, as the alert format
   requires.
 

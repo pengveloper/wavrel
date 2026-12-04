@@ -504,6 +504,17 @@ textarea{background:var(--raise);border:1px solid var(--line);border-radius:4px;
 @keyframes ln-in{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
 .ln-spec{white-space:normal;text-align:center}
 #ln-status{text-align:center;max-width:560px}
+.ln-glass{display:flex;align-items:center;gap:12px;width:100%;max-width:560px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.ln-gdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.ln-glass[data-tone="ok"] .ln-gdot{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
+.ln-glass[data-tone="busy"] .ln-gdot{background:var(--warn)}
+.ln-glass[data-tone="bad"] .ln-gdot{background:var(--bad)}
+.ln-gtext{flex:1;min-width:0}
+.ln-gtext p{margin:0}
+.ln-gtext p+p{margin-top:2px;font-size:13px}
+.ln-check-out{margin:0;max-width:560px;text-align:center;min-height:1.4em}
+.ln-check-out[data-tone="ok"]{color:var(--ok)}
+.ln-check-out[data-tone="bad"]{color:var(--bad)}
 .ln-side{display:flex;flex-direction:column;gap:18px;min-width:0}
 .ln-cards{display:flex;flex-direction:column;gap:8px}
 .ln-app{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;

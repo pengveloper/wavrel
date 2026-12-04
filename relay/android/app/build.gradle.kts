@@ -15,6 +15,12 @@ android {
         targetSdk = 35
         versionCode = 9
         versionName = "0.10.0"
+        // Shown in the diagnostics text, so a report says which Rokid SDK the app was built with.
+        buildConfigField("String", "CXR_L_VERSION", "\"${property("rokidCxrLinkVersion")}\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     // Release builds are signed only in the release workflow, which loads the key from

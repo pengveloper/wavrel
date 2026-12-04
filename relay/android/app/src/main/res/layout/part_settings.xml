@@ -87,6 +87,22 @@
     </LinearLayout>
 
     <TextView
+        android:id="@+id/glass_steps"
+        style="@style/Text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:accessibilityLiveRegion="polite"
+        android:lineSpacingExtra="4dp" />
+
+    <TextView
+        android:id="@+id/glass_next"
+        style="@style/Text.Help"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/text" />
+
+    <TextView
         style="@style/Text.Help"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -98,6 +114,19 @@
         android:layout_width="match_parent"
         android:layout_marginTop="16dp"
         android:text="@string/test_glasses" />
+
+    <Button
+        android:id="@+id/glass_diag"
+        style="@style/Action.Secondary"
+        android:layout_width="match_parent"
+        android:layout_marginTop="10dp"
+        android:text="@string/diag_copy" />
+
+    <TextView
+        style="@style/Text.Help"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/diag_help" />
 
     <Switch
         android:id="@+id/phone_alerts"

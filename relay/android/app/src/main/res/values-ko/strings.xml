@@ -120,4 +120,24 @@
     <string name="look_no_photo">안경이 사진을 보내지 않았습니다.</string>
     <string name="look_too_big">사진을 보낼 만큼 작게 줄이지 못했습니다.</string>
     <string name="lens_apps_help">이 두 버튼은 PC의 Wavrel 안경 화면에 있는 렌즈 앱과 함께 씁니다. 자막·번역은 휴대폰이 들은 말을 띄우고, 보고 묻기는 안경 카메라 사진 한 장을 PC의 사진 읽는 모델에 보냅니다.</string>
+    <string name="steps_title">첫 연결 점검</string>
+    <string name="step_app">%1$s 설치하고 안경 연결</string>
+    <string name="step_approve">Wavrel Relay가 안경을 쓰도록 허용</string>
+    <string name="step_connect">안경과 연결</string>
+    <string name="step_lens">렌즈에 화면 띄우기</string>
+    <string name="step_hub">PC 허브와 연결</string>
+    <string name="step_card">PC에서 렌즈 카드 받기</string>
+    <string name="step_done">완료</string>
+    <string name="step_next">다음 할 일</string>
+    <string name="step_later">아직</string>
+    <string name="next_app">Play 스토어에서 Hi Rokid(중국 본토는 Rokid AI)를 설치하고 그 앱에서 안경을 연결한 뒤 돌아오세요.</string>
+    <string name="next_approve">위의 “%1$s”를 누르고 Rokid 앱에서 허용하세요.</string>
+    <string name="next_connect">위의 다시 연결을 누르세요. 계속 안 되면 %1$s에서 안경이 연결돼 있는지 보고 다시 누르세요.</string>
+    <string name="next_lens">아래의 “안경에 시험 화면 띄우기”를 누르고 렌즈를 보세요.</string>
+    <string name="next_hub">위에 PC 주소와 비밀번호를 넣고 릴레이를 시작하세요.</string>
+    <string name="next_card">PC 앱의 안경 화면에서 방 상황판을 켜거나 연결 점검을 누르세요.</string>
+    <string name="next_all">모두 됩니다. 이제 PC의 렌즈 앱이 안경에 그대로 뜹니다.</string>
+    <string name="diag_copy">진단 정보 복사</string>
+    <string name="diag_help">릴레이와 Rokid 앱이 한 일을 버전과 함께 복사합니다. 문제를 알릴 때 붙여 넣으세요. 비밀번호, 주소, 허용 정보, 안경 일련번호는 들어가지 않습니다.</string>
+    <string name="diag_copied">진단 정보를 복사했습니다</string>
 </resources>

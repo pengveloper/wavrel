@@ -2,6 +2,8 @@ package com.wavrel.relay
 
 import android.Manifest
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -9,7 +11,11 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.format.DateFormat
+import android.text.style.StyleSpan
+import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowInsets
@@ -39,6 +45,8 @@ class MainActivity : Activity() {
     private lateinit var glassLine: TextView
     private lateinit var glassApprove: Button
     private lateinit var glassAction: Button
+    private lateinit var glassSteps: TextView
+    private lateinit var glassNext: TextView
     private lateinit var phoneAlerts: Switch
     private lateinit var recent: LinearLayout
     private lateinit var recentEmpty: TextView
@@ -81,6 +89,8 @@ class MainActivity : Activity() {
         glassLine = findViewById(R.id.glass_line)
         glassApprove = findViewById(R.id.glass_approve)
         glassAction = findViewById(R.id.glass_action)
+        glassSteps = findViewById(R.id.glass_steps)
+        glassNext = findViewById(R.id.glass_next)
         phoneAlerts = findViewById(R.id.phone_alerts)
         recent = findViewById(R.id.recent)
         recentEmpty = findViewById(R.id.recent_empty)
@@ -104,6 +114,12 @@ class MainActivity : Activity() {
             if (Relay.glasses.connected || Relay.glasses.state == Relay.Glass.PAUSED) Relay.glasses.disconnect() else Relay.glasses.connect()
         }
         findViewById<Button>(R.id.glass_forget).setOnClickListener { Relay.glasses.forget() }
+        findViewById<Button>(R.id.glass_diag).setOnClickListener {
+            val clip = getSystemService(ClipboardManager::class.java)
+            clip.setPrimaryClip(ClipData.newPlainText(getString(R.string.diag_copy), Relay.diagnostics()))
+            // Android 13 and later show their own confirmation when something is copied.
+            if (Build.VERSION.SDK_INT < 33) toast(R.string.diag_copied)
+        }
         ask.setOnClickListener {
             if (Relay.snapshot.hub != Relay.Hub.ON) { toast(R.string.ask_not_connected); return@setOnClickListener }
             val speak = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -325,10 +341,53 @@ class MainActivity : Activity() {
         glassAction.visibility = if (approved) View.VISIBLE else View.GONE
         glassAction.text = getString(if (s.glass == Relay.Glass.ON || s.glass == Relay.Glass.PAUSED) R.string.glass_disconnect else R.string.glass_reconnect)
         findViewById<View>(R.id.glass_forget).visibility = if (approved) View.VISIBLE else View.GONE
+        // A saved approval the Rokid app no longer accepts counts as not allowed: the fix is to ask again.
+        drawSteps(s, app, approved && s.glass != Relay.Glass.NEED_APPROVAL)
 
         if (s.recent !== shownRecent) {
             shownRecent = s.recent
             drawRecent(s.recent)
+        }
+    }
+
+    /** The first-connection checklist: a tick for each step that works and what to do next. */
+    private fun drawSteps(s: Relay.Snapshot, app: String?, approved: Boolean) {
+        val f = GlassSteps.Facts(
+            app = app != null,
+            approved = approved,
+            connected = s.glass == Relay.Glass.ON || s.glass == Relay.Glass.PAUSED,
+            lens = s.lensEver,
+            hub = s.running && s.hub == Relay.Hub.ON,
+            card = s.hudSeen,
+        )
+        val next = GlassSteps.next(f)
+        val text = SpannableStringBuilder()
+        val spoken = mutableListOf(getString(R.string.steps_title))
+        text.append(getString(R.string.steps_title), StyleSpan(Typeface.BOLD), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        for ((step, done) in GlassSteps.done(f)) {
+            val name = when (step) {
+                GlassSteps.Step.APP -> getString(R.string.step_app, app ?: "Hi Rokid")
+                GlassSteps.Step.APPROVE -> getString(R.string.step_approve)
+                GlassSteps.Step.CONNECT -> getString(R.string.step_connect)
+                GlassSteps.Step.LENS -> getString(R.string.step_lens)
+                GlassSteps.Step.HUB -> getString(R.string.step_hub)
+                GlassSteps.Step.CARD -> getString(R.string.step_card)
+            }
+            val mark = if (done) "✓" else if (step == next) "→" else "○"
+            text.append("\n").append("$mark  $name")
+            spoken += getString(if (done) R.string.step_done else if (step == next) R.string.step_next else R.string.step_later) + ": " + name
+        }
+        glassSteps.text = text
+        glassSteps.contentDescription = spoken.joinToString(". ")
+        val host = app ?: "Hi Rokid"
+        glassNext.text = when (next) {
+            GlassSteps.Step.APP -> getString(R.string.next_app)
+            GlassSteps.Step.APPROVE -> getString(R.string.next_approve, glassApprove.text)
+            GlassSteps.Step.CONNECT -> getString(R.string.next_connect, host)
+            GlassSteps.Step.LENS -> getString(R.string.next_lens)
+            GlassSteps.Step.HUB -> getString(R.string.next_hub)
+            GlassSteps.Step.CARD -> getString(R.string.next_card)
+            null -> getString(R.string.next_all)
         }
     }
 

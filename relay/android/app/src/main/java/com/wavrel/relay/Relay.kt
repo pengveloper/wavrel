@@ -1,6 +1,7 @@
 package com.wavrel.relay
 
 import android.content.Context
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import java.text.DateFormat
@@ -42,6 +43,10 @@ object Relay {
         val glassInfo: RokidLink.Info = RokidLink.Info(null, null),
         val lens: Lens? = null,
         val recent: List<Received> = emptyList(),
+        /** A card has reached the lens since the app started. */
+        val lensEver: Boolean = false,
+        /** A lens card has come from the PC since the relay started. */
+        val hudSeen: Boolean = false,
     ) {
         val latest: Received? get() = recent.firstOrNull()
     }
@@ -59,6 +64,14 @@ object Relay {
     private var standing: Lens? = null
     private var overlay: Lens? = null
     private val tick = Runnable { refreshLens() }
+    private var lastStatus = ""
+    private var lastStatusAt = 0L
+    private val heartbeat = object : Runnable {
+        override fun run() {
+            report(force = true)
+            if (hub != null) main.postDelayed(this, GlassStatus.EVERY_MS)
+        }
+    }
 
     var snapshot = Snapshot()
         private set
@@ -68,8 +81,12 @@ object Relay {
         app = context.applicationContext
         vault = Vault(app)
         vault.dropOldRokidSecrets()
-        glasses = RokidLink(app, vault) { s, detail -> update(snapshot.copy(glass = s, glassDetail = detail, glassInfo = glasses.info)) }
+        glasses = RokidLink(app, vault) { s, detail ->
+            update(snapshot.copy(glass = s, glassDetail = detail, glassInfo = glasses.info))
+            report()
+        }
         glasses.onReady = { pushLens() }
+        Diag.log("relay", "started, Rokid app: " + (glasses.hostName() ?: "none") + ", approval saved: " + vault.has(Vault.ROKID_TOKEN))
         snapshot = snapshot.copy(glass = glasses.state)
     }
 
@@ -97,12 +114,21 @@ object Relay {
         val password = vault.secretText(Vault.HUB_PASSWORD)?.takeIf { it.isNotEmpty() } ?: return false
         hub?.close()
         val client = HubClient(parsed, password,
-            onState = { s -> onMain { if (hub != null) update(snapshot.copy(hub = s)) } },
+            onState = { s ->
+                onMain {
+                    if (hub == null) return@onMain
+                    if (s != snapshot.hub) Diag.log("hub", s.name.lowercase())
+                    update(snapshot.copy(hub = s))
+                    if (s == Hub.ON) report(force = true)
+                }
+            },
             onAlert = { a -> onMain { deliver(a) } },
             onHud = { c -> onMain { hud(c) } },
         )
         hub = client
-        update(snapshot.copy(running = true, hub = Hub.CONNECTING, hubAddress = parsed.toString()))
+        update(snapshot.copy(running = true, hub = Hub.CONNECTING, hubAddress = parsed.toString(), hudSeen = false))
+        main.removeCallbacks(heartbeat)
+        main.postDelayed(heartbeat, GlassStatus.EVERY_MS)
         client.start()
         if (!glasses.connected) glasses.connect()
         return true
@@ -111,6 +137,7 @@ object Relay {
     fun stop() {
         hub?.close()
         hub = null
+        main.removeCallbacks(heartbeat)
         standing = null
         overlay = null
         refreshLens()
@@ -128,6 +155,10 @@ object Relay {
 
     /** A card from a lens app on the PC. `clear` takes that app's card down. */
     private fun hud(c: HudCard) {
+        if (!snapshot.hudSeen) {
+            Diag.log("hub", "first lens card from the PC: ${c.app}/${c.card}")
+            update(snapshot.copy(hudSeen = true))
+        }
         if (c.card == "clear") {
             if (standing?.card?.app == c.app) standing = null
         } else {
@@ -215,9 +246,51 @@ object Relay {
 
     private fun pushLens(): Boolean {
         val l = snapshot.lens
-        if (!glasses.connected) return false
-        if (l == null) { glasses.close(); return true }
-        return glasses.show(l.card, l.head)
+        val ok = when {
+            l == null -> { if (glasses.connected) glasses.close(); true }
+            else -> glasses.show(l.card, l.head)
+        }
+        if (glasses.lensEver && !snapshot.lensEver) update(snapshot.copy(lensEver = true))
+        report()
+        return ok && glasses.connected
+    }
+
+    /**
+     * Tells the PC how the glasses are doing (`lab/in/glass`): at once when something changed, and
+     * every 30 seconds with [force] so the PC can tell a quiet relay from a gone one.
+     */
+    private fun report(force: Boolean = false) {
+        val h = hub ?: return
+        if (snapshot.hub != Hub.ON) return
+        val shown = glasses.lastShown
+        val info = glasses.info
+        val now = System.currentTimeMillis()
+        val key = listOf(glasses.state, glasses.host(), info.battery, info.wearing, shown, snapshot.hudSeen).toString()
+        if (!force && key == lastStatus) return
+        // A burst of changes (connecting, then a card) goes out as at most a few messages a second.
+        if (!force && now - lastStatusAt < 250) { main.postDelayed({ report() }, 260); return }
+        lastStatus = key
+        lastStatusAt = now
+        h.publish(GlassStatus.TOPIC, GlassStatus.build(glasses.state.name.lowercase(), glasses.host(), info.battery, info.wearing, shown?.first, shown?.second, snapshot.hudSeen, now))
+    }
+
+    /** The text behind Settings → Copy diagnostics: no address, password, token or glasses identity. */
+    fun diagnostics(): String {
+        val s = snapshot
+        val version = try { app.packageManager.getPackageInfo(app.packageName, 0).versionName } catch (e: Exception) { null }
+        val facts = mutableListOf(
+            "relay" to (version ?: "?"),
+            "android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), ${Build.MANUFACTURER} ${Build.MODEL}",
+            "rokid sdk" to "CXR-L ${BuildConfig.CXR_L_VERSION}",
+            "rokid app" to (glasses.hostName()?.let { "$it ${glasses.hostVersion() ?: ""}".trim() } ?: "not installed"),
+            "approval saved" to (if (vault.has(Vault.ROKID_TOKEN)) "yes" else "no"),
+            "glasses" to (s.glass.name.lowercase() + (s.glassDetail?.let { " ($it)" } ?: "")),
+            "battery / worn" to "${s.glassInfo.battery?.let { "$it%" } ?: "?"} / ${s.glassInfo.wearing ?: "?"}",
+            "lens" to "last card ${glasses.lastShown?.let { if (it.second) "shown" else "not shown" } ?: "none"}, any shown: ${if (s.lensEver) "yes" else "no"}",
+            "hub" to (if (s.running) s.hub.name.lowercase() else "stopped") + ", lens cards from the PC: " + (if (s.hudSeen) "yes" else "no"),
+        )
+        facts += "sdk calls" to glasses.probe().joinToString(", ") { (k, v) -> if (v) k else "$k MISSING" }
+        return Diag.report(facts)
     }
 
     private fun time(at: Long) = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at))

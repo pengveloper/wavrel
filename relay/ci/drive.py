@@ -4,6 +4,7 @@ Checks the path from the desktop app's broker to the phone: a wrong password is 
 not retried, the right one connects, and a published alert reaches the screen, the recent list
 and a phone notification. Saves screenshots for review. Exits non-zero on the first failure.
 """
+import json
 import os, re, subprocess, sys, time, xml.etree.ElementTree as ET
 
 PKG = "com.wavrel.relay"
@@ -140,6 +141,28 @@ tap("toggle")
 wait_for("the relay connects to the broker", lambda r: text_of(r, "hub_state") == "10.0.2.2", 30)
 shot("3-connected")
 
+# The relay tells the PC how the glasses are doing; this emulator has no Rokid app.
+def glass(check, desc, seconds=20):
+    end = time.time() + seconds
+    while time.time() < end:
+        try:
+            with open(os.path.join(TRIG, "glass.json")) as f:
+                g = json.load(f)
+            if check(g):
+                print("ok:", desc, g)
+                return g
+        except (OSError, ValueError):
+            pass
+        time.sleep(0.5)
+    raise SystemExit(f"timed out: {desc}")
+
+glass(lambda g: g.get("v") == 1 and g.get("state") == "no_app" and g.get("hud") is False and "app" not in g,
+      "the glasses status reaches the PC")
+# A lens card from the PC is reported back as not shown: there are no glasses to show it on.
+send("card")
+glass(lambda g: g.get("hud") is True and g.get("shown") == "hci-room" and g.get("ok") is False,
+      "the PC learns the card did not reach a lens")
+
 # An alert published by the broker reaches the lens, the list and a phone notification.
 send("motion")
 wait_for("the alert reaches the screen", lambda r: node(text="거실 CSI: 움직임", root=r)[0] is not None)
@@ -155,6 +178,17 @@ print("ok: phone notification posted")
 send("session")
 wait_for("a simulated alert is labelled", lambda r: node(text="Simulated", root=r)[0] is not None)
 shot("5-simulated")
+
+# The first-connection checklist in Settings: the hub steps are ticked, the glasses steps say what to do.
+for _ in range(8):
+    if "Hi Rokid" in text_of(dump(), "glass_next"):
+        break
+    adb("shell", "input", "swipe", "540", "1500", "540", "700", "300")
+    time.sleep(0.7)
+wait_for("the checklist names the next step", lambda r: "Hi Rokid" in text_of(r, "glass_next"), 5)
+shot("5b-checklist")
+adb("shell", "input", "swipe", "540", "500", "540", "1900", "200")
+adb("shell", "input", "swipe", "540", "500", "540", "1900", "200")
 
 adb("shell", "cmd", "statusbar", "expand-notifications", check=False)
 time.sleep(2)
