@@ -75,13 +75,16 @@ def type_into(rid, value, secret=False):
         for _ in range(40):
             adb("shell", "input", "keyevent", "KEYCODE_DEL")
         adb("shell", "input", "text", value)
-        time.sleep(0.4)
-        got = text_of(dump(), rid)
         adb("shell", "input", "keyevent", "KEYCODE_ESCAPE")
-        time.sleep(0.5)
-        if secret or got == value:
+        time.sleep(0.6)
+        if secret:
             return
-        print(f"retyping {rid} (attempt {attempt + 1})")
+        # Read it back with the keyboard closed, scrolling to the field if the screen moved.
+        n, _ = find(rid)
+        got = n.get("text") or ""
+        if got == value:
+            return
+        print(f"retyping {rid} (attempt {attempt + 1}): found {got!r}")
     raise SystemExit(f"could not type into {rid}")
 
 
