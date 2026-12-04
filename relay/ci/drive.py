@@ -66,14 +66,23 @@ def tap(rid=None, text=None):
     time.sleep(0.8)
 
 
-def type_into(rid, value):
-    tap(rid)
-    adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
-    for _ in range(40):
-        adb("shell", "input", "keyevent", "KEYCODE_DEL")
-    adb("shell", "input", "text", value)
-    adb("shell", "input", "keyevent", "KEYCODE_ESCAPE")
-    time.sleep(0.5)
+def type_into(rid, value, secret=False):
+    """Types into a field and checks it took: right after launch the keyboard can swallow the first
+    keys. What a password field reports differs between Android versions, so it is not checked."""
+    for attempt in range(3):
+        tap(rid)
+        adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
+        for _ in range(40):
+            adb("shell", "input", "keyevent", "KEYCODE_DEL")
+        adb("shell", "input", "text", value)
+        time.sleep(0.4)
+        got = text_of(dump(), rid)
+        adb("shell", "input", "keyevent", "KEYCODE_ESCAPE")
+        time.sleep(0.5)
+        if secret or got == value:
+            return
+        print(f"retyping {rid} (attempt {attempt + 1})")
+    raise SystemExit(f"could not type into {rid}")
 
 
 def dismiss_system_dialog(root):
@@ -129,14 +138,14 @@ shot("1-first-start")
 
 # A wrong password is reported and the relay does not retry on its own.
 type_into("address", "10.0.2.2")
-type_into("password", "not-the-password")
+type_into("password", "not-the-password", secret=True)
 tap("toggle")
 wait_for("a wrong password is reported", lambda r: "password" in text_of(r, "hub_state").lower())
 time.sleep(6)  # long enough for a retry, which must not happen (the broker log shows one rejected login)
 shot("2-wrong-password")
 
 # The right password connects.
-type_into("password", PASSWORD)
+type_into("password", PASSWORD, secret=True)
 tap("toggle")
 wait_for("the relay connects to the broker", lambda r: text_of(r, "hub_state") == "10.0.2.2", 30)
 shot("3-connected")
