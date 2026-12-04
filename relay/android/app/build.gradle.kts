@@ -13,8 +13,8 @@ android {
         applicationId = "com.wavrel.relay"
         minSdk = 31 // Rokid's CXR-L SDK needs Android 12 or later
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.10.0"
+        versionCode = 10
+        versionName = "0.10.1"
         // Shown in the diagnostics text, so a report says which Rokid SDK the app was built with.
         buildConfigField("String", "CXR_L_VERSION", "\"${property("rokidCxrLinkVersion")}\"")
     }
