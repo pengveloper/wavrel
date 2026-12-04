@@ -15,6 +15,7 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.format.DateFormat
 import android.text.style.StyleSpan
+import android.text.style.TabStopSpan
 import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
@@ -374,9 +375,11 @@ class MainActivity : Activity() {
                 GlassSteps.Step.CARD -> getString(R.string.step_card)
             }
             val mark = if (done) "✓" else if (step == next) "→" else "○"
-            text.append("\n").append("$mark  $name")
+            text.append("\n").append("$mark\t$name")
             spoken += getString(if (done) R.string.step_done else if (step == next) R.string.step_next else R.string.step_later) + ": " + name
         }
+        // A tab stop lines the step names up whatever width each mark has.
+        text.setSpan(TabStopSpan.Standard((26 * resources.displayMetrics.density).toInt()), 0, text.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
         glassSteps.text = text
         glassSteps.contentDescription = spoken.joinToString(". ")
         val host = app ?: "Hi Rokid"
