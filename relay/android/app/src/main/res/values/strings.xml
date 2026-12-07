@@ -144,4 +144,11 @@
     <string name="glass_old_app_detail">%1$s %2$s is older than this SDK accepts. Update it to %3$s or later and try again.</string>
     <string name="glass_cancelled">The approval was cancelled in the Rokid app</string>
     <string name="glass_retrying">Link lost; reconnecting (try %1$d of 3)</string>
+    <string name="pair_title">Connect to this PC?</string>
+    <string name="pair_message">The relay will connect to the Wavrel hub at %1$s with the password from the QR code.</string>
+    <string name="pair_connect">Connect</string>
+    <string name="pair_cancel">Cancel</string>
+    <string name="pair_bad">This QR code has no hub details. Open Connect a phone in the PC app\'s hub panel and scan it again.</string>
+    <string name="lens_unpaired">Not paired with a PC yet</string>
+    <string name="lens_unpaired_body">In Wavrel on your PC, open the hub panel, press Show QR code under Connect a phone, and scan it with this phone\'s camera.</string>
 </resources>

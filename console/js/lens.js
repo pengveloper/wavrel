@@ -217,7 +217,7 @@ function checkStep(){if(!ck.id)return;const t=Lab.now();
   drawGlass();}
 let glassDrawn='';
 function drawGlass(){const box=$('#ln-glass');if(!box)return;const g=gl.s,t=Lab.now();let tone,top,sub;
-  if(!g){tone='idle';top=L('휴대폰 Relay를 기다리는 중');sub=L('Relay 0.10.1 이상이 PC 허브에 연결되면 안경 상태가 여기에 보입니다.');}
+  if(!g){tone='idle';top=L('휴대폰 Relay를 기다리는 중');sub=window.Desk&&Desk.pair?L('휴대폰 연결을 눌러 QR을 휴대폰 카메라로 찍으면 Relay가 이 PC에 붙습니다.'):L('Relay 0.10.1 이상이 PC 허브에 연결되면 안경 상태가 여기에 보입니다.');}
   else if(stale()){tone='bad';top=L('휴대폰 Relay 소식이 끊겼습니다');sub=L`마지막 소식 ${hm(gl.at)} · 안경 ${STATES[g.state]}`;}
   else{tone=g.state==='on'?'ok':g.state==='connecting'||g.state==='paused'?'busy':'bad';
     top=[L`안경 ${STATES[g.state]}`,g.app?HOSTS[g.app]:'',g.battery!=null?L`배터리 ${g.battery}%`:'',g.wearing==null?'':g.wearing?L('착용 중'):L('벗어 둠')].filter(Boolean).join(' · ');
@@ -229,7 +229,10 @@ function drawGlass(){const box=$('#ln-glass');if(!box)return;const g=gl.s,t=Lab.
     else sub=on?L('렌즈 앱을 켜거나 연결 점검을 누르세요.'):why;}
   const fast=ck.res&&ck.res.ok&&ck.res.ms<1000;
   const out=ck.res?(ck.res.ok?(fast?L('1초 안에 렌즈까지 닿았습니다. 안경에 연결 점검 카드가 보이면 됩니다.'):L`렌즈까지 ${(ck.res.ms/1000).toFixed(1)}초 걸렸습니다. 안경에 연결 점검 카드가 보이면 됩니다.`):ck.res.why):ck.id?L('점검 카드를 보냈습니다. Relay의 답을 기다리는 중…'):'';
-  const key=[tone,top,sub,out,!!ck.id].join('|');if(key===glassDrawn)return;glassDrawn=key;
+  /* 휴대폰 소식이 없으면 점검 대신 연결 QR로 이끕니다(데스크톱 앱에서만). */
+  const pairable=!!(window.Desk&&Desk.pair)&&(!g||stale())&&!ck.id;
+  const key=[tone,top,sub,out,!!ck.id,pairable].join('|');if(key===glassDrawn)return;glassDrawn=key;
+  $('#ln-pair').hidden=!pairable;$('#ln-check').hidden=!g&&!ck.id;
   box.dataset.tone=tone;$('#ln-glass-t').textContent=top;$('#ln-glass-b').textContent=sub;
   const o=$('#ln-check-out');o.textContent=out;o.dataset.tone=ck.res?(ck.res.ok?'ok':'bad'):'';$('#ln-check').disabled=!!ck.id&&!ck.res;}
 
@@ -247,6 +250,7 @@ function wire(){if(!$('#v-lens'))return;const c=cfg();
   $('#ln-cards').addEventListener('click',e=>{const b=e.target.closest('button[data-app]');if(!b)return;if(st.app===b.dataset.app)stop();else start(b.dataset.app);});
   $('#ln-stop').addEventListener('click',stop);
   $('#ln-check').addEventListener('click',check);
+  $('#ln-pair').addEventListener('click',()=>{if(window.Desk&&Desk.pair)Desk.pair();});
   for(const k of['links','people','led','nodes'])$('#ln-room-'+k).addEventListener('change',e=>{cfg().room[k]=e.target.checked;Lab.save();tick();});
   $('#ln-f-min').addEventListener('change',e=>{const v=Math.round(+e.target.value);cfg().focus.min=v>=1&&v<=180?v:25;e.target.value=cfg().focus.min;Lab.save();if(!focus.run){focus.left=0;focus.total=0;focus.done=false;}tick();});
   $('#ln-f-label').addEventListener('input',e=>{cfg().focus.label=cut(e.target.value,LIM.title);Lab.save();tick();});

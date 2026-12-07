@@ -2,6 +2,9 @@ package com.wavrel.relay
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
+import android.net.ConnectivityManager
+import java.net.Inet4Address
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -98,6 +101,7 @@ class MainActivity : Activity() {
 
         val v = Relay.vault
         address.setText(v.string(Vault.HUB_ADDRESS) ?: "")
+        if (savedInstanceState == null) offerPairing(intent)
         refreshSecretHints()
         phoneAlerts.isChecked = v.flag(Vault.PHONE_ALERTS, true)
         phoneAlerts.setOnCheckedChangeListener { _, on -> v.putFlag(Vault.PHONE_ALERTS, on) }
@@ -190,9 +194,15 @@ class MainActivity : Activity() {
         super.onStop()
     }
 
+    /**
+     * The status bar stays clear: the scroll view itself starts below it (so nothing scrolls under
+     * the clock), while the content keeps the side and bottom insets and can still scroll above the
+     * gesture bar.
+     */
     private fun applyInsets(content: View) {
         val base = content.paddingTop
-        content.setOnApplyWindowInsetsListener { v, insets ->
+        val scroller = content.parent as View
+        scroller.setOnApplyWindowInsetsListener { _, insets ->
             val (l, t, r, b) = if (Build.VERSION.SDK_INT >= 30) {
                 val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
                 listOf(i.left, i.top, i.right, i.bottom)
@@ -200,10 +210,51 @@ class MainActivity : Activity() {
                 @Suppress("DEPRECATION")
                 listOf(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
             }
-            v.setPadding(base + l, base + t, base + r, base + b)
+            scroller.setPadding(0, t, 0, 0)
+            content.setPadding(base + l, base, base + r, base + b)
             insets
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        offerPairing(intent)
+    }
+
+    /**
+     * A pairing link from the PC's QR code: asks before using it, then fills in the address and the
+     * password and starts the relay. The link is dropped from the activity afterwards, so turning the
+     * phone does not ask again.
+     */
+    private fun offerPairing(intent: Intent?) {
+        val data = intent?.dataString ?: return
+        setIntent(Intent(intent).setData(null))
+        val offer = Pairing.parse(data)
+        if (offer == null) { toast(R.string.pair_bad); return }
+        val target = Pairing.pick(offer, phoneIpv4())
+        AlertDialog.Builder(this)
+            .setTitle(R.string.pair_title)
+            .setMessage(getString(R.string.pair_message, target))
+            .setPositiveButton(R.string.pair_connect) { _, _ ->
+                address.setText(target)
+                password.setText(offer.password)
+                if (Relay.snapshot.running) {
+                    RelayService.stop(this)
+                    main.postDelayed({ startRelay() }, 400)
+                } else {
+                    startRelay()
+                }
+            }
+            .setNegativeButton(R.string.pair_cancel, null)
+            .show()
+    }
+
+    /** This phone's IPv4 addresses on the active network, to pick the PC address on the same Wi-Fi. */
+    private fun phoneIpv4(): List<String> = try {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        cm.getLinkProperties(cm.activeNetwork)?.linkAddresses.orEmpty()
+            .mapNotNull { (it.address as? Inet4Address)?.hostAddress }
+    } catch (e: Exception) { emptyList() }
 
     private fun refreshSecretHints() {
         val v = Relay.vault
@@ -322,8 +373,8 @@ class MainActivity : Activity() {
             lens.showCard(shown)
         } else {
             lens.showIdle(
-                getString(if (s.running) R.string.lens_waiting else R.string.lens_off),
-                getString(if (s.running) R.string.lens_waiting_body else R.string.lens_off_body),
+                getString(if (s.running) R.string.lens_waiting else if (address.text.isNullOrBlank()) R.string.lens_unpaired else R.string.lens_off),
+                getString(if (s.running) R.string.lens_waiting_body else if (address.text.isNullOrBlank()) R.string.lens_unpaired_body else R.string.lens_off_body),
             )
         }
 

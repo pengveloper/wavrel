@@ -9,6 +9,7 @@
 | Archivo, IBM Plex Sans KR, IBM Plex Mono | via Fontsource 5.3 | SIL Open Font License 1.1 | copied into `console/fonts` at install time and shipped inside the desktop app |
 | three.js | r149 | MIT, Copyright 2010-2023 Three.js Authors | `console/vendor/three.min.js` |
 | MQTT.js | 5.10.1 | MIT, Copyright MQTT.js contributors | `console/vendor/mqtt.min.js`, license text in `console/vendor/MQTTJS-LICENSE.md` |
+| QR Code Generator for JavaScript (qrcode-generator) | 1.4.4 | MIT, Copyright 2009 Kazuhiko Arase. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED | `console/vendor/qrcode.js`, license in its header |
 
 The typefaces are not committed to this repository. `npm install` copies them from the Fontsource packages, and the desktop build bundles them, so the app never requests fonts over the network. Opened straight from a clone without `npm install`, the console falls back to system fonts.
 
@@ -21,11 +22,11 @@ into the APK.
 |---|---|---|
 | Eclipse Paho MQTT client for Java | 1.2.5 | Eclipse Public License 2.0 or Eclipse Distribution License 1.0 (BSD-3-Clause), Copyright Eclipse Foundation and contributors |
 | Gson | 2.10.1 | Apache License 2.0, Copyright Google LLC |
-| Retrofit, converter-gson | 2.9.0 | Apache License 2.0, Copyright Square, Inc. |
-| OkHttp, logging-interceptor | 4.9.3, 4.9.1 | Apache License 2.0, Copyright Square, Inc. |
-| Okio | 2.8.0 | Apache License 2.0, Copyright Square, Inc. |
 | Kotlin standard library | 2.1.0 | Apache License 2.0, Copyright JetBrains s.r.o. and Kotlin contributors |
-| Rokid CXR-M SDK (`com.rokid.cxr:client-m`) | 1.0.8 | Rokid's terms. Proprietary, from Rokid's Maven repository (`maven.rokid.com`). Not covered by this project's MIT license |
+| Rokid CXR-L SDK (`com.rokid.cxr:client-l`) and the libraries it depends on | 1.1.2 | Rokid's terms. Proprietary, from Rokid's Maven repository (`maven.rokid.com`). Not covered by this project's MIT license |
+
+Relay 0.9 and earlier also packed Retrofit, OkHttp and Okio (Apache License 2.0, Square, Inc.)
+for Rokid's CXR-M SDK; 0.10 removed them with it.
 
 ### three.js (MIT)
 

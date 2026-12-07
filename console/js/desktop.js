@@ -38,7 +38,18 @@ function draw(){if(!st||drawer.hidden)return;const state=$('#dk-state'),err=st.e
 function open(){drawer.hidden=false;D.status().then(apply);D.info().then(i=>{$('#dk-ver').textContent='Wavrel '+i.version;}).catch(()=>{});$('#dk-close').focus();}
 /* 처음 비밀번호를 정한 뒤 열린 허브 창을 닫으면 처음 안내를 한 번 보여 줍니다. */
 let greet=false;
-function close(){drawer.hidden=true;shown=null;if(greet){greet=false;if(window.Welcome)setTimeout(()=>Welcome.maybe(),0);}}
+function close(){drawer.hidden=true;shown=null;hideQr();if(greet){greet=false;if(window.Welcome)setTimeout(()=>Welcome.maybe(),0);}}
+/* 휴대폰 연결 QR: 허브 비밀번호가 들어 있어서 누를 때만 만들고 1분 뒤 지웁니다. */
+const QR_MS=60000,PAIR_NOTE0=$('#dk-pair-note').textContent;let qrTimer=0;
+function hideQr(){clearTimeout(qrTimer);const box=$('#dk-qr');box.replaceChildren();box.hidden=true;
+  $('#dk-pair-show').textContent=L('QR 보이기');$('#dk-pair-note').textContent=PAIR_NOTE0;$('#dk-pair-note').className='muted';}
+function showQr(){if(!st||!st.addresses.length){$('#dk-pair-note').className='muted err';$('#dk-pair-note').textContent=L('집 안 망에서 이 PC의 주소를 찾지 못해 QR을 만들 수 없습니다. PC가 공유기에 연결돼 있는지 확인하세요.');return;}
+  D.revealPassword().then(pw=>{const u=window.Pair&&Pair.url({addresses:st.addresses,port:st.port,password:pw});if(!u)return;
+    const box=$('#dk-qr');box.replaceChildren(Pair.svg(u,L('휴대폰 연결 QR')));box.hidden=false;
+    $('#dk-pair-show').textContent=L('QR 가리기');
+    $('#dk-pair-note').textContent=L('휴대폰 카메라로 찍으세요. 휴대폰과 PC가 같은 와이파이에 있어야 합니다. QR에 허브 비밀번호가 들어 있어서 1분 뒤 가립니다.');
+    clearTimeout(qrTimer);qrTimer=setTimeout(hideQr,QR_MS);});}
+Desk.pair=()=>{open();showQr();};
 function apply(s){st=s;Desk.rev++;draw();}
 function openSetup(){setup.hidden=false;note.textContent=NOTE0;note.className='muted';$('#su-pass').focus();}
 
@@ -59,6 +70,7 @@ drawer.addEventListener('click',e=>{if(e.target===drawer){close();return;}const 
   else if(b.dataset.pw==='show')D.revealPassword().then(p=>{shown=p;shownT=Lab.now();draw();setTimeout(draw,20500);});
   else if(b.dataset.pw==='hide'){shown=null;draw();}});
 $('#dk-close').addEventListener('click',close);
+$('#dk-pair-show').addEventListener('click',()=>{if($('#dk-qr').hidden)showQr();else hideQr();});
 $('#dk-live').addEventListener('click',()=>{live();close();});
 $('#dk-demo').addEventListener('click',()=>{Lab.demo();close();});
 $('#dk-restart').addEventListener('click',()=>D.restart().then(s=>{apply(s);if(s.running&&S.source!=='demo')live();}));

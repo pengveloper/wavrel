@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Wavrel Relay 연결 · Connect Wavrel Relay</title>
+<meta name="description" content="Connect Wavrel Relay on your phone to Wavrel on your PC.">
+<style>
+:root{--ink:#05080d;--text:#e8eef6;--muted:#93a3b8;--line:#1b2737;--gold:#ecb955;--blue:#9cc6ff;--panel:#0b121c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(700px 420px at 100% -10%,rgba(156,198,255,.12),transparent 60%),radial-gradient(700px 420px at 0 110%,rgba(236,185,85,.08),transparent 60%),var(--ink);color:var(--text);font:17px/1.6 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;padding:48px 22px 64px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:15px;text-decoration:none}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--gold)}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.15;letter-spacing:-.02em;margin:26px 0 10px}
+p{margin:0 0 12px}
+.lead{font-size:19px}
+.muted{color:var(--muted);font-size:15px}
+.card{margin:26px 0 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.where{font-family:ui-monospace,"JetBrains Mono",monospace;color:var(--gold)}
+.go{display:flex;align-items:center;justify-content:center;min-height:56px;width:100%;margin:14px 0 6px;border-radius:12px;background:var(--gold);color:#120d02;font-weight:700;font-size:18px;text-decoration:none}
+.go:focus-visible,.alt:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.alt{display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;margin-top:10px;border-radius:12px;border:1px solid var(--line);color:var(--text);text-decoration:none}
+ol{padding-left:1.2em;margin:8px 0 0}li{margin:6px 0}
+.note{margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="/"><i aria-hidden="true"></i>Wavrel</a>
+
+  <div data-lang="ko">
+    <h1>휴대폰을 PC와 연결</h1>
+    <section data-state="ready" hidden>
+      <p class="lead">PC의 Wavrel 허브(<span class="where" data-where></span>)에 Wavrel Relay를 연결합니다.</p>
+      <a class="go" data-open href="#">Wavrel Relay로 연결</a>
+      <p class="muted">Relay에서 한 번 더 물으면 연결을 누르세요.</p>
+      <div class="card">
+        <p><b>Relay가 아직 없나요?</b></p>
+        <ol>
+          <li>아래에서 내려받아 설치합니다. 처음이면 휴대폰이 이 출처의 앱 설치를 허용할지 묻습니다.</li>
+          <li>설치가 끝나면 PC 화면의 QR을 다시 찍습니다.</li>
+        </ol>
+        <a class="alt" href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay 내려받기 (Android 12 이상)</a>
+      </div>
+    </section>
+    <section data-state="other" hidden>
+      <p class="lead">Wavrel Relay는 Android 앱입니다. Android 휴대폰의 카메라로 PC 화면의 QR을 찍어 주세요.</p>
+    </section>
+    <section data-state="none">
+      <p class="lead">이 페이지는 PC 앱이 보여 주는 QR로 엽니다.</p>
+      <ol>
+        <li>PC에서 Wavrel을 열고 오른쪽 위 <b>허브</b>를 누릅니다.</li>
+        <li><b>휴대폰 연결</b>에서 <b>QR 보이기</b>를 누릅니다.</li>
+        <li>휴대폰 카메라로 그 QR을 찍습니다.</li>
+      </ol>
+    </section>
+    <p class="note muted">연결 정보는 주소의 # 뒤에 담겨 있어 이 웹사이트로 전송되지 않고, 이 페이지는 아무것도 저장하지 않습니다.</p>
+  </div>
+
+  <div data-lang="en" lang="en" hidden>
+    <h1>Connect your phone to your PC</h1>
+    <section data-state="ready" hidden>
+      <p class="lead">Connect Wavrel Relay to the Wavrel hub on your PC (<span class="where" data-where></span>).</p>
+      <a class="go" data-open href="#">Connect in Wavrel Relay</a>
+      <p class="muted">When Relay asks once more, press Connect.</p>
+      <div class="card">
+        <p><b>No Relay yet?</b></p>
+        <ol>
+          <li>Download and install it below. The first time, the phone asks whether to allow apps from this source.</li>
+          <li>When it is installed, scan the QR code on the PC again.</li>
+        </ol>
+        <a class="alt" href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Download Wavrel Relay (Android 12 or later)</a>
+      </div>
+    </section>
+    <section data-state="other" hidden>
+      <p class="lead">Wavrel Relay is an Android app. Scan the QR code on the PC with an Android phone's camera.</p>
+    </section>
+    <section data-state="none">
+      <p class="lead">This page opens from the QR code the PC app shows.</p>
+      <ol>
+        <li>Open Wavrel on the PC and press <b>Hub</b> at the top right.</li>
+        <li>Under <b>Connect a phone</b>, press <b>Show QR code</b>.</li>
+        <li>Scan that code with the phone's camera.</li>
+      </ol>
+    </section>
+    <p class="note muted">The connection details sit after the # in the address, so they are never sent to this website, and this page keeps nothing.</p>
+  </div>
+</main>
+<script src="/js/pair.js"></script>
+</body>
+</html>

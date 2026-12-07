@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.wavrel.relay",
+      "sha256_cert_fingerprints": ["FC:07:0B:12:25:0C:FE:EF:5F:80:A4:6A:62:DE:DF:F5:DF:E6:85:97:F6:EE:08:83:31:48:BA:EC:E1:57:D0:1B"]
+    }
+  }
+]

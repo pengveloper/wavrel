@@ -30,8 +30,7 @@ another host.
 ## Images
 
 - `web/img/hud-rings.webp`, `console/img/hud-rings.webp`: an abstract ring backdrop behind the
-  lens drawings on the site and in the Glasses view, made with Higgsfield (Nano Banana Pro) in
-  the palette above. It is decoration only: no text, product or device, and never a picture of
+  lens drawings on the site and in the Glasses view, in the palette above. It is decoration only: no text, product or device, and never a picture of
   Wavrel running on glasses. The lens itself is always drawn from the same layout the relay sends.
 
 ## Rules
