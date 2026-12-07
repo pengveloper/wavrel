@@ -34,7 +34,7 @@ function draw(){if(!st||drawer.hidden)return;const state=$('#dk-state'),err=st.e
   const pw=shown&&Lab.now()-shownT<20000?`<span class="val">${esc(shown)}<button class="mini" type="button" data-copy="@pw">${L`복사`}</button><button class="mini" type="button" data-pw="hide">${L`가리기`}</button></span>`:L('<span class="val">••••••••••<button class="mini" type="button" data-pw="show">보기</button><button class="mini" type="button" data-copy="@pw">복사</button></span>');
   $('#dk-vals').innerHTML=`<dt>Host</dt><dd>${hosts}</dd><dt>Port</dt><dd><span class="val">${st.port}</span></dd><dt>${L`사용자`}</dt><dd><span class="val">${esc(st.user)}</span></dd><dt>${L`비밀번호`}</dt><dd>${pw}</dd><dt>Scheme</dt><dd><span class="val">mqtt</span></dd>`;
   $('#dk-clients').innerHTML=st.clients.length?st.clients.map(c=>`<li><b>${esc(c.id)}</b><span class="kv">${esc(c.address)}</span></li>`).join(''):L('<li class="none">아직 붙은 기기가 없습니다.</li>');
-  $('#dk-live').hidden=S.source==='live';$('#dk-demo').hidden=S.source==='demo';}
+  $('#dk-live').hidden=S.source==='live';$('#dk-demo').hidden=S.source==='demo';pairReady();}
 function open(){drawer.hidden=false;D.status().then(apply);D.info().then(i=>{$('#dk-ver').textContent='Wavrel '+i.version;}).catch(()=>{});$('#dk-close').focus();}
 /* 처음 비밀번호를 정한 뒤 열린 허브 창을 닫으면 처음 안내를 한 번 보여 줍니다. */
 let greet=false;
@@ -43,7 +43,10 @@ function close(){drawer.hidden=true;shown=null;hideQr();if(greet){greet=false;if
 const QR_MS=60000,PAIR_NOTE0=$('#dk-pair-note').textContent;let qrTimer=0;
 function hideQr(){clearTimeout(qrTimer);const box=$('#dk-qr');box.replaceChildren();box.hidden=true;
   $('#dk-pair-show').textContent=L('QR 보이기');$('#dk-pair-note').textContent=PAIR_NOTE0;$('#dk-pair-note').className='muted';}
-function showQr(){if(!st||!st.addresses.length){$('#dk-pair-note').className='muted err';$('#dk-pair-note').textContent=L('집 안 망에서 이 PC의 주소를 찾지 못해 QR을 만들 수 없습니다. PC가 공유기에 연결돼 있는지 확인하세요.');return;}
+function pairReady(){const none=!st||!st.addresses.length;$('#dk-pair-show').disabled=none;
+  if(none){hideQr();$('#dk-pair-note').className='muted err';$('#dk-pair-note').textContent=L('PC가 공유기에 연결되면 QR을 만들 수 있습니다.');}
+  else if($('#dk-qr').hidden&&$('#dk-pair-note').classList.contains('err'))hideQr();}
+function showQr(){if(!st||!st.addresses.length){pairReady();return;}
   D.revealPassword().then(pw=>{const u=window.Pair&&Pair.url({addresses:st.addresses,port:st.port,password:pw});if(!u)return;
     const box=$('#dk-qr');box.replaceChildren(Pair.svg(u,L('휴대폰 연결 QR')));box.hidden=false;
     $('#dk-pair-show').textContent=L('QR 가리기');
