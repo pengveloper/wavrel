@@ -106,7 +106,7 @@
           <section><h3>/learn/</h3><ul class="dots"><li>허브의 알림 토픽(lab/out/notify) 구조</li><li>휴대폰이 안경으로 알림을 넘기는 방식</li></ul>
             <h3>부품</h3><ul class="dots"><li>ESP32-S3 개발 보드 (DevKitC-1, N16R8)</li><li>2.4GHz 와이파이 공유기 (집 공유기)</li><li>Android 휴대폰 (Android 12 이상)</li><li>로키드 안경</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://espectre.dev/tools/flash/">ESPectre</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
-          <section><h3>순서</h3><ol class="steps"><li>휴대폰에 Wavrel Relay를 설치하고, 허브 창의 Host 주소와 비밀번호를 넣습니다.</li><li>Hi Rokid 앱에서 안경을 연결하고, Relay의 'Hi Rokid에서 허용하기'를 누른 뒤 '안경에 시험 화면 띄우기'로 렌즈에 뜨는지 봅니다.</li><li>자동화에서 '움직임이 있으면 알림' 규칙을 켭니다.</li><li>안경 화면 미리보기로 렌즈에 어떻게 보일지 확인합니다.</li></ol></section>
+          <section><h3>순서</h3><ol class="steps"><li>허브 창의 '휴대폰 연결'에서 QR을 띄우고 휴대폰 카메라로 찍습니다. Relay가 없으면 열리는 페이지에서 설치하고, 연결할지 물으면 '연결'을 누릅니다.</li><li>Hi Rokid 앱에서 안경을 연결하고, Relay의 'Hi Rokid에서 허용하기'를 누른 뒤 '안경에 시험 화면 띄우기'로 렌즈에 뜨는지 봅니다.</li><li>자동화에서 '움직임이 있으면 알림' 규칙을 켭니다.</li><li>안경 화면 미리보기로 렌즈에 어떻게 보일지 확인합니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>움직임 후 몇 초 안에 렌즈에 알림이 뜬다</li><li>시뮬레이터 알림에는 '시뮬레이션'이 붙는다</li></ul>
             <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>규칙 켜기: 어느 노드든 움직임이 있으면 → 경고 알림</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
         </div>
@@ -322,7 +322,7 @@
           <section><h3>/learn/</h3><ul class="dots"><li>렌즈 카드(lab/out/hud)와 바뀐 글자만 보내기</li><li>한 색 화면에서 밝기와 굵기로 구분하기</li></ul>
             <h3>부품</h3><ul class="dots"><li>ESP32-S3 개발 보드 (DevKitC-1, N16R8)</li><li>2.4GHz 와이파이 공유기 (집 공유기)</li><li>Android 휴대폰 (Android 12 이상)</li><li>로키드 안경</li></ul>
             <h3>펌웨어와 도구</h3><ul class="dots"><li><a href="https://espectre.dev/tools/flash/">ESPectre</a></li><li><a href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">Wavrel Relay</a></li></ul></section>
-          <section><h3>순서</h3><ol class="steps"><li>휴대폰에 Wavrel Relay를 설치하고, Hi Rokid 앱에서 안경을 연결한 뒤 Relay의 'Hi Rokid에서 허용하기'를 누릅니다.</li><li>Relay에 허브 창의 Host 주소와 비밀번호를 넣고 릴레이를 시작합니다.</li><li>안경 화면에서 '방 상황판'을 켜고, 보여 줄 줄을 고릅니다.</li><li>링크 사이를 걸어 지나가며 렌즈의 '움직임'이 몇 초 안에 바뀌는지 봅니다.</li></ol></section>
+          <section><h3>순서</h3><ol class="steps"><li>휴대폰에 Wavrel Relay를 설치하고, Hi Rokid 앱에서 안경을 연결한 뒤 Relay의 'Hi Rokid에서 허용하기'를 누릅니다.</li><li>허브 창의 '휴대폰 연결'에서 QR을 띄우고 휴대폰 카메라로 찍습니다. Relay가 연결할지 물으면 '연결'을 누릅니다.</li><li>안경 화면에서 '방 상황판'을 켜고, 보여 줄 줄을 고릅니다.</li><li>링크 사이를 걸어 지나가며 렌즈의 '움직임'이 몇 초 안에 바뀌는지 봅니다.</li></ol></section>
           <section><h3>성공 기준</h3><ul class="dots ok"><li>움직임이 생기면 몇 초 안에 렌즈의 줄이 바뀐다</li><li>알림이 지나간 뒤 상황판이 다시 뜬다</li><li>시뮬레이터 값이면 렌즈 아랫줄에 그렇게 적힌다</li></ul>
             <h3>앱의 '이 프로젝트에 맞추기'가 하는 일</h3><ul class="dots"><li>안경 화면의 렌즈 앱 '방 상황판' 켜기</li><li>다른 규칙과 설정은 건드리지 않고, 되돌리기로 원래대로 돌아갑니다</li></ul></section>
         </div>

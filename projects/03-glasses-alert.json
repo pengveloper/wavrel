@@ -98,8 +98,8 @@
   ],
   "steps": [
     {
-      "ko": "휴대폰에 Wavrel Relay를 설치하고, 허브 창의 Host 주소와 비밀번호를 넣습니다.",
-      "en": "Install Wavrel Relay on the phone and enter the Host address and password from the hub panel.",
+      "ko": "허브 창의 '휴대폰 연결'에서 QR을 띄우고 휴대폰 카메라로 찍습니다. Relay가 없으면 열리는 페이지에서 설치하고, 연결할지 물으면 '연결'을 누릅니다.",
+      "en": "Show the QR code under 'Connect a phone' in the hub panel and scan it with the phone's camera. Without Relay, the page that opens installs it; when Relay asks, press 'Connect'.",
       "view": "nodes"
     },
     {

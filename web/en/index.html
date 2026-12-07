@@ -139,9 +139,9 @@
         <h2 id="glass-title">Lens apps for Rokid glasses</h2>
         <p class="intro">Wavrel on your PC keeps one card on the lens. Wavrel Relay on your phone draws it on the 480 × 380 green display of Rokid Glasses 2 through the Hi Rokid app.</p>
         <ol class="steps">
+          <li><strong>Scan the PC's QR code with the phone</strong><span>Scan the Connect a phone code in the hub panel with the camera, and Wavrel Relay gets the PC's address and password and connects. Without Relay, it walks you through installing it first.</span></li>
           <li><strong>Allow it once in Hi Rokid</strong><span>It uses CXR-L, the path Rokid publishes for phone apps, so no developer licence file is needed. Before that, Hi Rokid's notification forwarding already puts Wavrel alerts on the lens.</span></li>
-          <li><strong>Pick a lens app in the Glasses view</strong><span>One app uses the lens at a time, and cards go out on <code>lab/out/hud</code>, which only the app can write to.</span></li>
-          <li><strong>Only what changed is sent</strong><span>A card that keeps its shape is updated in place, so even a timer counting down does not flicker.</span></li>
+          <li><strong>Pick a lens app in the Glasses view</strong><span>One app uses the lens at a time, and cards go out on <code>lab/out/hud</code>. Every card uses the same five lines, so a new card only changes text and even a timer counting down does not flicker.</span></li>
           <li><strong>Alerts appear over it and hand it back</strong><span>After a motion alert, the board or the teleprompter comes straight back.</span></li>
         </ol>
         <ul class="apps" aria-label="Lens apps">
