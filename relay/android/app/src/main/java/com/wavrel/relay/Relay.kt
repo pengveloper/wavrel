@@ -23,11 +23,12 @@ object Relay {
     enum class Hub { OFF, CONNECTING, ON, WRONG_PASSWORD, BLOCKED, UNREACHABLE, NOT_LOCAL }
 
     /**
-     * NONE: not approved yet. NO_APP: neither Rokid companion app is installed. NEED_APPROVAL: the
-     * companion app declined or the saved approval no longer works. PAUSED: Rokid's own assistant or
-     * a scene has the screen for now. UNSUPPORTED: the installed Rokid SDK lacks a call the relay needs.
+     * NONE: not approved yet. NO_APP: neither Rokid companion app is installed. OLD_APP: it is older
+     * than the SDK accepts. NEED_APPROVAL: the companion app declined or the saved approval no longer
+     * works. PAUSED: Rokid's own assistant or a scene has the screen for now. UNSUPPORTED: kept for
+     * relays older than 0.10.2 that reported a missing SDK call.
      */
-    enum class Glass { NONE, NO_APP, NEED_APPROVAL, OFF, CONNECTING, ON, PAUSED, FAILED, UNSUPPORTED }
+    enum class Glass { NONE, NO_APP, OLD_APP, NEED_APPROVAL, OFF, CONNECTING, ON, PAUSED, FAILED, UNSUPPORTED }
 
     data class Received(val alert: Alert, val at: Long, val onGlasses: Boolean)
 
@@ -289,7 +290,7 @@ object Relay {
             "lens" to "last card ${glasses.lastShown?.let { if (it.second) "shown" else "not shown" } ?: "none"}, any shown: ${if (s.lensEver) "yes" else "no"}",
             "hub" to (if (s.running) s.hub.name.lowercase() else "stopped") + ", lens cards from the PC: " + (if (s.hudSeen) "yes" else "no"),
         )
-        facts += "sdk calls" to glasses.probe().joinToString(", ") { (k, v) -> if (v) k else "$k MISSING" }
+        facts += glasses.probe()
         return Diag.report(facts)
     }
 

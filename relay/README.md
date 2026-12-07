@@ -27,10 +27,10 @@ Screenshots from the CI emulator run against the desktop app's broker.
 
 | | |
 |---|---|
-| Built and unit tested | Every push, in the `relay` workflow (T-REL-001 to T-REL-013) |
+| Built and unit tested | Every push, in the `relay` workflow (T-REL-001 to T-REL-016; T-REL-008 and T-REL-013 retired with the move to CXR-L 1.1) |
 | Against the desktop app's broker | Every push, in an Android 15 emulator: wrong password, connect, alert on screen and as a notification, simulated values labelled, Korean, unfolded layout |
 | On a real phone with the PC app | Not run yet (OPERATOR_REQUIRED) |
-| On Rokid glasses | Not run yet (OPERATOR_REQUIRED). The relay uses Rokid's public CXR-L SDK through the Rokid companion app, the path Rokid offers phone apps for Rokid Glasses and Rokid Glasses 2. Its API has no stable reference yet, so the relay reaches it by name and says which call is missing if a release differs |
+| On Rokid glasses | Not run yet (OPERATOR_REQUIRED). The relay uses Rokid's public CXR-L SDK through the Rokid companion app, the path Rokid offers phone apps for Rokid Glasses and Rokid Glasses 2: CXR-L 1.1.2, built against the typed API Rokid documents at developerdoc.rokid.com |
 
 ## Install
 
@@ -59,10 +59,16 @@ address for a minute after five failed logins.
 
 ## Connect the glasses
 
-1. Install **Hi Rokid** (outside mainland China) or **Rokid AI** (inside it) and pair your glasses in
-   that app, as Rokid describes. That app keeps the Bluetooth link to the glasses.
-2. In the relay, press **Allow in Hi Rokid**. The Rokid app asks once whether Wavrel Relay may use
-   the glasses; answer yes. No Rokid developer account or licence file is needed on this path.
+1. Install **Rokid AI** (mainland China) or **Hi Rokid** (elsewhere), **version 1.11.0 or later**,
+   and connect your glasses in that app, as Rokid describes. The app has to show the glasses as
+   connected: pairing them only in the phone's Bluetooth settings is not enough. That app keeps the
+   Bluetooth link to the glasses and has to keep running, so set its battery use to Unrestricted
+   (on Samsung: Settings → Apps → the app → Battery), and the relay's too.
+2. In the relay, press **Allow in Rokid AI** (or Hi Rokid). The Rokid app asks once whether Wavrel
+   Relay may use the glasses and their camera; answer yes. No Rokid developer account, key or
+   licence file is needed on this path. Rokid's SDK binds Rokid AI by default and remembers Hi Rokid
+   only until the relay restarts, so with Hi Rokid as the only companion app the relay points the
+   SDK at it again before each connection (logged in the diagnostics).
 3. Press **Show a test on the glasses**.
 
 The approval is kept (sealed) on the phone and reused when the relay starts. **Forget approval**
@@ -74,8 +80,8 @@ do next. Once the relay is connected to the hub, it also tells the PC how the gl
 (`lab/in/glass`, see [NOTIFY.md](../docs/NOTIFY.md)), so the PC's Glasses view shows the state, the
 battery and whether the card reached the lens, and **Check connection** there tests the whole path.
 
-If something does not work, **Copy diagnostics** copies the relay and Rokid app versions, which SDK
-calls exist, and the last 80 events (approval asked and answered, connection, sessions, screens,
+If something does not work, **Copy diagnostics** copies the relay and Rokid app versions, what the
+SDK says about the Rokid app and the glasses, and the last 80 events (approval asked and answered, connection, sessions, screens,
 camera, hub). It leaves out the hub address, password, approval and anything about the glasses'
 identity, and masks MAC and IP addresses and tokens.
 
@@ -85,24 +91,29 @@ two lines of text.
 
 Relay 0.9 and earlier used Rokid's CXR-M SDK, which needs a per-device licence file that Rokid
 issues only to business accounts. Relay 0.10 drops that path and removes the saved licence, client
-secret and Bluetooth details on first start.
+secret and Bluetooth details on first start. Relay 0.10.2 moves from CXR-L 1.0.4 to 1.1.2, which
+asks for scoped permissions and needs the newer Rokid app; an approval saved by 0.10.0 or 0.10.1 may
+have to be given again.
 
 ### What the lens shows
 
 One card at a time, green on black (black is clear on a waveguide display), laid out for Rokid's
-480 × 380 display: a top line with a marker, the app and the time, a thin rule, the card, another
-rule and a footer.
+480 × 380 display. CXR-L 1.1 fixes the screen's layout when the session opens and then only changes
+what is on it, so every card uses the same five lines: a top line with a marker, the app and the
+time, a thin rule, the title, the main block and, under another rule, the footer. A new card is only
+new text, which keeps the lens from flashing. With nothing to show for a minute, the relay closes
+the session so the glasses go back to their own screen, and the next card opens it again.
 
 | Card | Used by | Looks like |
 |---|---|---|
-| `status` | Room board | Up to five label and value rows |
+| `status` | Room board | Up to five "label · value" lines |
 | `text` | Teleprompter, captions, a model's answer | Up to six lines |
-| `big` | Focus timer | One large value and a bar of 20 cells |
+| `big` | Focus timer | One large value; its bar of 20 cells leads the footer |
 | alert | Every alert | `▲` for attention, title, body, where the values came from |
 
 A lens app's card stays up until the app replaces or clears it. An alert is shown over it for the
-alert's `ttl` and then the card comes back. When a card keeps its shape (a timer counting down, a
-room changing state), only the texts that changed are sent. Rokid's own assistant can take the
+alert's `ttl` and then the card comes back. Only the texts that changed are sent (a timer counting
+down changes one line). Rokid's own assistant can take the
 screen; the relay puts its card back when the screen is free again. Format:
 [docs/NOTIFY.md](../docs/NOTIFY.md#lens-cards-labouthud).
 
@@ -170,12 +181,11 @@ cd relay/android
 gradle testDebugUnitTest assembleDebug
 ```
 
-The Rokid SDK version is `rokidCxrLinkVersion` in `gradle.properties`. The workflow log lists the
-versions Rokid's repository offers. Rokid has not published a stable reference for CXR-L, and
-community notes reconstructed from its AARs show calls renamed and parameters added between
-releases, so the relay calls it by name ([Sdk.kt](android/app/src/main/java/com/wavrel/relay/Sdk.kt),
-[RokidLink.kt](android/app/src/main/java/com/wavrel/relay/RokidLink.kt)) and reports which call is
-missing instead of crashing.
+The Rokid SDK version is `rokidCxrLinkVersion` in `gradle.properties` (1.1.2, the version Rokid
+recommends). The workflow log lists the versions Rokid's repository offers.
+[RokidLink.kt](android/app/src/main/java/com/wavrel/relay/RokidLink.kt) follows Rokid's CXR-L 1.1
+guide: check the Rokid app's version, ask for permission, create a custom-view session with the
+screen's layout, connect, wait for `onSessionStarted`, then send only what changed.
 
 ## Third-party code
 

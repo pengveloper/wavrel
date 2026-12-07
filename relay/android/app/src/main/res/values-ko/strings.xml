@@ -140,4 +140,8 @@
     <string name="diag_copy">진단 정보 복사</string>
     <string name="diag_help">릴레이와 Rokid 앱이 한 일을 버전과 함께 복사합니다. 문제를 알릴 때 붙여 넣으세요. 비밀번호, 주소, 허용 정보, 안경 일련번호는 들어가지 않습니다.</string>
     <string name="diag_copied">진단 정보를 복사했습니다</string>
+    <string name="glass_old_app">Rokid 앱 업데이트 필요</string>
+    <string name="glass_old_app_detail">%1$s %2$s은(는) 이 SDK가 받는 버전보다 낮습니다. %3$s 이상으로 업데이트한 뒤 다시 시도하세요.</string>
+    <string name="glass_cancelled">Rokid 앱에서 허용을 취소했습니다</string>
+    <string name="glass_retrying">연결이 끊겨 다시 잇는 중 (%1$d/3번째)</string>
 </resources>
