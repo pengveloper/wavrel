@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 (2026-12-07)
 
 - **Connect the phone with one QR code.** The hub panel (and the Glasses view while no phone is connected) shows a QR code under Connect a phone. Scanned with the phone's camera, it opens Wavrel Relay, which asks once and then fills in the PC's address and password and starts; without the relay, it opens wavrel.com/pair, which installs it first. The values sit after `#`, so they never reach the website, and the PC hides the code after a minute. With several PC addresses, the relay picks the one on the phone's own network.
 - Wavrel Relay no longer scrolls content under the status bar, and says how to pair when it has no PC yet.
+- Shorter relay help and error texts that point at the QR code; the project guides and the website follow the same steps. The hub panel's close button moves to its title row, and the QR button says why it is off when the PC has no home-network address.
 - **Wavrel Relay on Rokid CXR-L 1.1.2.** Rokid's current phone SDK, built against the API Rokid documents. It checks that the Rokid app (Rokid AI in mainland China, Hi Rokid elsewhere) is 1.11.0 or later and says so when it is older, asks only for the screen and camera scopes, counts the glasses as connected only once the session has started, and reconnects up to three times when the link drops. An approval saved by 0.10.0 or 0.10.1 may have to be given again. With Hi Rokid as the only Rokid app, the relay points the SDK at Hi Rokid before each connection (the SDK otherwise forgets it after a restart), and an SDK answer that the app is too old is a warning rather than a stop, since Hi Rokid numbers its versions differently.
 - **One lens layout for every card.** CXR-L 1.1 fixes a screen's layout when the session opens, so every card now uses the same five lines and a new card changes only text: status rows read "label · value", and a timer's bar leads the footer. The phone's and the PC's previews and the website's drawing show the same lines. With nothing to show for a minute, the relay closes the session so the glasses go back to their own screen.
 - Glasses photos arrive as WebP and are re-encoded as JPEG before they go to the PC.
