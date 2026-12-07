@@ -139,9 +139,9 @@
         <h2 id="glass-title">로키드 안경에 띄우는 렌즈 앱</h2>
         <p class="intro">PC의 Wavrel이 렌즈에 카드 한 장을 띄워 둡니다. 휴대폰의 Wavrel Relay가 Hi Rokid 앱을 거쳐 Rokid Glasses 2의 480 × 380 초록 화면에 그대로 그립니다.</p>
         <ol class="steps">
+          <li><strong>PC 화면의 QR을 휴대폰으로 찍습니다</strong><span>허브 창의 휴대폰 연결 QR을 카메라로 찍으면 Wavrel Relay에 PC 주소와 비밀번호가 들어가고 바로 연결됩니다. Relay가 없으면 설치부터 안내합니다.</span></li>
           <li><strong>Hi Rokid 앱에서 한 번 허용합니다</strong><span>Rokid가 공개한 CXR-L 방식이라 개발자 인증 파일이 필요 없습니다. 허용하기 전에도 Hi Rokid 알림 전달로 Wavrel 알림이 렌즈에 뜹니다.</span></li>
-          <li><strong>안경 화면에서 렌즈 앱을 고릅니다</strong><span>한 번에 하나가 렌즈를 쓰고, 카드는 <code>lab/out/hud</code>로 나갑니다. 이 토픽에는 앱만 쓸 수 있습니다.</span></li>
-          <li><strong>바뀐 글자만 보냅니다</strong><span>모양이 같은 카드는 그 자리에서 고치므로, 줄어드는 타이머도 깜빡이지 않습니다.</span></li>
+          <li><strong>안경 화면에서 렌즈 앱을 고릅니다</strong><span>한 번에 하나가 렌즈를 쓰고, 카드는 <code>lab/out/hud</code>로 나갑니다. 모든 카드가 같은 다섯 줄이라 새 카드는 글자만 바뀌고, 줄어드는 타이머도 깜빡이지 않습니다.</span></li>
           <li><strong>알림은 위에 잠깐 떴다가 돌려줍니다</strong><span>움직임 알림이 지나가면 상황판이나 프롬프터가 그대로 돌아옵니다.</span></li>
         </ol>
         <ul class="apps" aria-label="렌즈 앱">
@@ -205,7 +205,7 @@
         </li>
         <li>
           <div><h3>Android용 Wavrel Relay</h3><span class="state">0.10.1 · Android 12 이상</span></div>
-          <p>휴대폰이 받은 알림을 로키드 안경에 띄우고, 안경에서 말로 PC에 묻습니다. 설치할 때 Android가 묻는 "이 출처 허용"을 켜 주세요. 다음 버전은 지우지 않고 그대로 덮어 설치됩니다.</p>
+          <p>휴대폰이 받은 알림을 로키드 안경에 띄우고, 안경에서 말로 PC에 묻습니다. PC와는 허브 창의 QR을 휴대폰 카메라로 찍어 연결합니다. 설치할 때 Android가 묻는 "이 출처 허용"을 켜 주세요. 다음 버전은 지우지 않고 그대로 덮어 설치됩니다.</p>
           <div class="acts"><a class="btn btn-main" href="https://github.com/pengveloper/wavrel/releases/latest/download/Wavrel-Relay.apk">APK 내려받기</a><a class="btn" href="https://github.com/pengveloper/wavrel/blob/main/relay/README.ko.md">설치 안내</a></div>
         </li>
         <li>

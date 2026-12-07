@@ -928,4 +928,12 @@ window.I18N_EN={
 "점검 카드를 보냈습니다. Relay의 답을 기다리는 중…":"Check card sent. Waiting for the relay…",
 "Rokid 앱 업데이트 필요":"Rokid app needs updating",
 "휴대폰의 Rokid 앱이 오래됐습니다. 1.11.0 이상으로 업데이트하세요.":"The Rokid app on the phone is too old. Update it to 1.11.0 or later.",
+"휴대폰 연결":"Connect a phone",
+"휴대폰 카메라로 이 QR을 찍으면 Wavrel Relay에 PC 주소와 비밀번호가 한 번에 들어가고 바로 연결됩니다. Relay가 없으면 QR이 여는 페이지에서 설치부터 할 수 있습니다.":"Scan this QR code with the phone's camera and Wavrel Relay gets the PC's address and password at once and connects. Without Relay, the page the code opens installs it first.",
+"QR 보이기":"Show QR code",
+"QR 가리기":"Hide QR code",
+"PC가 공유기에 연결되면 QR을 만들 수 있습니다.":"The QR code becomes available once the PC is connected to the router.",
+"휴대폰 연결 QR":"QR code to connect a phone",
+"휴대폰 카메라로 찍으세요. 휴대폰과 PC가 같은 와이파이에 있어야 합니다. QR에 허브 비밀번호가 들어 있어서 1분 뒤 가립니다.":"Scan it with the phone's camera. The phone and the PC need to be on the same Wi-Fi. The code holds the hub password, so it hides after a minute.",
+"휴대폰 연결을 눌러 QR을 휴대폰 카메라로 찍으면 Relay가 이 PC에 붙습니다.":"Press Connect a phone and scan the QR code with the phone's camera; Relay then connects to this PC.",
 };

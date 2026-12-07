@@ -508,6 +508,13 @@ textarea{background:var(--raise);border:1px solid var(--line);border-radius:4px;
 .ln-gtext p{margin:0}
 .ln-gtext p+p{margin-top:2px;font-size:13px}
 .ln-check-out{margin:0;max-width:560px;text-align:center;min-height:1.4em}
+/* 허브 창의 휴대폰 연결: 흰 바탕 QR(카메라가 읽기 쉽도록)과 설명 */
+.dk-pair{display:flex;gap:16px;align-items:flex-start;margin-bottom:6px}
+.dk-qr{flex:none;width:184px;padding:0;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.35)}
+.dk-qr svg{display:block;width:100%;height:auto}
+.dk-pair-text{flex:1;min-width:0}
+.dk-pair-text .row{margin-top:8px}
+@media (max-width:520px){.dk-pair{flex-direction:column}.dk-qr{width:min(240px,100%)}}
 .ln-check-out[data-tone="ok"]{color:var(--ok)}
 .ln-check-out[data-tone="bad"]{color:var(--bad)}
 .ln-side{display:flex;flex-direction:column;gap:18px;min-width:0}

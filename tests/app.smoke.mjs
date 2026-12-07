@@ -111,6 +111,16 @@ try {
   await ui.click('#su-go');
   await ui.until(() => window.Desk.status() && window.Desk.status().running, null, 15_000);
   await ui.present('#desk:not([hidden])'); await sleep(600); await shot(win, '02-broker.png');
+  // 휴대폰 연결: QR을 누를 때만 만들고, 가리면 지운다. QR은 허브 비밀번호를 담은 pair 링크다.
+  if (await win.evaluate(() => window.Desk.status().addresses.length)) {
+    await ui.click('#dk-pair-show');
+    await ui.until(() => !document.querySelector('#dk-qr').hidden && document.querySelector('#dk-qr svg path').getAttribute('d').length > 500, null, 8_000);
+    const link = await win.evaluate(() => Pair.url({ addresses: Desk.status().addresses, port: Desk.status().port, password: '__pw__' }));
+    assert.ok(link.startsWith('https://wavrel.com/pair/#v=1&h=') && link.endsWith('&k=__pw__'), link);
+    await sleep(300); await shot(win, '02b-pair.png');
+    await ui.click('#dk-pair-show');
+    await ui.until(() => document.querySelector('#dk-qr').hidden && !document.querySelector('#dk-qr svg'));
+  }
   const saved = fs.readFileSync(path.join(userData, 'settings.json'), 'utf8');
   assert.ok(!saved.includes(password), 'the password must not be stored in clear text');
   step('first run: broker starts only after a password is set, and the password is not stored in clear text');

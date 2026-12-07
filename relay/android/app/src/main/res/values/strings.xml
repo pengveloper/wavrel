@@ -24,8 +24,8 @@
     <string name="hub_blocked">Blocked for a minute</string>
     <string name="hub_unreachable">Can\'t reach the PC</string>
     <string name="hub_not_local">Not on this network</string>
-    <string name="hub_not_local_help">That name leads to an address outside the local network, so the password was not sent. Use the Host address from the Built-in hub panel.</string>
-    <string name="hub_wrong_password_help">The PC refused the password. Copy it again from the Built-in hub panel, then start the relay again. The phone won\'t retry on its own, because the PC blocks an address for a minute after five wrong passwords.</string>
+    <string name="hub_not_local_help">That name leads outside your home network, so the password was not sent. Scan the Connect a phone QR code on the PC, or enter the Host address from its hub panel.</string>
+    <string name="hub_wrong_password_help">The PC refused the password. Scan the Connect a phone QR code in the PC\'s hub panel again. The phone doesn\'t retry on its own: the PC blocks an address for a minute after five wrong passwords.</string>
     <string name="hub_blocked_help">The PC is blocking this phone for a minute after several wrong passwords. The relay tries again in about a minute.</string>
 
     <string name="glass_none">Not allowed yet</string>
@@ -41,7 +41,7 @@
     <string name="glass_paused">Rokid\'s assistant has the screen</string>
     <string name="glass_unsupported">Rokid SDK not supported</string>
     <string name="glass_none_line">%1$s is installed. Pair your glasses in it, then allow Wavrel Relay to use them.</string>
-    <string name="glass_no_app_line">Install Hi Rokid (or Rokid AI in mainland China) and pair your glasses in it first. The relay reaches the glasses through that app.</string>
+    <string name="glass_no_app_line">Install Hi Rokid (Rokid AI in mainland China) and connect your glasses in it first.</string>
     <string name="glass_no_app_help">Install Hi Rokid and pair your glasses in it first.</string>
     <string name="glass_approve">Allow in %1$s</string>
     <string name="glass_approve_again">Ask %1$s again</string>
@@ -52,7 +52,7 @@
     <string name="glass_battery">Battery %1$d%%</string>
     <string name="glass_worn">Being worn</string>
     <string name="glass_not_worn">Not worn</string>
-    <string name="help_glasses">The Rokid app on this phone (Hi Rokid, or Rokid AI in mainland China) keeps the Bluetooth link to the glasses. It asks you once whether Wavrel Relay may show screens on them, and no Rokid developer file is needed. Even without that, Hi Rokid can show this phone\'s Wavrel notifications on the lens: turn notifications on for Wavrel Relay in Hi Rokid.</string>
+    <string name="help_glasses">The glasses connect through the Rokid app on this phone (Hi Rokid or Rokid AI). It asks once; no developer sign-up is needed. Even before that, turn on Wavrel Relay notifications in Hi Rokid and alerts show on the lens.</string>
 
     <string name="lens_off">Relay is off</string>
     <string name="lens_off_body">Start the relay to show alerts from your PC here and on your glasses.</string>
@@ -65,13 +65,13 @@
     <string name="label_password">Hub password</string>
     <string name="hint_password">From the Built-in hub panel</string>
     <string name="hint_saved">Saved. Type to replace it</string>
-    <string name="help_hub">In Wavrel on your PC, press Connect. The Built-in hub panel shows the Host address and the password. The phone and the PC need to be on the same Wi-Fi.</string>
-    <string name="addr_empty">Enter the Host address from the Built-in hub panel.</string>
+    <string name="help_hub">Scan the Connect a phone QR code in Wavrel on your PC (Hub, top right) and these fill in by themselves. The phone and the PC need to be on the same Wi-Fi.</string>
+    <string name="addr_empty">Scan the Connect a phone QR code on the PC, or enter the Host address from its hub panel.</string>
     <string name="addr_bad_host">That isn\'t an address. Use the Host numbers from the Built-in hub panel, such as 192.168.0.12.</string>
     <string name="addr_bad_port">The port must be a number from 1 to 65535. The hub uses 1883 unless you changed it.</string>
     <string name="addr_loopback">That address points at this phone. Use the Host address from the Built-in hub panel.</string>
     <string name="addr_not_private">The PC only accepts phones on the same local network. Use its local address, which usually starts with 192.168, 10 or 172.</string>
-    <string name="pw_empty">Enter the hub password from the Built-in hub panel.</string>
+    <string name="pw_empty">Scan the Connect a phone QR code on the PC, or enter the hub password from its hub panel.</string>
 
     <string name="section_glasses">Rokid glasses</string>
     <string name="test_glasses">Show a test on the glasses</string>
@@ -119,7 +119,7 @@
     <string name="look_no_glasses">Connect the glasses first.</string>
     <string name="look_no_photo">The glasses didn\'t send a picture.</string>
     <string name="look_too_big">The picture couldn\'t be made small enough to send.</string>
-    <string name="lens_apps_help">These two work with lens apps in the Glasses view of Wavrel on the PC: Captions shows what the phone hears, and Look and ask sends one picture from the glasses camera to a picture-reading model on the PC.</string>
+    <string name="lens_apps_help">For the Captions and Look and ask lens apps: turn one on in the PC\'s Glasses view first.</string>
     <string name="steps_title">First connection</string>
     <string name="step_app">Install %1$s and pair the glasses in it</string>
     <string name="step_approve">Allow Wavrel Relay to use the glasses</string>
@@ -138,10 +138,17 @@
     <string name="next_card">On the PC, open the Glasses view and turn on Room board or press Check connection.</string>
     <string name="next_all">Everything works. Lens apps on the PC now show on the glasses.</string>
     <string name="diag_copy">Copy diagnostics</string>
-    <string name="diag_help">Copies what the relay and the Rokid app did, with versions, to paste into a bug report. It holds no password, address, approval or glasses serial.</string>
+    <string name="diag_help">Copies what the relay and the Rokid app did, with versions, for a bug report. No password, address, approval or glasses serial.</string>
     <string name="diag_copied">Diagnostics copied</string>
     <string name="glass_old_app">Rokid app needs updating</string>
     <string name="glass_old_app_detail">%1$s %2$s is older than this SDK accepts. Update it to %3$s or later and try again.</string>
     <string name="glass_cancelled">The approval was cancelled in the Rokid app</string>
     <string name="glass_retrying">Link lost; reconnecting (try %1$d of 3)</string>
+    <string name="pair_title">Connect to this PC?</string>
+    <string name="pair_message">The relay will connect to the Wavrel hub at %1$s with the password from the QR code.</string>
+    <string name="pair_connect">Connect</string>
+    <string name="pair_cancel">Cancel</string>
+    <string name="pair_bad">This QR code has no hub details. Open Connect a phone in the PC app\'s hub panel and scan it again.</string>
+    <string name="lens_unpaired">Not paired with a PC yet</string>
+    <string name="lens_unpaired_body">In Wavrel on your PC, open the hub panel, press Show QR code under Connect a phone, and scan it with this phone\'s camera.</string>
 </resources>

@@ -40,7 +40,7 @@ def node(rid=None, text=None, root=None):
     for n in root.iter("node"):
         if rid and n.get("resource-id") != f"{PKG}:id/{rid}":
             continue
-        if text and text not in (n.get("text") or "") and text not in (n.get("content-desc") or ""):
+        if text and text.lower() not in (n.get("text") or "").lower() and text.lower() not in (n.get("content-desc") or "").lower():
             continue
         b = re.findall(r"\d+", n.get("bounds", ""))
         if len(b) == 4 and int(b[3]) > int(b[1]):
@@ -147,9 +147,17 @@ wait_for("a wrong password is reported", lambda r: "password" in text_of(r, "hub
 time.sleep(6)  # long enough for a retry, which must not happen (the broker log shows one rejected login)
 shot("2-wrong-password")
 
-# The right password connects.
-type_into("password", PASSWORD, secret=True)
-tap("toggle")
+# The right password comes the way the PC's QR code brings it: a pairing link, one confirmation,
+# and the relay fills in both fields and connects. It picks the address on the phone's own network
+# (the emulator is 10.0.2.15) over the other one in the link.
+from urllib.parse import quote
+link = "wavrel://pair?v=1&h=172.16.9.9,10.0.2.2&p=1883&k=" + quote(PASSWORD, safe="")
+adb("shell", f"am start -a android.intent.action.VIEW -d '{link}' com.wavrel.relay")
+wait_for("the relay asks before using the pairing link", lambda r: any(n.get("resource-id") == "android:id/button1" for n in r.iter("node")) and "10.0.2.2" in ET.tostring(r, encoding="unicode"), 15)
+shot("3a-pair-dialog")
+ok = next(n for n in dump().iter("node") if n.get("resource-id") == "android:id/button1")
+b = [int(v) for v in re.findall(r"\d+", ok.get("bounds"))]
+adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
 wait_for("the relay connects to the broker", lambda r: text_of(r, "hub_state") == "10.0.2.2", 30)
 shot("3-connected")
 

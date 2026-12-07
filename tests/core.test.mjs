@@ -552,6 +552,27 @@ test('T-CON-029 프로젝트에 맞추기로 렌즈 앱을 켜고, 되돌리기�
   assert.equal(fresh.lens.app, 'look'); Projects.undoTo(fresh, u2); assert.equal(fresh.lens.app, '');
 });
 
+test('T-CON-031 휴대폰 연결 링크: 집 안 주소와 포트와 비밀번호를 # 뒤에 담고, 주소나 비밀번호가 없으면 만들지 않는다', () => {
+  const env = boot();
+  vm.runInContext(readFileSync(fileURLToPath(new URL('../console/vendor/qrcode.js', import.meta.url)), 'utf8'), env.ctx);
+  vm.runInContext(read('pair.js'), env.ctx);
+  const { Pair } = env.ctx;
+  const pw = 'Ab3!x_y-z+w=q.9';
+  const u = Pair.url({ addresses: [{ address: '192.168.0.12' }, { address: '10.8.0.2' }, { address: 'bad host' }], port: 46271, password: pw });
+  assert.equal(u, 'https://wavrel.com/pair/#v=1&h=192.168.0.12,10.8.0.2&p=46271&k=Ab3!x_y-z%2Bw%3Dq.9');
+  // 비밀번호는 # 뒤에만 있어서 웹 서버로 가는 부분(경로)에는 없다
+  assert.ok(!new URL(u).pathname.includes('Ab3'));
+  assert.equal(Pair.url({ addresses: [], port: 1883, password: pw }), null);
+  assert.equal(Pair.url({ addresses: ['192.168.0.12'], port: 1883, password: '' }), null);
+  assert.ok(Pair.url({ addresses: ['192.168.0.12'], password: pw }).includes('&p=1883&'));
+  // QR 칸: 정사각형이고, 세 모서리에 위치 찾기 무늬(7×7 테두리)가 있다
+  const m = Pair.cells(u);
+  assert.ok(m.length >= 37 && m.every(r => r.length === m.length), String(m.length));
+  for (const [r0, c0] of [[0, 0], [0, m.length - 7], [m.length - 7, 0]]) {
+    for (let i = 0; i < 7; i++) assert.ok(m[r0][c0 + i] && m[r0 + 6][c0 + i] && m[r0 + i][c0] && m[r0 + i][c0 + 6]);
+  }
+});
+
 test('T-CON-030 안경 상태: Relay가 알린 상태만 다듬어 보이고, 연결 점검은 Relay가 그 카드를 띄웠다고 알려 와야 성공이다', () => {
   const env = boot(); env.goLive();
   env.ctx.document = { querySelector: () => null, querySelectorAll: () => [] };

@@ -34,11 +34,25 @@ function draw(){if(!st||drawer.hidden)return;const state=$('#dk-state'),err=st.e
   const pw=shown&&Lab.now()-shownT<20000?`<span class="val">${esc(shown)}<button class="mini" type="button" data-copy="@pw">${L`복사`}</button><button class="mini" type="button" data-pw="hide">${L`가리기`}</button></span>`:L('<span class="val">••••••••••<button class="mini" type="button" data-pw="show">보기</button><button class="mini" type="button" data-copy="@pw">복사</button></span>');
   $('#dk-vals').innerHTML=`<dt>Host</dt><dd>${hosts}</dd><dt>Port</dt><dd><span class="val">${st.port}</span></dd><dt>${L`사용자`}</dt><dd><span class="val">${esc(st.user)}</span></dd><dt>${L`비밀번호`}</dt><dd>${pw}</dd><dt>Scheme</dt><dd><span class="val">mqtt</span></dd>`;
   $('#dk-clients').innerHTML=st.clients.length?st.clients.map(c=>`<li><b>${esc(c.id)}</b><span class="kv">${esc(c.address)}</span></li>`).join(''):L('<li class="none">아직 붙은 기기가 없습니다.</li>');
-  $('#dk-live').hidden=S.source==='live';$('#dk-demo').hidden=S.source==='demo';}
+  $('#dk-live').hidden=S.source==='live';$('#dk-demo').hidden=S.source==='demo';pairReady();}
 function open(){drawer.hidden=false;D.status().then(apply);D.info().then(i=>{$('#dk-ver').textContent='Wavrel '+i.version;}).catch(()=>{});$('#dk-close').focus();}
 /* 처음 비밀번호를 정한 뒤 열린 허브 창을 닫으면 처음 안내를 한 번 보여 줍니다. */
 let greet=false;
-function close(){drawer.hidden=true;shown=null;if(greet){greet=false;if(window.Welcome)setTimeout(()=>Welcome.maybe(),0);}}
+function close(){drawer.hidden=true;shown=null;hideQr();if(greet){greet=false;if(window.Welcome)setTimeout(()=>Welcome.maybe(),0);}}
+/* 휴대폰 연결 QR: 허브 비밀번호가 들어 있어서 누를 때만 만들고 1분 뒤 지웁니다. */
+const QR_MS=60000,PAIR_NOTE0=$('#dk-pair-note').textContent;let qrTimer=0;
+function hideQr(){clearTimeout(qrTimer);const box=$('#dk-qr');box.replaceChildren();box.hidden=true;
+  $('#dk-pair-show').textContent=L('QR 보이기');$('#dk-pair-note').textContent=PAIR_NOTE0;$('#dk-pair-note').className='muted';}
+function pairReady(){const none=!st||!st.addresses.length;$('#dk-pair-show').disabled=none;
+  if(none){hideQr();$('#dk-pair-note').className='muted err';$('#dk-pair-note').textContent=L('PC가 공유기에 연결되면 QR을 만들 수 있습니다.');}
+  else if($('#dk-qr').hidden&&$('#dk-pair-note').classList.contains('err'))hideQr();}
+function showQr(){if(!st||!st.addresses.length){pairReady();return;}
+  D.revealPassword().then(pw=>{const u=window.Pair&&Pair.url({addresses:st.addresses,port:st.port,password:pw});if(!u)return;
+    const box=$('#dk-qr');box.replaceChildren(Pair.svg(u,L('휴대폰 연결 QR')));box.hidden=false;
+    $('#dk-pair-show').textContent=L('QR 가리기');
+    $('#dk-pair-note').textContent=L('휴대폰 카메라로 찍으세요. 휴대폰과 PC가 같은 와이파이에 있어야 합니다. QR에 허브 비밀번호가 들어 있어서 1분 뒤 가립니다.');
+    clearTimeout(qrTimer);qrTimer=setTimeout(hideQr,QR_MS);});}
+Desk.pair=()=>{open();showQr();};
 function apply(s){st=s;Desk.rev++;draw();}
 function openSetup(){setup.hidden=false;note.textContent=NOTE0;note.className='muted';$('#su-pass').focus();}
 
@@ -59,6 +73,7 @@ drawer.addEventListener('click',e=>{if(e.target===drawer){close();return;}const 
   else if(b.dataset.pw==='show')D.revealPassword().then(p=>{shown=p;shownT=Lab.now();draw();setTimeout(draw,20500);});
   else if(b.dataset.pw==='hide'){shown=null;draw();}});
 $('#dk-close').addEventListener('click',close);
+$('#dk-pair-show').addEventListener('click',()=>{if($('#dk-qr').hidden)showQr();else hideQr();});
 $('#dk-live').addEventListener('click',()=>{live();close();});
 $('#dk-demo').addEventListener('click',()=>{Lab.demo();close();});
 $('#dk-restart').addEventListener('click',()=>D.restart().then(s=>{apply(s);if(s.running&&S.source!=='demo')live();}));

@@ -27,8 +27,8 @@ Screenshots from the CI emulator run against the desktop app's broker.
 
 | | |
 |---|---|
-| Built and unit tested | Every push, in the `relay` workflow (T-REL-001 to T-REL-016; T-REL-008 and T-REL-013 retired with the move to CXR-L 1.1) |
-| Against the desktop app's broker | Every push, in an Android 15 emulator: wrong password, connect, alert on screen and as a notification, simulated values labelled, Korean, unfolded layout |
+| Built and unit tested | Every push, in the `relay` workflow (T-REL-001 to T-REL-017; T-REL-008 and T-REL-013 retired with the move to CXR-L 1.1) |
+| Against the desktop app's broker | Every push, in an Android 15 emulator: wrong password, connect through a pairing link, alert on screen and as a notification, simulated values labelled, Korean, unfolded layout |
 | On a real phone with the PC app | Not run yet (OPERATOR_REQUIRED) |
 | On Rokid glasses | Not run yet (OPERATOR_REQUIRED). The relay uses Rokid's public CXR-L SDK through the Rokid companion app, the path Rokid offers phone apps for Rokid Glasses and Rokid Glasses 2: CXR-L 1.1.2, built against the typed API Rokid documents at developerdoc.rokid.com |
 
@@ -46,13 +46,25 @@ Android 12 or later (Rokid's CXR-L SDK needs it).
 
 ## Connect to the PC
 
-1. On the PC, start Wavrel and press **Connect**. The **Built-in hub** panel shows the
-   Host address, the port and the password.
-2. The phone and the PC need to be on the same Wi-Fi. If Windows asked about the firewall when
-   the broker first started, private networks must be allowed.
-3. In the relay, enter the address and the password and press **Start relay**.
-4. On the PC, press **Send a test alert** in **Rules**. It appears in the relay and as a phone
-   notification.
+The quick way, with the phone and the PC on the same Wi-Fi:
+
+1. On the PC, open Wavrel, press **Hub** at the top right and, under **Connect a phone**, press
+   **Show QR code**. (The Glasses view has the same button while no phone is connected.)
+2. Scan the code with the phone's camera. With the relay installed, it opens and asks once whether
+   to connect to that PC; press **Connect**. The address and the password go in and the relay
+   starts. Without the relay, the code opens wavrel.com/pair, which installs it first; then scan
+   again.
+
+The code holds the hub password, so the PC shows it only when asked and hides it after a minute.
+The values sit after `#` in the link: they go from the camera to the relay and never reach the
+website. When the PC has more than one address, the relay picks the one on the phone's own network.
+
+By hand: the **Hub** panel also lists the Host address, the port and the password. Enter the
+address and the password in the relay and press **Start relay**.
+
+If Windows asked about the firewall when the broker first started, private networks must be
+allowed. To check the path, press **Send a test alert** in **Rules** on the PC: it appears in the
+relay and as a phone notification.
 
 The relay stops after one wrong password instead of retrying, because the broker blocks an
 address for a minute after five failed logins.
