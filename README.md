@@ -158,7 +158,7 @@ The evidence table is in [evidence/EVIDENCE-P1.md](evidence/EVIDENCE-P1.md).
 ## Tests
 
 ```sh
-npm test            # data layer (T-CON-001..031), hub (T-HUB-001..010), models (T-MOD-001..010), camera (T-CAM-001..002), relay server and link (T-SRV-001..010, T-LNK-001), projects (T-PRJ-001..007), eval sets (T-BEN-001..002), model atlas and glossary (T-LRN-001..004), language (T-I18N-001..004)
+npm test            # data layer (T-CON-001..031), hub (T-HUB-001..010), models (T-MOD-001..010), camera (T-CAM-001..002), relay server and link (T-SRV-001..010, T-LNK-001), projects (T-PRJ-001..007), eval sets (T-BEN-001..002), model atlas and glossary (T-LRN-001..004), language (T-I18N-001..004), commit check (T-MRK-001..003)
 npm run test:app    # starts the real app: isolation, first run, auth, message flow, alerts, English
 ```
 
@@ -184,6 +184,11 @@ docs/       screenshots, traceability, distribution, website, design tokens
 - Built for a home or lab LAN. MQTT on the LAN is not encrypted; see SECURITY.md.
 - Tools for attacking or jamming networks are out of scope.
 - The two banner photographs inside the console are staged illustrations, not photos of the lab equipment.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Run `git config core.hooksPath tools/hooks` once after cloning
+so every commit is checked.
 
 ## License
 
