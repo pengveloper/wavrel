@@ -155,7 +155,7 @@ const COPY = {
     eg: '예', vs: '헷갈리는 짝', see: '함께 보기', tryIt: 'Wavrel에서 해 보기', more: '더 읽기',
     tryView: { models: '앱의 모델 화면', learn: '모델 도감', nodes: '앱의 노드 화면', presence: '앱의 위치 화면', evidence: '앱의 기록 화면' },
     addH: '고치거나 더하기', add: '모델은 learn/models.json, 용어는 learn/terms.json에 들어 있습니다. 출처를 붙여 풀 리퀘스트로 보내 주세요.', addLink: '데이터 보기',
-    nav: ['데모', '받기', '프로젝트', '배우기'], other: ['/en/learn/', 'English', 'en'], home: '/', homeLabel: 'Wavrel 처음 화면', skip: '본문으로 건너뛰기', navLabel: '사이트', footLabel: '바닥글', privacy: '개인정보 처리방침',
+    nav: ['데모', '받기', '프로젝트', '배우기'], other: ['/en/learn/', 'English', 'en'], home: '/', homeLabel: 'Wavrel 처음 화면', skip: '본문으로 건너뛰기', navLabel: '사이트', footLabel: '바닥글', privacy: '개인정보 처리방침', contact: '문의',
     foot: 'Wavrel은 MIT 라이선스 오픈소스입니다.', demoUrl: '/demo/?lang=ko', projects: '/projects/', self: 'https://wavrel.com/learn/',
   },
   en: {
@@ -173,7 +173,7 @@ const COPY = {
     eg: 'Example', vs: 'Easily confused with', see: 'See also', tryIt: 'Try it in Wavrel', more: 'Read more',
     tryView: { models: 'the Models view in the app', learn: 'the model atlas', nodes: 'the Nodes view in the app', presence: 'the Presence view in the app', evidence: 'the Records view in the app' },
     addH: 'Fix or add', add: 'Models live in learn/models.json and terms in learn/terms.json. Send a pull request with your sources.', addLink: 'See the data',
-    nav: ['Demo', 'Get it', 'Projects', 'Learn'], other: ['/learn/', '한국어', 'ko'], home: '/en/', homeLabel: 'Wavrel home', skip: 'Skip to content', navLabel: 'Site', footLabel: 'Footer', privacy: 'Privacy policy',
+    nav: ['Demo', 'Get it', 'Projects', 'Learn'], other: ['/learn/', '한국어', 'ko'], home: '/en/', homeLabel: 'Wavrel home', skip: 'Skip to content', navLabel: 'Site', footLabel: 'Footer', privacy: 'Privacy policy', contact: 'Contact',
     foot: 'Wavrel is open source under the MIT license.', demoUrl: '/demo/?lang=en', projects: '/en/projects/', self: 'https://wavrel.com/en/learn/',
   },
 };
@@ -327,6 +327,7 @@ export function renderPage(d, lang, projectTitles = {}) {
     </div>
     <nav aria-label="${c.footLabel}">
       <a href="/privacy/">${c.privacy}</a>
+      <a href="mailto:pengbase.team@gmail.com">${c.contact}</a>
       <a href="https://github.com/pengveloper/wavrel">GitHub</a>
       <a href="${c.other[0]}" hreflang="${c.other[2]}" lang="${c.other[2]}">${c.other[1]}</a>
     </nav>

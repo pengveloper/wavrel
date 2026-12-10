@@ -6,7 +6,7 @@ what the app defends against, how, and what it does not cover.
 ## Reporting a problem
 
 Open a private security advisory on this repository (Security → Advisories → Report a
-vulnerability). Please do not put details in a public issue.
+vulnerability), or email pengbase.team@gmail.com. Please do not put details in a public issue.
 
 ## What is being protected
 

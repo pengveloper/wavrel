@@ -9,7 +9,7 @@ the same text under the former name, Sentinel Lab.
 - Category: Developer tools
 - Privacy policy: entered in Partner Center as hosted text (the wording of [PRIVACY.md](../PRIVACY.md) in English and Korean). The same text is live at `https://wavrel.com/privacy/` if a URL is preferred
 - Website: `https://wavrel.com/demo/` (the simulator demo) or the repository address
-- Support contact: the repository's issue tracker
+- Support contact: pengbase.team@gmail.com (the repository's issue tracker also works)
 
 ## Why the package needs `runFullTrust`
 
