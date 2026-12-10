@@ -1,0 +1,5 @@
+#!/bin/sh
+# Checks each commit before it is made. Turn it on once per clone:
+#   git config core.hooksPath tools/hooks
+root=$(git rev-parse --show-toplevel) || exit 1
+node "$root/tools/check-marks.mjs" --message "$1" && node "$root/tools/check-marks.mjs" --staged

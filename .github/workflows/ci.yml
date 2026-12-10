@@ -26,6 +26,20 @@ jobs:
       - name: Desktop smoke test
         run: xvfb-run -a npm run test:app
 
+  marks:
+    name: Commit messages and file names
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: No tool credits, assistant file names or home-directory paths
+        run: node tools/check-marks.mjs --range "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
   server:
     name: Relay server (Node 24, as deployed)
     runs-on: ubuntu-latest
