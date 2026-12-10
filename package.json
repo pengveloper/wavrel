@@ -25,7 +25,7 @@
     "acorn": "8.19.0",
     "electron": "45.5.0",
     "electron-builder": "26.18.0",
-    "mqtt": "5.16.1",
+    "mqtt": "5.17.0",
     "playwright-core": "1.65.1",
     "ws": "8.23.1"
   }
