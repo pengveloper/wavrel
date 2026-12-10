@@ -11,4 +11,4 @@ Wavrel does not collect, transmit or sell any data.
 - Layout, rules and progress are stored locally in the app's user data folder. Removing the app's data removes them.
 - Links to firmware documentation open in your own browser; those sites have their own policies.
 
-Questions: open an issue on this repository.
+Questions: email pengbase.team@gmail.com or open an issue on this repository.

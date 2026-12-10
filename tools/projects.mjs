@@ -141,7 +141,7 @@ const COPY = {
     status: { OPERATOR_REQUIRED: '실기 검증 전', HARDWARE_VERIFIED: '실기 검증됨' },
     addH: '프로젝트 더하기', add: '프로젝트는 저장소의 projects 폴더에 JSON 파일 하나로 들어갑니다. 형식과 검사 방법은 안내 문서에 있고, 풀 리퀘스트로 보내 주시면 됩니다.', addLink: '프로젝트 추가 안내',
     why: '왜 중요한가', uses: '이걸로 할 수 있는 것', combine: '함께 쓰면', grow: '더 발전시키면', terms: '익히는 개념', learn: '/learn/',
-    nav: ['데모', '받기', '프로젝트', '배우기'], other: ['/en/projects/', 'English', 'en'], home: '/', homeLabel: 'Wavrel 처음 화면', skip: '본문으로 건너뛰기', navLabel: '사이트', footLabel: '바닥글', privacy: '개인정보 처리방침',
+    nav: ['데모', '받기', '프로젝트', '배우기'], other: ['/en/projects/', 'English', 'en'], home: '/', homeLabel: 'Wavrel 처음 화면', skip: '본문으로 건너뛰기', navLabel: '사이트', footLabel: '바닥글', privacy: '개인정보 처리방침', contact: '문의',
     foot: 'Wavrel은 MIT 라이선스 오픈소스입니다.', demoUrl: '/demo/?lang=ko',
   },
   en: {
@@ -154,7 +154,7 @@ const COPY = {
     status: { OPERATOR_REQUIRED: 'Not yet checked on hardware', HARDWARE_VERIFIED: 'Checked on hardware' },
     addH: 'Add a project', add: 'A project is one JSON file in the repository\'s projects folder. The guide explains the format and the check; send it as a pull request.', addLink: 'How to add a project',
     why: 'Why it matters', uses: 'What you can do with it', combine: 'Combine it with', grow: 'Where it can go next', terms: 'Concepts you pick up', learn: '/en/learn/',
-    nav: ['Demo', 'Get it', 'Projects', 'Learn'], other: ['/projects/', '한국어', 'ko'], home: '/en/', homeLabel: 'Wavrel home', skip: 'Skip to content', navLabel: 'Site', footLabel: 'Footer', privacy: 'Privacy policy',
+    nav: ['Demo', 'Get it', 'Projects', 'Learn'], other: ['/projects/', '한국어', 'ko'], home: '/en/', homeLabel: 'Wavrel home', skip: 'Skip to content', navLabel: 'Site', footLabel: 'Footer', privacy: 'Privacy policy', contact: 'Contact',
     foot: 'Wavrel is open source under the MIT license.', demoUrl: '/demo/?lang=en',
   },
 };
@@ -270,6 +270,7 @@ export function renderPage({ projects, parts, glossary }, lang) {
     </div>
     <nav aria-label="${c.footLabel}">
       <a href="/privacy/">${c.privacy}</a>
+      <a href="mailto:pengbase.team@gmail.com">${c.contact}</a>
       <a href="https://github.com/pengveloper/wavrel">GitHub</a>
       <a href="${c.other[0]}" hreflang="${c.other[2]}" lang="${c.other[2]}">${c.other[1]}</a>
     </nav>
