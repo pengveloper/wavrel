@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Security.** A question asked away from home through the relay server never uses the home camera, even with "send a camera picture with glasses questions" on; only questions from the home network can. Every GitHub Action is pinned to a commit, the AWS deploy role can only start the small instances the relay server uses, the relay server keeps a short access log (credentials redacted by Caddy), and the site has a robots.txt.
+
 ## 0.11.0 (2026-12-07)
 
 - **Connect the phone with one QR code.** The hub panel (and the Glasses view while no phone is connected) shows a QR code under Connect a phone. Scanned with the phone's camera, it opens Wavrel Relay, which asks once and then fills in the PC's address and password and starts; without the relay, it opens wavrel.com/pair, which installs it first. The values sit after `#`, so they never reach the website, and the PC hides the code after a minute. With several PC addresses, the relay picks the one on the phone's own network.
