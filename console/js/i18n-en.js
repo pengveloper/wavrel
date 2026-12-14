@@ -537,7 +537,7 @@ window.I18N_EN={
 "카메라에게 묻기":"Ask the camera",
 "카메라 화면에 넣은 ESP32‑CAM에서 사진 한 장을 찍어, 사진을 읽는 모델에게 묻습니다. 사진은 이 PC와 모델 서버 밖으로 나가지 않습니다.":"Takes one picture from the ESP32-CAM set in the Camera view and asks a model that reads pictures. The picture never leaves this PC and the model server.",
 "사진을 읽는 모델":"Picture-reading model",
-"안경 질문에도 카메라 사진을 함께 보내기":"Send a camera picture with questions from the glasses too",
+"집 밖에서 중계 서버로 묻는 질문에는 사진을 쓰지 않습니다.":"Questions asked away from home through the relay server never use the camera.","안경 질문에도 카메라 사진을 함께 보내기":"Send a camera picture with questions from the glasses too",
 "'휴대폰·안경 질문에 답하기' 켜기":"Turn on 'Answer questions from phone and glasses'",
 "'안경 질문에도 카메라 사진을 함께 보내기' 켜기":"Turn on 'Send a camera picture with questions from the glasses too'",
 "어느 노드든 움직임이 있으면":"motion on any node",

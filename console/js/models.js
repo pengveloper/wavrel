@@ -74,7 +74,7 @@ const clean=s=>String(s).replace(/[\u0000-\u001f\u007f]+/g,' ').replace(/[*_#`>~
 const cut=(s,n)=>{const a=Array.from(s);return a.length>n?a.slice(0,n-1).join('')+'…':s;};
 let pending=0,lastAt=0;
 function parseAsk(text){let j;try{j=JSON.parse(text);}catch(e){return null;}if(!j||j.v!==1||typeof j.text!=='string')return null;
-  const q=cut(clean(j.text),300);if(!q)return null;return{id:typeof j.id==='string'?j.id.slice(0,40):'',q,lang:j.lang==='en'||j.lang==='ko'||j.lang==='zh'?j.lang:I18N.lang};}
+  const q=cut(clean(j.text),300);if(!q)return null;return{id:typeof j.id==='string'?j.id.slice(0,40):'',q,away:j.from==='rokid_agent',lang:j.lang==='en'||j.lang==='ko'||j.lang==='zh'?j.lang:I18N.lang};}
 async function onAsk(topic,text,src,retained){if(topic!==ASK||src!=='live'||retained||!D)return; // 보관된 예전 질문에는 답하지 않습니다
   const a=parseAsk(text);if(!a)return;const c=cfg(),t=Lab.now();
   const entry={t,q:a.q,a:'',err:''};st.asks.unshift(entry);if(st.asks.length>20)st.asks.pop();
@@ -84,7 +84,8 @@ async function onAsk(topic,text,src,retained){if(topic!==ASK||src!=='live'||reta
   pending++;lastAt=t;drawAsks();
   try{const m=st.models.find(x=>x.name===c.gmodel),cam=Lab.cfg.cam&&Lab.cfg.cam.url;
     // 켜 두면 사진을 읽는 모델은 카메라 사진 한 장을 함께 봅니다. 사진을 못 찍으면 글로만 묻습니다.
-    let r=c.gcam&&cam&&m&&m.vision?await D.look(c.gmodel,a.q,cam,{system:SYS[a.lang]+' '+SEE[a.lang],maxTokens:96}):null;
+    // 집 밖에서 중계 서버를 거쳐 온 질문은 카메라를 쓰지 않습니다. 열쇠가 새도 집 안을 볼 수 없게.
+    let r=!a.away&&c.gcam&&cam&&m&&m.vision?await D.look(c.gmodel,a.q,cam,{system:SYS[a.lang]+' '+SEE[a.lang],maxTokens:96}):null;
     if(!r||(!r.ok&&/^CAMERA_/.test(r.error||'')))r=await D.ask(c.gmodel,a.q,{system:SYS[a.lang],maxTokens:96});
     if(r.ok&&clean(r.text))reply(cut(clean(r.text),90),false,c.gmodel);else reply(r.ok?L('모델이 빈 답을 냈습니다.'):errText(r.error),true,c.gmodel);}
   finally{pending--;}}

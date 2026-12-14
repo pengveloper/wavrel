@@ -152,6 +152,15 @@ Resources:
                 Condition:
                   StringEquals:
                     aws:RequestTag/project: wavrel
+              # Only the small instance the relay server uses: a stolen deploy role cannot start
+              # large machines (crypto mining) on this account's bill.
+              - Sid: SmallInstancesOnly
+                Effect: Deny
+                Action: ec2:RunInstances
+                Resource: !Sub arn:${AWS::Partition}:ec2:*:${AWS::AccountId}:instance/*
+                Condition:
+                  StringNotEquals:
+                    ec2:InstanceType: [t4g.nano, t4g.micro, t4g.small]
               - Sid: Ec2UseShared
                 Effect: Allow
                 Action:

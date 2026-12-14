@@ -37,12 +37,20 @@ id caddy >/dev/null 2>&1 || useradd --system --home-dir /var/lib/caddy --create-
 id wavrel >/dev/null 2>&1 || useradd --system --no-create-home --shell /sbin/nologin wavrel
 
 install -d -m 0755 /etc/caddy
+install -d -m 0750 -o caddy -g caddy /var/log/caddy
 cat > /etc/caddy/Caddyfile <<EOF
 {
 	admin off
 }
 
 $DOMAIN {
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 10MiB
+			roll_keep 5
+			roll_keep_for 336h
+		}
+	}
 	header {
 		Strict-Transport-Security "max-age=63072000"
 		X-Content-Type-Options nosniff
@@ -84,7 +92,7 @@ PrivateTmp=true
 PrivateDevices=true
 ProtectSystem=strict
 ProtectHome=true
-ReadWritePaths=/var/lib/caddy
+ReadWritePaths=/var/lib/caddy /var/log/caddy
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true

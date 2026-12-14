@@ -23,12 +23,12 @@ jobs:
       run:
         working-directory: relay/android
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
           gradle-version: 8.14.3
       - name: Rokid SDK versions on offer
@@ -42,7 +42,7 @@ jobs:
         run: gradle --no-daemon assembleDebug
       - name: The release build type compiles too (unsigned here; signed only by the release workflow)
         run: gradle --no-daemon assembleRelease
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: wavrel-relay-test-report
@@ -56,7 +56,7 @@ jobs:
           echo "APK-BEGIN $(basename "$f")"
           base64 -w 4000 "$f" | sed 's/^/APK-DATA /'
           echo "APK-END"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: wavrel-relay-debug-apk
           path: relay/android/app/build/outputs/apk/debug/*.apk
@@ -70,13 +70,13 @@ jobs:
     env:
       RELAY_CI_PASSWORD: relay-ci-${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       - name: Install the broker's runtime dependency only
         run: npm ci --omit=dev --ignore-scripts
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: wavrel-relay-debug-apk
           path: apk
@@ -90,7 +90,7 @@ jobs:
           nohup node relay/ci/hub.mjs /tmp/relay-ci > hub.log 2>&1 &
           sleep 3
           cat hub.log
-      - uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 35
           target: google_apis
@@ -123,7 +123,7 @@ jobs:
                   print("SHOT-DATA", data[i:i + 4000])
               print("SHOT-END")
           PY
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: wavrel-relay-emulator-screens

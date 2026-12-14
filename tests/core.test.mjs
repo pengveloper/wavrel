@@ -281,7 +281,9 @@ test('T-CON-020 안경에서 온 질문: 꺼져 있으면 그렇다고 답하고
   const { Lab, Models, goLive, msg, sent, tick, asked } = bootModels();
   const P = Models.parseAsk;
   assert.equal(P('not json'), null); assert.equal(P('{"v":2,"text":"hi"}'), null); assert.equal(P('{"v":1,"text":"   "}'), null);
-  assert.deepEqual(JSON.parse(JSON.stringify(P(JSON.stringify({ v: 1, id: 'q', text: 'a\nb', lang: 'en' })))), { id: 'q', q: 'a b', lang: 'en' });
+  assert.deepEqual(JSON.parse(JSON.stringify(P(JSON.stringify({ v: 1, id: 'q', text: 'a\nb', lang: 'en' })))), { id: 'q', q: 'a b', away: false, lang: 'en' });
+  // A question that came through the relay server is marked, so it never uses the camera.
+  assert.equal(P(JSON.stringify({ v: 1, id: 'q', text: 'hi', from: 'rokid_agent' })).away, true);
   assert.equal(Array.from(P(JSON.stringify({ v: 1, text: '가'.repeat(400) })).q).length, 300);
   goLive();
   const answers = () => sent.filter(([t]) => t === 'lab/out/notify').map(([, p]) => JSON.parse(p)).filter(n => n.kind === 'answer');
